@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1 - 2026-12-02
+
+### Fixed
+- **Sites updated to 1.10.0 through the control panel did not run its migrations.** 1.10.0 added four migrations, including the one that turns every reservation into an element, but kept the plugin's schema version at 1.4.2. Craft offers a plugin's pending migrations in the control panel only when that version goes up, so those sites kept the old reservation rows while running code that expects elements. The schema version is now 1.5.0, so the control panel asks to run the migrations. Sites that already ran `craft up` or `craft migrate/all` after updating are not affected. A new unit test fails when someone adds a migration without bumping the schema version.
+
 ## 1.10.0 - 2026-11-16
 
 ### Added

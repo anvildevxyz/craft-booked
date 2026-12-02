@@ -96,7 +96,7 @@ use yii\base\Event;
  */
 class Booked extends Plugin
 {
-    public string $schemaVersion = '1.4.2';
+    public string $schemaVersion = '1.5.0';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 
