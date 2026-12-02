@@ -22,9 +22,11 @@ ok(){ echo "  ✓ $1"; PASS=$((PASS+1)); }
 bad(){ echo "  ✗ $1"; FAIL=$((FAIL+1)); }
 q(){ ddev mysql -N -e "$1" 2>/dev/null; }
 sql(){ ddev mysql -e "$1" 2>/dev/null; }
+# Reservations are elements since #88, so a raw INSERT is refused. Seed through PHP.
+seed_res(){ ddev exec php plugins/craft-booked/tests/integration-live/support/seed-reservation.php "$@" >/dev/null 2>&1 || bad "seeding reservation $1 failed"; }
 csrf_jar(){ curl -sS -k -c /tmp/bkintjar "$BASE/index.php?p=actions/users/session-info" -H "Accept: application/json" | python3 -c "import json,sys;print(json.load(sys.stdin)['csrfTokenValue'])"; }
 
-cleanup(){ sql "DELETE p FROM booked_payments p JOIN booked_reservations r ON p.reservationId=r.id WHERE r.userEmail='int@example.com'; DELETE FROM booked_reservations WHERE userEmail='int@example.com'; DELETE FROM booked_soft_locks; UPDATE booked_services SET price=NULL WHERE id=$SERVICE_ID;"; }
+cleanup(){ sql "DELETE p FROM booked_payments p JOIN booked_reservations r ON p.reservationId=r.id WHERE r.userEmail='int@example.com'; DELETE e FROM elements e JOIN booked_reservations r ON r.id=e.id WHERE r.userEmail='int@example.com'; DELETE FROM booked_reservations WHERE userEmail='int@example.com'; DELETE FROM booked_soft_locks; UPDATE booked_services SET price=NULL WHERE id=$SERVICE_ID;"; }
 
 echo "════════ Direct-payment live integration suite ════════"
 CSRF=$(csrf_jar)
@@ -33,7 +35,7 @@ CSRF=$(csrf_jar)
 echo "── 1. Happy path: create → pay → webhook → confirmed ──"
 sql "UPDATE booked_services SET price=50 WHERE id=$SERVICE_ID;"
 TOK="int-$(q 'SELECT LOWER(HEX(RANDOM_BYTES(6)))')"
-sql "INSERT INTO booked_reservations (bookingDate,confirmationToken,userEmail,userName,status,serviceId,quantity,dateCreated,dateUpdated,uid) VALUES ('2026-09-20','$TOK','int@example.com','Integ','pending',$SERVICE_ID,1,NOW(),NOW(),UUID());"
+seed_res "$TOK" Integ pending "$SERVICE_ID" 2026-09-20 int@example.com
 RID=$(q "SELECT id FROM booked_reservations WHERE confirmationToken='$TOK';")
 CREATE=$(curl -sS -k -b /tmp/bkintjar "$BASE/index.php?p=booked/api/v1/payment/create" -H "Accept: application/json" -H "X-CSRF-Token: $CSRF" -d "reservationId=$RID" -d "token=$TOK")
 CS=$(echo "$CREATE" | python3 -c "import json,sys;print(json.load(sys.stdin).get('clientSecret',''))" 2>/dev/null)
@@ -53,7 +55,7 @@ INSTALL_CUR=$(q "SELECT COALESCE(NULLIF(defaultCurrency,'auto'),'USD') FROM book
 # ── Scenario 3: CRITICAL — GC never cancels a paid booking ──
 echo "── 3. GC paid-exclusion (critical race guard) ──"
 GTOK="int-gc-$(q 'SELECT LOWER(HEX(RANDOM_BYTES(6)))')"
-sql "INSERT INTO booked_reservations (bookingDate,confirmationToken,userEmail,userName,status,serviceId,quantity,dateCreated,dateUpdated,uid) VALUES ('2026-09-20','$GTOK','int@example.com','GCpaid','pending',$SERVICE_ID,1,'2026-07-01 00:00:00',NOW(),UUID());"
+seed_res "$GTOK" GCpaid pending "$SERVICE_ID" 2026-09-20 int@example.com "2026-07-01 00:00:00"
 GID=$(q "SELECT id FROM booked_reservations WHERE confirmationToken='$GTOK';")
 sql "INSERT INTO booked_payments (reservationId,gateway,externalId,status,amount,currency,refundedAmount,dateCreated,dateUpdated,uid) VALUES ($GID,'stripe','pi_int_paid_$GID','paid',5000,'$INSTALL_CUR',0,NOW(),NOW(),UUID());"
 ddev exec 'cd /var/www/html && php craft gc' >/dev/null 2>&1
@@ -63,7 +65,7 @@ GST=$(q "SELECT status FROM booked_reservations WHERE id=$GID")
 # ── Scenario 4: GC DOES cancel an unpaid stale pending ──
 echo "── 4. GC cancels an unpaid stale pending ──"
 UTOK="int-gcu-$(q 'SELECT LOWER(HEX(RANDOM_BYTES(6)))')"
-sql "INSERT INTO booked_reservations (bookingDate,confirmationToken,userEmail,userName,status,serviceId,quantity,dateCreated,dateUpdated,uid) VALUES ('2026-09-20','$UTOK','int@example.com','GCunpaid','pending',$SERVICE_ID,1,'2026-07-01 00:00:00',NOW(),UUID());"
+seed_res "$UTOK" GCunpaid pending "$SERVICE_ID" 2026-09-20 int@example.com "2026-07-01 00:00:00"
 UID2=$(q "SELECT id FROM booked_reservations WHERE confirmationToken='$UTOK';")
 ddev exec 'cd /var/www/html && php craft gc' >/dev/null 2>&1
 [ "$(q "SELECT status FROM booked_reservations WHERE id=$UID2")" = "cancelled" ] && ok "GC cancelled the unpaid stale pending" || bad "GC left an abandoned pending"
@@ -72,7 +74,7 @@ ddev exec 'cd /var/www/html && php craft gc' >/dev/null 2>&1
 echo "── 5. reconcile: pending record for a paid intent → paid ──"
 RPI=$(stripe payment_intents create -d amount=4200 -d currency=usd -d "payment_method=pm_card_visa" -d confirm=true -d "automatic_payment_methods[enabled]=true" -d "automatic_payment_methods[allow_redirects]=never" 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['id'])")
 RTOK2="int-rec-$(q 'SELECT LOWER(HEX(RANDOM_BYTES(6)))')"
-sql "INSERT INTO booked_reservations (bookingDate,confirmationToken,userEmail,userName,status,serviceId,quantity,dateCreated,dateUpdated,uid) VALUES ('2026-09-20','$RTOK2','int@example.com','Recon','pending',$SERVICE_ID,1,NOW(),NOW(),UUID());"
+seed_res "$RTOK2" Recon pending "$SERVICE_ID" 2026-09-20 int@example.com
 RRID=$(q "SELECT id FROM booked_reservations WHERE confirmationToken='$RTOK2';")
 sql "INSERT INTO booked_payments (reservationId,gateway,externalId,status,amount,currency,refundedAmount,dateCreated,dateUpdated,uid) VALUES ($RRID,'stripe','$RPI','pending',4200,'$INSTALL_CUR',0,NOW(),NOW(),UUID());"
 ddev exec 'cd /var/www/html && php craft booked/payments/reconcile' >/dev/null 2>&1

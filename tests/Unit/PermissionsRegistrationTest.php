@@ -50,6 +50,7 @@ class PermissionsRegistrationTest extends TestCase
             'manageServices' => ['booked-manageServices'],
             'manageEmployees' => ['booked-manageEmployees'],
             'manageLocations' => ['booked-manageLocations'],
+            'manageResources' => ['booked-manageResources'],
             'manageSettings' => ['booked-manageSettings'],
             'manageEvents' => ['booked-manageEvents'],
             'manageBlackoutDates' => ['booked-manageBlackoutDates'],
@@ -62,9 +63,9 @@ class PermissionsRegistrationTest extends TestCase
         preg_match_all("/('booked-[a-zA-Z]+')\s*=>\s*\[/", $this->bookedSource, $matches);
 
         $this->assertCount(
-            13,
+            14,
             $matches[1],
-            'Booked.php should register exactly 13 permissions. Found: ' . implode(', ', $matches[1])
+            'Booked.php should register exactly 14 permissions. Found: ' . implode(', ', $matches[1])
         );
     }
 
@@ -92,6 +93,7 @@ class PermissionsRegistrationTest extends TestCase
             'EventDatesController' => ['EventDatesController.php', 'booked-manageEvents'],
             'BlackoutDatesController' => ['BlackoutDatesController.php', 'booked-manageBlackoutDates'],
             'WaitlistController' => ['WaitlistController.php', 'booked-manageWaitlist'],
+            'ResourcesController' => ['ResourcesController.php', 'booked-manageResources'],
         ];
     }
 
@@ -132,6 +134,7 @@ class PermissionsRegistrationTest extends TestCase
             'blackout-dates' => ['blackout-dates', 'booked-manageBlackoutDates'],
             'event-dates' => ['event-dates', 'booked-manageEvents'],
             'waitlist' => ['waitlist', 'booked-manageWaitlist'],
+            'resources' => ['resources', 'booked-manageResources'],
         ];
     }
 
@@ -174,6 +177,8 @@ class PermissionsRegistrationTest extends TestCase
             'manageBlackoutDates' => ['permissions.manageBlackoutDates'],
             'manageWaitlist' => ['permissions.manageWaitlist'],
             'manageRefunds' => ['permissions.manageRefunds'],
+            'manageResources' => ['permissions.manageResources'],
+            'navResources' => ['nav.resources'],
         ];
     }
 }

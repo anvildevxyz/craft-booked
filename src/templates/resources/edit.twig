@@ -1,0 +1,56 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set selectedSubnavItem = 'resources' %}
+{% set title = resource.id ? 'resource.edit'|t('booked') : 'resource.new'|t('booked') %}
+{% set crumbs = [{ label: 'labels.resources'|t('booked'), url: url('booked/resources') }] %}
+
+{% set fullPageForm = true %}
+
+{% block content %}
+    {{ actionInput('booked/cp/resources/save') }}
+    {{ redirectInput('booked/resources') }}
+    {% if resource.id %}
+        {{ hiddenInput('elementId', resource.id) }}
+    {% endif %}
+
+    {{ forms.lightswitchField({
+        label: 'Enabled'|t('app'),
+        id: 'enabled',
+        name: 'enabled',
+        on: resource.enabled ?? true,
+    }) }}
+
+    {{ forms.textField({
+        label: 'Title'|t('app'),
+        id: 'title',
+        name: 'title',
+        value: resource.title,
+        required: true,
+        autofocus: true,
+        errors: resource.getErrors('title'),
+    }) }}
+
+    {{ forms.textField({
+        label: 'labels.quantity'|t('booked'),
+        instructions: 'resource.quantityInstructions'|t('booked'),
+        id: 'quantity',
+        name: 'quantity',
+        type: 'number',
+        min: 1,
+        size: 5,
+        value: resource.quantity,
+        required: true,
+        errors: resource.getErrors('quantity'),
+    }) }}
+
+    {{ forms.selectField({
+        label: 'labels.location'|t('booked'),
+        instructions: 'resource.locationInstructions'|t('booked'),
+        id: 'locationId',
+        name: 'locationId',
+        options: locationOptions,
+        value: resource.locationId,
+        errors: resource.getErrors('locationId'),
+    }) }}
+{% endblock %}

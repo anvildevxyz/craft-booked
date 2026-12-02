@@ -2020,4 +2020,23 @@ return [
     'slot.eventsHeading' => 'Veranstaltungen',
     'slot.timesHeading' => 'Verfügbare Zeiten',
     'slot.timesHeadingForService' => 'Verfügbare Zeiten — {service}',
+
+    // Resources (#147)
+    'nav.resources' => 'Ressourcen',
+    'permissions.manageResources' => 'Ressourcen verwalten',
+    'errors.resourceNotFound' => 'Ressource nicht gefunden',
+    'messages.resourceSaved' => 'Ressource gespeichert.',
+    'messages.resourceNotSaved' => 'Ressource konnte nicht gespeichert werden.',
+    'titles.resources' => 'Ressourcen',
+    'element.resource' => 'Ressource',
+    'element.resources' => 'Ressourcen',
+    'element.allResources' => 'Alle Ressourcen',
+    'labels.resources' => 'Ressourcen',
+    'resource.new' => 'Neue Ressource',
+    'resource.edit' => 'Ressource bearbeiten',
+    'resource.quantityInstructions' => 'Die Anzahl gleichartiger Einheiten in diesem Pool, zum Beispiel 3 Beamer. Eine Buchung reserviert Einheiten, keine bestimmte Einheit.',
+    'resource.locationInstructions' => 'Diese Ressource nur an einem Standort verwenden. Leer lassen, um alle Standorte zu erlauben.',
+    'resource.anyLocation' => 'Beliebiger Standort',
+    'resource.deleteBlocked' => 'Diese Ressource kann nicht gelöscht werden: {count, plural, =1{# zukünftige Buchung belegt sie} other{# zukünftige Buchungen belegen sie}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# zukünftige Buchung belegt} other{# zukünftige Buchungen belegen}} {numResources, plural, =1{diese Ressource} other{diese Ressourcen}}. Verschieben oder stornieren Sie {count, plural, =1{sie} other{sie}} zuerst.',
 ];

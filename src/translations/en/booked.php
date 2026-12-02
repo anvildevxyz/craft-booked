@@ -2022,4 +2022,23 @@ return [
     'customers.searchPlaceholder' => 'Search name, email or phone',
     'customers.totalCount' => '{count, plural, =1{# customer} other{# customers}}',
     'customers.pageOf' => 'Page {page} of {total}',
+
+    // Resources (#147)
+    'nav.resources' => 'Resources',
+    'permissions.manageResources' => 'Manage Resources',
+    'errors.resourceNotFound' => 'Resource not found',
+    'messages.resourceSaved' => 'Resource saved.',
+    'messages.resourceNotSaved' => 'Couldn\'t save resource.',
+    'titles.resources' => 'Resources',
+    'element.resource' => 'Resource',
+    'element.resources' => 'Resources',
+    'element.allResources' => 'All Resources',
+    'labels.resources' => 'Resources',
+    'resource.new' => 'New Resource',
+    'resource.edit' => 'Edit Resource',
+    'resource.quantityInstructions' => 'The number of identical units in this pool, for example 3 projectors. A booking reserves units, not a named unit.',
+    'resource.locationInstructions' => 'Use this resource only at one location. Leave empty to allow every location.',
+    'resource.anyLocation' => 'Any location',
+    'resource.deleteBlocked' => 'This resource can\'t be deleted: {count, plural, =1{# future booking holds it} other{# future bookings hold it}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# future booking holds} other{# future bookings hold}} {numResources, plural, =1{this resource} other{these resources}}. Move or cancel {count, plural, =1{it} other{them}} first.',
 ];

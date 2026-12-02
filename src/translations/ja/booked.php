@@ -2018,4 +2018,23 @@ return [
     'slot.timesHeading' => '利用可能な時間',
     'slot.timesHeadingForService' => '利用可能な時間 — {service}',
     'This feature requires Booked Pro.' => 'この機能にはBooked Proが必要です。',
+
+    // Resources (#147)
+    'nav.resources' => 'リソース',
+    'permissions.manageResources' => 'リソースを管理',
+    'errors.resourceNotFound' => 'リソースが見つかりません',
+    'messages.resourceSaved' => 'リソースを保存しました。',
+    'messages.resourceNotSaved' => 'リソースを保存できませんでした。',
+    'titles.resources' => 'リソース',
+    'element.resource' => 'リソース',
+    'element.resources' => 'リソース',
+    'element.allResources' => 'すべてのリソース',
+    'labels.resources' => 'リソース',
+    'resource.new' => '新規リソース',
+    'resource.edit' => 'リソースを編集',
+    'resource.quantityInstructions' => 'このプール内の同一ユニットの数（例：プロジェクター3台）。予約は特定のユニットではなく、ユニット数を確保します。',
+    'resource.locationInstructions' => 'このリソースを1つの拠点でのみ使用します。すべての拠点で使用する場合は空欄のままにしてください。',
+    'resource.anyLocation' => 'すべての拠点',
+    'resource.deleteBlocked' => 'このリソースは削除できません：{count, plural, other{# 件の今後の予約が使用しています}}。',
+    'resource.deleteBlockedSummary' => '{count, plural, other{# 件の今後の予約}}が{numResources, plural, other{このリソース}}を使用しています。先に予約を移動またはキャンセルしてください。',
 ];
