@@ -2018,4 +2018,23 @@ return [
     'slot.timesHeading' => 'Orari disponibili',
     'slot.timesHeadingForService' => 'Orari disponibili — {service}',
     'This feature requires Booked Pro.' => 'Questa funzione richiede Booked Pro.',
+
+    // Resources (#147)
+    'nav.resources' => 'Risorse',
+    'permissions.manageResources' => 'Gestisci risorse',
+    'errors.resourceNotFound' => 'Risorsa non trovata',
+    'messages.resourceSaved' => 'Risorsa salvata.',
+    'messages.resourceNotSaved' => 'Impossibile salvare la risorsa.',
+    'titles.resources' => 'Risorse',
+    'element.resource' => 'Risorsa',
+    'element.resources' => 'Risorse',
+    'element.allResources' => 'Tutte le risorse',
+    'labels.resources' => 'Risorse',
+    'resource.new' => 'Nuova risorsa',
+    'resource.edit' => 'Modifica risorsa',
+    'resource.quantityInstructions' => 'Il numero di unità identiche in questo gruppo, ad esempio 3 proiettori. Una prenotazione riserva unità, non un\'unità specifica.',
+    'resource.locationInstructions' => 'Usa questa risorsa solo in una sede. Lascia vuoto per consentire tutte le sedi.',
+    'resource.anyLocation' => 'Qualsiasi sede',
+    'resource.deleteBlocked' => 'Questa risorsa non può essere eliminata: {count, plural, =1{# prenotazione futura la occupa} other{# prenotazioni future la occupano}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# prenotazione futura occupa} other{# prenotazioni future occupano}} {numResources, plural, =1{questa risorsa} other{queste risorse}}. Spostala o annullala prima.',
 ];

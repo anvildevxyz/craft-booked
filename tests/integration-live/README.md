@@ -6,6 +6,30 @@ covering the money/concurrency behaviours the unit suite can't (there is no
 in-process Craft test harness, so DB-bound payment paths are otherwise only
 source-scan-tested). They complement the Playwright browser E2E in `tests/e2e/`.
 
+## What `resource-element.php` covers
+
+Issue #160, for resources (#147). It saves, validates, queries and deletes a
+real resource. It proves the delete guard: a future confirmed, pending or
+multi-day booking that holds the resource blocks the delete, through the
+element and through Craft's Delete action, and the CP delete dialog gets an
+active blocker with no way around it. Past, cancelled and trashed bookings do
+not block. Self-cleaning.
+
+```
+ddev exec php plugins/craft-booked/tests/integration-live/resource-element.php
+```
+
+`resource-fixture.php` is the fixture CLI for the browser spec
+`tests/e2e/resources-cp.spec.ts` (create, edit, refused delete, delete in the
+CP). The spec reads the CP login from `BOOKED_CP_USER` and
+`BOOKED_CP_PASSWORD`, so no credentials live in the repo:
+
+```
+BOOKED_E2E_URL=https://craft-plugin-dev.ddev.site/wizard/service \
+BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
+npx playwright test -c tests/e2e/playwright.config.ts resources-cp
+```
+
 ## What `question-upload-volume-sources-mismatch.php` covers
 
 Issue #146 — the plugin's global "Upload Volume" setting (`questionUploadVolumeUid`)

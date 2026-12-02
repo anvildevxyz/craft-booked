@@ -2018,4 +2018,23 @@ return [
     'slot.timesHeading' => 'Horaires disponibles',
     'slot.timesHeadingForService' => 'Horaires disponibles — {service}',
     'This feature requires Booked Pro.' => 'Cette fonctionnalité nécessite Booked Pro.',
+
+    // Resources (#147)
+    'nav.resources' => 'Ressources',
+    'permissions.manageResources' => 'Gérer les ressources',
+    'errors.resourceNotFound' => 'Ressource introuvable',
+    'messages.resourceSaved' => 'Ressource enregistrée.',
+    'messages.resourceNotSaved' => 'Impossible d’enregistrer la ressource.',
+    'titles.resources' => 'Ressources',
+    'element.resource' => 'Ressource',
+    'element.resources' => 'Ressources',
+    'element.allResources' => 'Toutes les ressources',
+    'labels.resources' => 'Ressources',
+    'resource.new' => 'Nouvelle ressource',
+    'resource.edit' => 'Modifier la ressource',
+    'resource.quantityInstructions' => 'Le nombre d’unités identiques dans ce lot, par exemple 3 projecteurs. Une réservation réserve des unités, pas une unité précise.',
+    'resource.locationInstructions' => 'Utiliser cette ressource dans un seul lieu. Laisser vide pour autoriser tous les lieux.',
+    'resource.anyLocation' => 'Tous les lieux',
+    'resource.deleteBlocked' => 'Cette ressource ne peut pas être supprimée : {count, plural, =1{# réservation future l’utilise} other{# réservations futures l’utilisent}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# réservation future utilise} other{# réservations futures utilisent}} {numResources, plural, =1{cette ressource} other{ces ressources}}. Déplacez-{count, plural, =1{la} other{les}} ou annulez-{count, plural, =1{la} other{les}} d’abord.',
 ];

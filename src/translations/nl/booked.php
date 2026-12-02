@@ -2018,4 +2018,23 @@ return [
     'slot.timesHeading' => 'Beschikbare tijden',
     'slot.timesHeadingForService' => 'Beschikbare tijden — {service}',
     'This feature requires Booked Pro.' => 'Deze functie vereist Booked Pro.',
+
+    // Resources (#147)
+    'nav.resources' => 'Middelen',
+    'permissions.manageResources' => 'Middelen beheren',
+    'errors.resourceNotFound' => 'Middel niet gevonden',
+    'messages.resourceSaved' => 'Middel opgeslagen.',
+    'messages.resourceNotSaved' => 'Kon middel niet opslaan.',
+    'titles.resources' => 'Middelen',
+    'element.resource' => 'Middel',
+    'element.resources' => 'Middelen',
+    'element.allResources' => 'Alle middelen',
+    'labels.resources' => 'Middelen',
+    'resource.new' => 'Nieuw middel',
+    'resource.edit' => 'Middel bewerken',
+    'resource.quantityInstructions' => 'Het aantal identieke eenheden in deze pool, bijvoorbeeld 3 beamers. Een boeking reserveert eenheden, geen specifieke eenheid.',
+    'resource.locationInstructions' => 'Gebruik dit middel alleen op één locatie. Laat leeg om alle locaties toe te staan.',
+    'resource.anyLocation' => 'Elke locatie',
+    'resource.deleteBlocked' => 'Dit middel kan niet worden verwijderd: {count, plural, =1{# toekomstige boeking gebruikt het} other{# toekomstige boekingen gebruiken het}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# toekomstige boeking gebruikt} other{# toekomstige boekingen gebruiken}} {numResources, plural, =1{dit middel} other{deze middelen}}. Verplaats of annuleer {count, plural, =1{deze} other{deze}} eerst.',
 ];

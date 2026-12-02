@@ -2018,4 +2018,23 @@ return [
     'slot.timesHeading' => 'Horarios disponibles',
     'slot.timesHeadingForService' => 'Horarios disponibles — {service}',
     'This feature requires Booked Pro.' => 'Esta función requiere Booked Pro.',
+
+    // Resources (#147)
+    'nav.resources' => 'Recursos',
+    'permissions.manageResources' => 'Gestionar recursos',
+    'errors.resourceNotFound' => 'Recurso no encontrado',
+    'messages.resourceSaved' => 'Recurso guardado.',
+    'messages.resourceNotSaved' => 'No se pudo guardar el recurso.',
+    'titles.resources' => 'Recursos',
+    'element.resource' => 'Recurso',
+    'element.resources' => 'Recursos',
+    'element.allResources' => 'Todos los recursos',
+    'labels.resources' => 'Recursos',
+    'resource.new' => 'Nuevo recurso',
+    'resource.edit' => 'Editar recurso',
+    'resource.quantityInstructions' => 'El número de unidades idénticas de este grupo, por ejemplo 3 proyectores. Una reserva ocupa unidades, no una unidad concreta.',
+    'resource.locationInstructions' => 'Usar este recurso solo en una ubicación. Déjelo vacío para permitir todas las ubicaciones.',
+    'resource.anyLocation' => 'Cualquier ubicación',
+    'resource.deleteBlocked' => 'Este recurso no se puede eliminar: {count, plural, =1{# reserva futura lo ocupa} other{# reservas futuras lo ocupan}}.',
+    'resource.deleteBlockedSummary' => '{count, plural, =1{# reserva futura ocupa} other{# reservas futuras ocupan}} {numResources, plural, =1{este recurso} other{estos recursos}}. Muévala{count, plural, =1{} other{s}} o cancéle{count, plural, =1{la} other{las}} primero.',
 ];
