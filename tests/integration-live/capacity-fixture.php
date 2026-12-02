@@ -26,6 +26,7 @@
 require dirname(__DIR__, 4) . '/bootstrap.php';
 /** @var \craft\console\Application $app */
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
+require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Service;
@@ -93,9 +94,7 @@ $writeWorkingHours = function(array $hours) use ($db, $scheduleId, $flushCaches)
 };
 
 $clearBookings = function() use ($db, $flushCaches, $serviceId, $date) {
-    $deleted = $db->createCommand()
-        ->delete('{{%booked_reservations}}', ['like', 'userEmail', MARKER . '%', false])
-        ->execute();
+    $deleted = bookedPurgeReservations(['like', 'userEmail', MARKER . '%', false]);
 
     // Selecting a slot in the wizard takes a soft lock, and a held seat legitimately
     // counts against remaining capacity. Release the ones for the day under test so
@@ -164,7 +163,7 @@ switch ($command) {
         $startTime = $slotTime;
         $endTime = date('H:i:s', strtotime($startTime) + (int)($service->duration ?? 60) * 60);
         for ($i = 0; $i < $count; $i++) {
-            $db->createCommand()->insert('{{%booked_reservations}}', [
+            bookedSeedReservation([
                 'userName' => 'Issue 85 E2E',
                 'userEmail' => MARKER . '-' . $i . '@example.test',
                 'bookingDate' => $date,
@@ -174,10 +173,7 @@ switch ($command) {
                 'serviceId' => $serviceId,
                 'quantity' => 1,
                 'confirmationToken' => MARKER . bin2hex(random_bytes(16)),
-                'dateCreated' => gmdate('Y-m-d H:i:s'),
-                'dateUpdated' => gmdate('Y-m-d H:i:s'),
-                'uid' => \craft\helpers\StringHelper::UUID(),
-            ])->execute();
+            ]);
         }
         $flushCaches();
         echo "seeded {$count} booking(s) at {$startTime} on {$date}\n";
