@@ -53,4 +53,16 @@
         value: resource.locationId,
         errors: resource.getErrors('locationId'),
     }) }}
+
+    {{ forms.elementSelectField({
+        label: 'resource.openingHours'|t('booked'),
+        instructions: 'resource.openingHoursInstructions'|t('booked'),
+        id: 'schedules',
+        name: 'schedules',
+        elementType: 'anvildev\\booked\\elements\\Schedule',
+        elements: resource.id ? craft.app.plugins.getPlugin('booked').getResources().getSchedulesForResource(resource.id) : [],
+        limit: null,
+        sortable: true,
+        sources: '*',
+    }) }}
 {% endblock %}

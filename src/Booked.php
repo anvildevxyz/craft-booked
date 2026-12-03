@@ -97,7 +97,7 @@ use yii\base\Event;
  */
 class Booked extends Plugin
 {
-    public string $schemaVersion = '1.6.0';
+    public string $schemaVersion = '1.7.0';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 
@@ -439,6 +439,7 @@ class Booked extends Plugin
                 $reservation = $this->commerce->getReservationByOrderId($order->id);
                 if ($reservation) {
                     $reservation->status = \anvildev\booked\records\ReservationRecord::STATUS_CONFIRMED;
+                    $reservation->skipResourceCheck = true; // the customer has paid
                     Craft::$app->elements->saveElement($reservation);
                     Craft::info("Reservation #{$reservation->id} confirmed via Order #{$order->id}", __METHOD__);
 

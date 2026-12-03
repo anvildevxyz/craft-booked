@@ -176,8 +176,15 @@ class BookingService extends Component
         }
 
         $employeeLockKey = null;
+        $resourceLocks = [];
 
         try {
+            // Resource locks (#161): before the transaction, so its checks read
+            // every booking that committed while this request waited.
+            if (!$eventDateId && $serviceId) {
+                $resourceLocks = Booked::getInstance()->getResources()->acquireLocks((int)$serviceId);
+            }
+
             $transaction = $this->getDb()->beginTransaction();
 
             try {
@@ -360,6 +367,7 @@ class BookingService extends Component
             if ($employeeLockKey) {
                 $mutex->release($employeeLockKey);
             }
+            Booked::getInstance()->getResources()->releaseLocks($resourceLocks);
             $mutex->release($lockKey);
             Craft::debug("Released booking lock for {$bookingDate}", __METHOD__);
         }
@@ -494,6 +502,11 @@ class BookingService extends Component
         $cacheKey = $serviceId . '-' . $bookingDate;
         if (isset($this->employeeLessCache[$cacheKey])) {
             return $this->employeeLessCache[$cacheKey];
+        }
+
+        // A resource-only service books without staff, schedule or not (#161).
+        if (Booked::getInstance()->getResources()->isResourceOnlyService($serviceId)) {
+            return $this->employeeLessCache[$cacheKey] = true;
         }
 
         $activeSchedule = Booked::getInstance()->getScheduleAssignment()
@@ -764,7 +777,10 @@ class BookingService extends Component
             throw new BookingConflictException(Craft::t('booked', 'booking.systemBusy'));
         }
 
+        $resourceLocks = [];
+
         try {
+            $resourceLocks = Booked::getInstance()->getResources()->acquireLocks($serviceId ? (int)$serviceId : null);
             $transaction = $this->getDb()->beginTransaction();
 
             try {
@@ -844,6 +860,7 @@ class BookingService extends Component
                 throw new BookingException(Craft::t('booked', 'booking.unexpectedError', ['message' => $e->getMessage()]));
             }
         } finally {
+            Booked::getInstance()->getResources()->releaseLocks($resourceLocks);
             $mutex->release($lockKey);
             Craft::debug("Released update lock for reservation {$id}", __METHOD__);
         }
@@ -903,7 +920,10 @@ class BookingService extends Component
             return false;
         }
 
+        $resourceLocks = [];
+
         try {
+            $resourceLocks = Booked::getInstance()->getResources()->acquireLocks($reservation->serviceId);
             $beforeEvent = new BeforeQuantityChangeEvent([
                 'reservation' => $reservation,
                 'previousQuantity' => $currentQuantity,
@@ -985,6 +1005,7 @@ class BookingService extends Component
 
             return true;
         } finally {
+            Booked::getInstance()->getResources()->releaseLocks($resourceLocks);
             $mutex->release($lockKey);
         }
     }
@@ -1016,7 +1037,10 @@ class BookingService extends Component
             return false;
         }
 
+        $resourceLocks = [];
+
         try {
+            $resourceLocks = Booked::getInstance()->getResources()->acquireLocks($reservation->serviceId);
             $beforeEvent = new BeforeQuantityChangeEvent([
                 'reservation' => $reservation,
                 'previousQuantity' => $currentQuantity,
@@ -1092,6 +1116,7 @@ class BookingService extends Component
             Craft::info("Increased quantity on reservation #{$id} from {$currentQuantity} to {$newQuantity}", __METHOD__);
             return true;
         } finally {
+            Booked::getInstance()->getResources()->releaseLocks($resourceLocks);
             $mutex->release($lockKey);
         }
     }

@@ -704,6 +704,54 @@ class Install extends Migration
             $this->createIndex(null, '{{%booked_reservation_resources}}', 'resourceId');
         }
 
+        // Resource requirements (#161). Keep in step with m261203_000000_add_resource_requirements.
+        if (!$this->db->tableExists('{{%booked_service_resources}}')) {
+            $this->createTable('{{%booked_service_resources}}', [
+                'id' => $this->primaryKey(),
+                'serviceId' => $this->integer()->notNull(),
+                'resourceId' => $this->integer()->notNull(),
+                'quantity' => $this->integer()->notNull()->defaultValue(1),
+                'perSeat' => $this->boolean()->notNull()->defaultValue(false),
+                'sortOrder' => $this->smallInteger()->notNull()->defaultValue(0),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid(),
+            ]);
+            $this->createIndex(null, '{{%booked_service_resources}}', ['serviceId', 'resourceId'], true);
+            $this->createIndex(null, '{{%booked_service_resources}}', 'resourceId');
+            $this->addForeignKey(null, '{{%booked_service_resources}}', 'serviceId', '{{%elements}}', 'id', 'CASCADE', 'CASCADE');
+            $this->addForeignKey(null, '{{%booked_service_resources}}', 'resourceId', '{{%elements}}', 'id', 'CASCADE', 'CASCADE');
+        }
+
+        if (!$this->db->tableExists('{{%booked_resource_schedule_assignments}}')) {
+            $this->createTable('{{%booked_resource_schedule_assignments}}', [
+                'id' => $this->primaryKey(),
+                'resourceId' => $this->integer()->notNull(),
+                'scheduleId' => $this->integer()->notNull(),
+                'sortOrder' => $this->smallInteger()->notNull()->defaultValue(0),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid(),
+            ]);
+            $this->createIndex(null, '{{%booked_resource_schedule_assignments}}', ['resourceId', 'scheduleId'], true);
+            $this->addForeignKey(null, '{{%booked_resource_schedule_assignments}}', 'resourceId', '{{%elements}}', 'id', 'CASCADE', 'CASCADE');
+            $this->addForeignKey(null, '{{%booked_resource_schedule_assignments}}', 'scheduleId', '{{%booked_schedules}}', 'id', 'CASCADE', 'CASCADE');
+        }
+
+        if (!$this->db->tableExists('{{%booked_blackout_dates_resources}}')) {
+            $this->createTable('{{%booked_blackout_dates_resources}}', [
+                'id' => $this->primaryKey(),
+                'blackoutDateId' => $this->integer()->notNull(),
+                'resourceId' => $this->integer()->notNull(),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid(),
+            ]);
+            $this->createIndex(null, '{{%booked_blackout_dates_resources}}', ['blackoutDateId', 'resourceId'], true);
+            $this->addForeignKey(null, '{{%booked_blackout_dates_resources}}', 'blackoutDateId', '{{%booked_blackout_dates}}', 'id', 'CASCADE', 'CASCADE');
+            $this->addForeignKey(null, '{{%booked_blackout_dates_resources}}', 'resourceId', '{{%elements}}', 'id', 'CASCADE', 'CASCADE');
+        }
+
         return true;
     }
 
@@ -720,6 +768,7 @@ class Install extends Migration
             'booked_calendar_invites', 'booked_calendar_sync_status',
             'booked_oauth_state_tokens', 'booked_calendar_tokens',
             'booked_soft_locks', 'booked_order_reservations',
+            'booked_blackout_dates_resources', 'booked_resource_schedule_assignments', 'booked_service_resources',
             'booked_reservation_resources', 'booked_resources',
             'booked_blackout_dates_employees', 'booked_blackout_dates_locations', 'booked_blackout_dates',
             'booked_reservation_extras', 'booked_reservations', 'booked_event_dates',

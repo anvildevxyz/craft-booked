@@ -49,6 +49,14 @@ class SoftLockServiceTest extends TestCase
         $mock->shouldReceive('resolveSlotSeats')->andReturn(null)->byDefault();
         $mock->shouldReceive('resolveRangeSeats')->andReturn(null)->byDefault();
 
+        // No service in these tests requires a resource.
+        $resources = Mockery::mock(\anvildev\booked\services\ResourceService::class);
+        $resources->shouldReceive('acquireLocks')->andReturn([])->byDefault();
+        $resources->shouldReceive('releaseLocks')->byDefault();
+        $resources->shouldReceive('isBlockedByHolds')->andReturn(false)->byDefault();
+        $resources->shouldReceive('isResourceOnlyService')->andReturn(false)->byDefault();
+        $mock->shouldReceive('getResources')->andReturn($resources)->byDefault();
+
         return $mock;
     }
 

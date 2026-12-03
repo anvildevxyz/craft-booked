@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\controllers\cp;
 
+use anvildev\booked\Booked;
 use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Location;
 use Craft;
@@ -78,6 +79,12 @@ class ResourcesController extends Controller
             Craft::$app->getUrlManager()->setRouteParams(['resource' => $resource]);
             return null;
         }
+
+        $schedules = $request->getBodyParam('schedules', []);
+        Booked::getInstance()->getResources()->setSchedulesForResource(
+            (int)$resource->id,
+            is_array($schedules) ? array_map('intval', array_filter($schedules)) : [],
+        );
 
         Craft::$app->getSession()->setNotice(Craft::t('booked', 'messages.resourceSaved'));
         return $this->redirectToPostedUrl($resource, 'booked/resources');

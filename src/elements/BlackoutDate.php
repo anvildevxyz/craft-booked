@@ -22,6 +22,9 @@ class BlackoutDate extends Element
     public array $locationIds = [];
     /** @var int[] Write-only for saving; use getEmployees() to read from DB */
     public array $employeeIds = [];
+
+    /** @var int[]|null Null keeps the stored resources, so a plain re-save cannot turn a room's blackout into a global one */
+    public ?array $resourceIds = null;
     public bool $isActive = true;
 
     private ?array $_locations = null;
@@ -241,6 +244,17 @@ class BlackoutDate extends Element
                 )->execute();
             }
 
+            // Save resource relationships
+            if ($this->resourceIds !== null) {
+                $db->createCommand()->delete('{{%booked_blackout_dates_resources}}', ['blackoutDateId' => $this->id])->execute();
+            }
+            if (!empty($this->resourceIds)) {
+                $db->createCommand()->batchInsert('{{%booked_blackout_dates_resources}}',
+                    ['blackoutDateId', 'resourceId', 'dateCreated', 'dateUpdated', 'uid'],
+                    array_map(fn($resourceId) => [$this->id, $resourceId, $now, $now, \craft\helpers\StringHelper::UUID()], $this->resourceIds)
+                )->execute();
+            }
+
             $transaction->commit();
         } catch (\Throwable $e) {
             $transaction->rollBack();
@@ -302,6 +316,16 @@ class BlackoutDate extends Element
     /**
      * @inheritdoc
      */
+    /** @return BookableResource[] */
+    public function getResources(): array
+    {
+        $ids = $this->resourceIds ?? ($this->id
+            ? (new \craft\db\Query())->select(['resourceId'])->from('{{%booked_blackout_dates_resources}}')->where(['blackoutDateId' => $this->id])->column()
+            : []);
+
+        return $ids ? BookableResource::find()->siteId('*')->status(null)->id($ids)->all() : [];
+    }
+
     public static function eagerLoadingMap(array $sourceElements, string $handle): array|null|false
     {
         if ($handle === 'locations' || $handle === 'employees') {

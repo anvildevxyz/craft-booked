@@ -71,6 +71,9 @@ class BlackoutDatesController extends Controller
         $employeeIds = $request->getBodyParam('employeeIds');
         $blackoutDate->employeeIds = is_array($employeeIds) ? $employeeIds : [];
 
+        $resourceIds = $request->getBodyParam('resourceIds');
+        $blackoutDate->resourceIds = is_array($resourceIds) ? $resourceIds : [];
+
         $blackoutDate->isActive = (bool) $request->getBodyParam('isActive', true);
 
         if (!Craft::$app->elements->saveElement($blackoutDate)) {

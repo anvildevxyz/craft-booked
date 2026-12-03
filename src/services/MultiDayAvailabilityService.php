@@ -167,8 +167,12 @@ class MultiDayAvailabilityService extends Component
 
         $allDates = self::getDatesInRange($bufferedStart, $bufferedEnd);
 
+        $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
         foreach ($allDates as $date) {
-            if ($blackoutService->isDateBlackedOut($date, $employeeId, $locationId)) {
+            if ($withoutStaff
+                ? $blackoutService->isDateBlackedOutWithoutStaff($date, $locationId)
+                : $blackoutService->isDateBlackedOut($date, $employeeId, $locationId)
+            ) {
                 return false;
             }
         }
@@ -200,7 +204,7 @@ class MultiDayAvailabilityService extends Component
             }
         }
 
-        return true;
+        return Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
     }
 
     /** @return array<string, int> Quantities keyed by YYYY-MM-DD. */

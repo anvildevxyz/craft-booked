@@ -77,5 +77,17 @@
                 limit: null,
             }) }}
 		</div>
+
+		<div class="field">
+			{{ forms.elementSelectField({
+                label: 'element.resources'|t('booked'),
+                instructions: 'blackout.resourcesInstructions'|t('booked'),
+                id: 'resourceIds',
+                name: 'resourceIds',
+                elementType: 'anvildev\\booked\\elements\\BookableResource',
+                elements: blackoutDate ? blackoutDate.getResources() : [],
+                limit: null,
+            }) }}
+		</div>
 	</div>
 {% endblock %}

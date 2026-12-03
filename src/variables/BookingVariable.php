@@ -221,7 +221,8 @@ class BookingVariable
         }
 
         return Employee::find()->siteId('*')->serviceId($service->id)->count() > 0
-            || $service->hasAvailabilitySchedule();
+            || $service->hasAvailabilitySchedule()
+            || Booked::getInstance()->getResources()->isResourceOnlyService($service->id);
     }
 
     public function getStats(): array
