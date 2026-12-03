@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Rooms and equipment can be booked.** ([#147](https://github.com/anvildevxyz/craft-booked/issues/147)) A new Resource element has a number of identical units, opening hours, blackout dates and a location. A service lists the resources it needs, per booking or per seat. A time is offered only when an employee and every resource are free, and bookings of all services count. A service can also need resources and no staff, for example a room rental. Availability does not change for services without resources. See the [guide](RESOURCES.md), which also explains how to move from an employee-less service with schedule capacity. Event dates do not use resources.
+- Resources appear in Twig, GraphQL (new `bookedResources:read` schema permission), MCP, webhooks, emails, calendar files, the bookings CSV, condition rules and the utilisation report. A cancellation that frees a resource also notifies the waitlist of other services that share it.
+- New permission: **Manage resources**.
+
+### Fixed
+- A customer who submitted the booking wizard before the hold on their time was confirmed was refused by their own hold. The wizard now waits for it.
+
 ## 1.10.1 - 2026-12-02
 
 ### Fixed

@@ -30,6 +30,19 @@ BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
 npx playwright test -c tests/e2e/playwright.config.ts resources-cp
 ```
 
+## What the other `resource-*.php` scripts cover
+
+All for resources (#147), and all self-cleaning. Run them after a change to availability or booking:
+
+- `resource-rental.php`: a room shared by two staff-less services, with parallel
+  bookings for the last unit in separate processes (`support/book-worker.php`).
+- `resource-engine.php`: employee and room, per-seat units, whole-day and
+  multi-day bookings, buffers, blackouts, reschedule, restore and soft locks.
+- `resource-surfaces.php`: Twig, GraphQL, MCP, staff scoping, webhooks, emails,
+  ICS, CSV, condition rule, utilisation and the waitlist.
+
+The browser spec is `tests/e2e/resource-rental.spec.ts`.
+
 ## What `availability-golden.php` covers
 
 Issue #159, for resources (#147). It records what the availability engine

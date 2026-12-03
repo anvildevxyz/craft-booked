@@ -22,6 +22,8 @@ The system supports two types of schedules:
 1. **Employee Schedules** - Define when employees are available to work
 2. **Service Schedules** - Define when services are available (for employee-less bookings)
 
+A service can also need rooms or equipment, which have their own opening hours. See [Rooms and equipment](RESOURCES.md).
+
 Both schedule types use the same structure: weekly patterns with optional date ranges and sortOrder-based matching.
 
 ## Multi-day and flexible-day services
@@ -444,6 +446,10 @@ Remove slots that are in the past or too close to the current time.
 Remove slots that are currently being booked by another user (unless it's the same user's soft lock).
 
 **Purpose**: Prevents race conditions when multiple users try to book the same slot simultaneously.
+
+### Step 9b: Filter by Resources
+
+If the service needs resources, remove every slot where a resource is closed or has too few free units. This counts the bookings of all services. A slot also offers no more seats than its resources allow. See [Rooms and equipment](RESOURCES.md).
 
 ### Step 10: Filter by Quantity
 
