@@ -10,7 +10,8 @@
  *
  * `hold` makes one future confirmed booking that holds one unit of the resource.
  * `rental` makes one room (09:00–12:00) that two staff-less services share, and
- * prints their ids and a bookable date as JSON. `release` removes the bookings. `purge` also removes every resource and
+ * prints their ids and a bookable date as JSON. An employee is on holiday on
+ * that date. `release` removes the bookings. `purge` also removes every resource and
  * service whose title starts with the E2E prefix.
  */
 
@@ -20,7 +21,9 @@ $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
 require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
+use anvildev\booked\elements\BlackoutDate;
 use anvildev\booked\elements\BookableResource;
+use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Schedule;
 use anvildev\booked\elements\Service;
 use anvildev\booked\records\ReservationResourceRecord;
@@ -80,8 +83,13 @@ switch ($argv[1] ?? '') {
             Booked::getInstance()->getResources()->setRequirementsForService($service->id, [['resourceId' => $room->id]]);
             $ids[$name] = $service->id;
         }
+        // Somebody's day off must not close the room's calendar.
+        $date = (new DateTime('+14 days'))->format('Y-m-d');
+        $employee = new Employee(['title' => E2E_PREFIX . ' Employee', 'email' => E2E_MARKER . 'staff@example.test']);
+        $elements->saveElement($employee, false);
+        $elements->saveElement(new BlackoutDate(['title' => E2E_PREFIX . ' Holiday', 'startDate' => $date, 'endDate' => $date, 'employeeIds' => [$employee->id]]), false);
         Craft::$app->getCache()->flush();
-        echo json_encode($ids + ['room' => $room->id, 'date' => (new DateTime('+14 days'))->format('Y-m-d')]);
+        echo json_encode($ids + ['room' => $room->id, 'date' => $date]);
         break;
 
     case 'requirements':
@@ -94,7 +102,7 @@ switch ($argv[1] ?? '') {
 
     case 'purge':
         $release();
-        foreach ([BookableResource::class, Service::class, Schedule::class] as $class) {
+        foreach ([BlackoutDate::class, BookableResource::class, Service::class, Employee::class, Schedule::class] as $class) {
             foreach ($class::find()->siteId('*')->status(null)->trashed(null)->all() as $element) {
                 if (str_starts_with((string)$element->title, E2E_PREFIX)) {
                     $elements->deleteElement($element, true);

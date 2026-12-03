@@ -72,7 +72,9 @@ class BlackoutDatesController extends Controller
         $blackoutDate->employeeIds = is_array($employeeIds) ? $employeeIds : [];
 
         $resourceIds = $request->getBodyParam('resourceIds');
-        $blackoutDate->resourceIds = is_array($resourceIds) ? $resourceIds : [];
+        if ($resourceIds !== null) { // Absent: keep the stored resources
+            $blackoutDate->resourceIds = is_array($resourceIds) ? $resourceIds : [];
+        }
 
         $blackoutDate->isActive = (bool) $request->getBodyParam('isActive', true);
 

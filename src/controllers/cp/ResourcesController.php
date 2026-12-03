@@ -80,11 +80,13 @@ class ResourcesController extends Controller
             return null;
         }
 
-        $schedules = $request->getBodyParam('schedules', []);
-        Booked::getInstance()->getResources()->setSchedulesForResource(
-            (int)$resource->id,
-            is_array($schedules) ? array_map('intval', array_filter($schedules)) : [],
-        );
+        $schedules = $request->getBodyParam('schedules');
+        if ($schedules !== null) { // Absent: keep the stored opening hours
+            Booked::getInstance()->getResources()->setSchedulesForResource(
+                (int)$resource->id,
+                is_array($schedules) ? array_map('intval', array_filter($schedules)) : [],
+            );
+        }
 
         Craft::$app->getSession()->setNotice(Craft::t('booked', 'messages.resourceSaved'));
         return $this->redirectToPostedUrl($resource, 'booked/resources');

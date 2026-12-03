@@ -112,9 +112,13 @@ class MultiDayAvailabilityService extends Component
             $serviceId, $employeeId, $locationId, $startDate, $endDate,
         );
 
+        $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
         $minRemaining = null;
         foreach ($bookingDates as $date) {
-            if ($blackoutService->isDateBlackedOut($date, $employeeId, $locationId)) {
+            if ($withoutStaff
+                ? $blackoutService->isDateBlackedOutWithoutStaff($date, $locationId)
+                : $blackoutService->isDateBlackedOut($date, $employeeId, $locationId)
+            ) {
                 return 0;
             }
 
