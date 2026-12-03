@@ -400,6 +400,22 @@ class ReportsService extends Component
         ];
     }
 
+    /**
+     * Utilisation per resource. Employee-scoped staff need "Manage resources",
+     * because the figures cover the bookings of every employee.
+     */
+    public function getResourceUtilizationData(string $startDate, string $endDate): array
+    {
+        if (Booked::getInstance()->getPermission()->getStaffEmployeeIds() !== null
+            && !Craft::$app->getUser()->checkPermission('booked-manageResources')
+        ) {
+            return [];
+        }
+
+        // Not cachedReport(): its key does not include this permission.
+        return Booked::getInstance()->getResources()->getUtilization($startDate, $endDate);
+    }
+
     public function getWaitlistConversionData(?string $startDate = null, ?string $endDate = null): array
     {
         $query = (new Query())->from('{{%booked_waitlist}}');

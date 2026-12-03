@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\services;
 
+use anvildev\booked\Booked;
 use anvildev\booked\contracts\ReservationInterface;
 use anvildev\booked\helpers\DateHelper;
 use anvildev\booked\models\Settings;
@@ -122,6 +123,7 @@ class EmailRenderService extends Component
             'serviceName' => $service?->title ?? '',
             'employeeName' => $employeeName,
             'locationName' => $location?->title ?? '',
+            'resourceNames' => Booked::getInstance()->getResources()->getReservedResourceNames($reservation->id),
             'variationName' => null,
             'sourceName' => $service?->title,
             'formattedDateTime' => $reservation->getFormattedDateTime(),

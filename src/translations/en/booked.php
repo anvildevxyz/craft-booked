@@ -334,6 +334,7 @@ return [
     'ics.phone' => 'Phone: {phone}',
     'ics.employee' => 'Employee: {name}',
     'ics.location' => 'Location: {address}',
+    'ics.resources' => 'Resources: {names}',
     'ics.meetingLink' => 'Meeting Link: {url}',
     'ics.notes' => 'Notes: {notes}',
 
@@ -574,6 +575,8 @@ return [
     'reports.utilization.availableSlots' => 'Available Slots',
     'reports.utilization.capacity' => 'Capacity',
     'reports.utilization.booked' => 'Booked',
+    'reports.utilization.openHours' => 'Open hours',
+    'reports.utilization.bookedHours' => 'Booked hours',
     'reports.utilization.utilization' => 'Utilization',
     'reports.utilization.noData' => 'No utilization data available',
 
@@ -655,6 +658,7 @@ return [
     'graphql.queryServiceExtras' => 'Query service extras',
     'graphql.querySchedules' => 'Query schedules',
     'graphql.queryLocations' => 'Query locations',
+    'graphql.queryResources' => 'Query resources',
     'graphql.queryEventDates' => 'Query event dates',
     'graphql.queryBlackoutDates' => 'Query blackout dates',
     'graphql.createReservations' => 'Create reservations',

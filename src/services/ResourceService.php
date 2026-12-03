@@ -659,6 +659,97 @@ class ResourceService extends Component
         }
     }
 
+    /**
+     * The resources a booking holds, with the number of units.
+     *
+     * @return array<array{id: int, title: string, quantity: int}>
+     */
+    public function getReservedResources(?int $reservationId): array
+    {
+        if (!$reservationId) {
+            return [];
+        }
+
+        $units = (new Query())
+            ->select(['quantity'])
+            ->from(ReservationResourceRecord::tableName())
+            ->where(['reservationId' => $reservationId])
+            ->indexBy('resourceId')
+            ->column();
+        if (empty($units)) {
+            return [];
+        }
+
+        // A past booking still names a resource that is disabled or in the trash.
+        $resources = BookableResource::find()->siteId('*')->status(null)->trashed(null)->id(array_keys($units))->orderBy('title')->all();
+
+        return array_map(fn(BookableResource $resource) => [
+            'id' => (int)$resource->id,
+            'title' => (string)$resource->title,
+            'quantity' => (int)$units[$resource->id],
+        ], $resources);
+    }
+
+    /** For emails, calendar files and exports: "Studio, Projector × 2". */
+    public function getReservedResourceNames(?int $reservationId): string
+    {
+        return implode(', ', array_map(
+            fn(array $r) => $r['quantity'] > 1 ? "{$r['title']} × {$r['quantity']}" : $r['title'],
+            $this->getReservedResources($reservationId),
+        ));
+    }
+
+    /**
+     * Other services that need a resource this service also needs.
+     *
+     * @return int[]
+     */
+    public function getServiceIdsSharingResources(int $serviceId): array
+    {
+        $resourceIds = array_map(fn(ResourceRequirement $r) => $r->resourceId, $this->getRequirements($serviceId));
+
+        return $resourceIds === [] ? [] : array_map('intval', (new Query())
+            ->select(['serviceId'])
+            ->distinct()
+            ->from(ServiceResourceRecord::tableName())
+            ->where(['resourceId' => $resourceIds])
+            ->andWhere(['not', ['serviceId' => $serviceId]])
+            ->column());
+    }
+
+    /**
+     * Booked against open unit-hours for each enabled resource. Buffers count as
+     * booked. A resource without opening hours counts as open all day.
+     *
+     * @return array<array{id: int, title: string, openHours: float, bookedHours: float, utilizationPct: float}>
+     */
+    public function getUtilization(string $startDate, string $endDate): array
+    {
+        $resources = BookableResource::find()->siteId('*')->orderBy('title')->indexBy('id')->all();
+        $open = $booked = array_fill_keys(array_keys($resources), 0);
+
+        for ($day = new \DateTime($startDate); $day->format('Y-m-d') <= $endDate; $day->modify('+1 day')) {
+            $date = $day->format('Y-m-d');
+            $occupancy = $this->getOccupancy(array_keys($resources), $date);
+            foreach ($resources as $id => $resource) {
+                foreach ($this->getOpenWindows($id, $date) ?? [[0, ResourceOccupancy::DAY_END]] as [$from, $to]) {
+                    $open[$id] += ($to - $from) * $resource->quantity;
+                    foreach ($occupancy[$id] as $interval) {
+                        $booked[$id] += max(0, min($to, $interval['end']) - max($from, $interval['start'])) * $interval['units'];
+                    }
+                }
+            }
+        }
+
+        return array_values(array_map(fn(BookableResource $resource) => [
+            'id' => (int)$resource->id,
+            'title' => (string)$resource->title,
+            'openHours' => round($open[$resource->id] / 60, 1),
+            'bookedHours' => round($booked[$resource->id] / 60, 1),
+            'utilizationPct' => $open[$resource->id] > 0 ? round(min(100, $booked[$resource->id] / $open[$resource->id] * 100), 1) : 0.0,
+        ], $resources));
+    }
+
     /** @return array{resources: array<int, BookableResource>, occupancy: array, openWindows: array<int, array|null>} */
     private function loadContext(array $requirements, ?Service $service, string $date, ?int $excludeReservationId, bool $includeHolds, ?string $softLockToken): array
     {

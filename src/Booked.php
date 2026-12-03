@@ -17,6 +17,7 @@ use anvildev\booked\gql\interfaces\elements\EmployeeInterface;
 use anvildev\booked\gql\interfaces\elements\EventDateInterface;
 use anvildev\booked\gql\interfaces\elements\LocationInterface;
 use anvildev\booked\gql\interfaces\elements\ReservationInterface;
+use anvildev\booked\gql\interfaces\elements\ResourceInterface;
 use anvildev\booked\gql\interfaces\elements\ScheduleInterface;
 use anvildev\booked\gql\interfaces\elements\ServiceInterface;
 use anvildev\booked\gql\mutations\QuantityMutations;
@@ -28,6 +29,7 @@ use anvildev\booked\gql\queries\EventDateQuery;
 use anvildev\booked\gql\queries\LocationQuery;
 use anvildev\booked\gql\queries\ReportSummaryQuery;
 use anvildev\booked\gql\queries\ReservationQuery;
+use anvildev\booked\gql\queries\ResourceQuery;
 use anvildev\booked\gql\queries\ScheduleQuery;
 use anvildev\booked\gql\queries\ServiceExtrasQuery;
 use anvildev\booked\gql\queries\ServiceQuery;
@@ -985,6 +987,7 @@ class Booked extends Plugin
                 $event->types[] = EmployeeInterface::class;
                 $event->types[] = ScheduleInterface::class;
                 $event->types[] = LocationInterface::class;
+                $event->types[] = ResourceInterface::class;
                 $event->types[] = EventDateInterface::class;
                 $event->types[] = BlackoutDateInterface::class;
             }
@@ -1002,6 +1005,7 @@ class Booked extends Plugin
                     ServiceExtrasQuery::getQueries(),
                     ScheduleQuery::getQueries(),
                     LocationQuery::getQueries(),
+                    ResourceQuery::getQueries(),
                     EventDateQuery::getQueries(),
                     BlackoutDateQuery::getQueries(),
                     ReportSummaryQuery::getQueries()
@@ -1033,6 +1037,7 @@ class Booked extends Plugin
                     'bookedServiceExtras:read' => ['label' => Craft::t('booked', 'graphql.queryServiceExtras')],
                     'bookedSchedules:read' => ['label' => Craft::t('booked', 'graphql.querySchedules')],
                     'bookedLocations:read' => ['label' => Craft::t('booked', 'graphql.queryLocations')],
+                    'bookedResources:read' => ['label' => Craft::t('booked', 'graphql.queryResources')],
                     'bookedEventDates:read' => ['label' => Craft::t('booked', 'graphql.queryEventDates')],
                     'bookedBlackoutDates:read' => ['label' => Craft::t('booked', 'graphql.queryBlackoutDates')],
                     'bookedReports:read' => ['label' => Craft::t('booked', 'graphql.queryReports')],

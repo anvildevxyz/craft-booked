@@ -329,6 +329,7 @@ return [
     'ics.phone' => '電話番号：{phone}',
     'ics.employee' => '担当スタッフ：{name}',
     'ics.location' => '場所：{address}',
+    'ics.resources' => 'リソース: {names}',
     'ics.meetingLink' => 'ミーティングリンク：{url}',
     'ics.notes' => '備考：{notes}',
 
@@ -559,6 +560,8 @@ return [
     'reports.utilization.availableSlots' => '利用可能スロット',
     'reports.utilization.capacity' => 'キャパシティ',
     'reports.utilization.booked' => '予約済み',
+    'reports.utilization.openHours' => '営業時間数',
+    'reports.utilization.bookedHours' => '予約済み時間数',
     'reports.utilization.utilization' => '稼働率',
     'reports.utilization.noData' => '稼働率データがありません',
 
@@ -640,6 +643,7 @@ return [
     'graphql.queryServiceExtras' => 'サービスオプションの照会',
     'graphql.querySchedules' => 'スケジュールの照会',
     'graphql.queryLocations' => 'ロケーションの照会',
+    'graphql.queryResources' => 'リソースを照会',
     'graphql.queryEventDates' => 'イベント日程の照会',
     'graphql.queryBlackoutDates' => 'ブラックアウト日の照会',
     'graphql.createReservations' => '予約の作成',

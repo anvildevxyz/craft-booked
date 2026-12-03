@@ -644,7 +644,8 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         if (!$user->can('booked-manageBookings')) {
             $employees = Booked::getInstance()->getPermission()->getEmployeesForUser($user->id);
             if ($employees && !in_array($this->employeeId, array_map(fn($e) => $e->id, $employees), true)) {
-                return false;
+                // Same rule as PermissionService::scopeReservationQuery().
+                return !$this->employeeId && $user->can('booked-manageResources') && $this->getReservedResources() !== [];
             }
         }
         return true;
@@ -672,6 +673,16 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         if (!Location::find()->id($this->locationId)->siteId('*')->exists()) {
             $this->addError('locationId', Craft::t('booked', 'reservation.locationNotExist'));
         }
+    }
+
+    /**
+     * The resources this booking holds (#147).
+     *
+     * @return array<array{id: int, title: string, quantity: int}>
+     */
+    public function getReservedResources(): array
+    {
+        return Booked::getInstance()->getResources()->getReservedResources($this->id);
     }
 
     public function extraFields(): array

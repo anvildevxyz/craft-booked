@@ -329,6 +329,7 @@ return [
     'ics.phone' => 'Telefono: {phone}',
     'ics.employee' => 'Dipendente: {name}',
     'ics.location' => 'Sede: {address}',
+    'ics.resources' => 'Risorse: {names}',
     'ics.meetingLink' => 'Link riunione: {url}',
     'ics.notes' => 'Note: {notes}',
 
@@ -559,6 +560,8 @@ return [
     'reports.utilization.availableSlots' => 'Slot disponibili',
     'reports.utilization.capacity' => 'Capacità',
     'reports.utilization.booked' => 'Prenotato',
+    'reports.utilization.openHours' => 'Ore di apertura',
+    'reports.utilization.bookedHours' => 'Ore prenotate',
     'reports.utilization.utilization' => 'Utilizzo',
     'reports.utilization.noData' => 'Nessun dato di utilizzo disponibile',
 
@@ -640,6 +643,7 @@ return [
     'graphql.queryServiceExtras' => 'Interroga componenti aggiuntivi',
     'graphql.querySchedules' => 'Interroga orari',
     'graphql.queryLocations' => 'Interroga sedi',
+    'graphql.queryResources' => 'Interroga risorse',
     'graphql.queryEventDates' => 'Interroga date degli eventi',
     'graphql.queryBlackoutDates' => 'Interroga date di blocco',
     'graphql.createReservations' => 'Crea prenotazioni',

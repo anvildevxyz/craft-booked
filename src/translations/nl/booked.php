@@ -329,6 +329,7 @@ return [
     'ics.phone' => 'Telefoon: {phone}',
     'ics.employee' => 'Medewerker: {name}',
     'ics.location' => 'Locatie: {address}',
+    'ics.resources' => 'Resources: {names}',
     'ics.meetingLink' => 'Vergaderlink: {url}',
     'ics.notes' => 'Notities: {notes}',
 
@@ -559,6 +560,8 @@ return [
     'reports.utilization.availableSlots' => 'Beschikbare slots',
     'reports.utilization.capacity' => 'Capaciteit',
     'reports.utilization.booked' => 'Geboekt',
+    'reports.utilization.openHours' => 'Geopende uren',
+    'reports.utilization.bookedHours' => 'Geboekte uren',
     'reports.utilization.utilization' => 'Benutting',
     'reports.utilization.noData' => 'Geen benuttingsgegevens beschikbaar',
 
@@ -640,6 +643,7 @@ return [
     'graphql.queryServiceExtras' => 'Dienst-extra\'s opvragen',
     'graphql.querySchedules' => 'Roosters opvragen',
     'graphql.queryLocations' => 'Locaties opvragen',
+    'graphql.queryResources' => 'Resources opvragen',
     'graphql.queryEventDates' => 'Evenementdata opvragen',
     'graphql.queryBlackoutDates' => 'Blokkeerdata opvragen',
     'graphql.createReservations' => 'Reserveringen aanmaken',

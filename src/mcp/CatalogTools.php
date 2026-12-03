@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\mcp;
 
+use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Service;
@@ -192,6 +193,32 @@ class CatalogTools
             return [
                 'count' => count($locations),
                 'locations' => array_map(static fn(Location $l) => Presenter::location($l), $locations),
+            ];
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[McpTool(
+        name: 'booked_list_resources',
+        description: 'List Booked resources (rooms and equipment that services reserve), with the number of units and location.',
+        annotations: new ToolAnnotations(readOnlyHint: true),
+    )]
+    #[McpToolMeta(category: ToolCategory::PLUGIN)]
+    #[RequiresPermission('booked-accessPlugin')]
+    public function listResources(?int $locationId = null, int $limit = 50): array
+    {
+        return $this->guard(function() use ($locationId, $limit): array {
+            $query = BookableResource::find()->siteId('*')->status(null)->limit($this->clampLimit($limit));
+            if ($locationId !== null) {
+                $query->locationId($locationId);
+            }
+            $resources = $query->all();
+
+            return [
+                'count' => count($resources),
+                'resources' => array_map(static fn(BookableResource $r) => Presenter::resource($r), $resources),
             ];
         });
     }
