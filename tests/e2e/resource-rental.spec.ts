@@ -48,11 +48,7 @@ test('rent a room; the time is gone for the other service', async ({ page }) => 
   await openDay(page, ids.rental);
   await expect(slots(page)).toHaveCount(3);
 
-  // Wait for the hold: a robot can submit before the wizard has its token.
-  await Promise.all([
-    page.waitForResponse((r) => r.url().includes('locks/slot')),
-    page.locator('[data-booked-time="10:00"]').click(),
-  ]);
+  await page.locator('[data-booked-time="10:00"]').click();
   await step(page, 'datetime').locator('[data-booked-action="next"]').click();
   await step(page, 'info').locator('[data-booked-field="name"]').fill('Ada Lovelace');
   await step(page, 'info').locator('[data-booked-field="email"]').fill(`res160e2e-${Date.now()}@example.test`);
