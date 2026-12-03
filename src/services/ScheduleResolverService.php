@@ -246,6 +246,13 @@ class ScheduleResolverService extends Component
             }
         }
 
+        // A resource-only service opens when its resources do (#164).
+        if (!$employeeId && !$service?->hasAvailabilitySchedule()
+            && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId)
+        ) {
+            return !empty(Booked::getInstance()->getResources()->getSharedOpeningWindows($serviceId, $date));
+        }
+
         $scheduleAssignment = Booked::getInstance()->getScheduleAssignment();
 
         if ($employeeId) {

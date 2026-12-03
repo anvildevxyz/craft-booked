@@ -6,6 +6,80 @@ covering the money/concurrency behaviours the unit suite can't (there is no
 in-process Craft test harness, so DB-bound payment paths are otherwise only
 source-scan-tested). They complement the Playwright browser E2E in `tests/e2e/`.
 
+## What `resource-element.php` covers
+
+Issue #160, for resources (#147). It saves, validates, queries and deletes a
+real resource. It proves the delete guard: a future confirmed, pending or
+multi-day booking that holds the resource blocks the delete, through the
+element and through Craft's Delete action, and the CP delete dialog gets an
+active blocker with no way around it. Past, cancelled and trashed bookings do
+not block. Self-cleaning.
+
+```
+ddev exec php plugins/craft-booked/tests/integration-live/resource-element.php
+```
+
+`resource-fixture.php` is the fixture CLI for the browser spec
+`tests/e2e/resources-cp.spec.ts` (create, edit, refused delete, delete in the
+CP). The spec reads the CP login from `BOOKED_CP_USER` and
+`BOOKED_CP_PASSWORD`, so no credentials live in the repo:
+
+```
+BOOKED_E2E_URL=https://craft-plugin-dev.ddev.site/wizard/service \
+BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
+npx playwright test -c tests/e2e/playwright.config.ts resources-cp
+```
+
+## What the other `resource-*.php` scripts cover
+
+All for resources (#147), and all self-cleaning. Run them after a change to availability or booking:
+
+- `resource-rental.php`: a room shared by two staff-less services, with parallel
+  bookings for the last unit in separate processes (`support/book-worker.php`).
+- `resource-engine.php`: employee and room, per-seat units, whole-day and
+  multi-day bookings, buffers, blackouts, reschedule, restore and soft locks.
+- `resource-surfaces.php`: Twig, GraphQL, MCP, staff scoping, webhooks, emails,
+  ICS, CSV, condition rule, utilisation and the waitlist.
+
+The browser spec is `tests/e2e/resource-rental.spec.ts`.
+
+## What `availability-golden.php` covers
+
+Issue #159, for resources (#147). It records what the availability engine
+returns for services **without** resources, and compares later runs with that
+record. It covers the employee-less path, the employee-schedule path, the
+service-schedule-with-employees path, the multi-day start dates and
+`isSlotAvailable()`. The fixtures include a full group slot, a misaligned
+booking, a buffer, a cross-service booking that blocks an employee, a party of
+two and a timeless booking. The probe date is fixed in 2031, so the calendar
+cannot change the result. Self-cleaning.
+
+```
+ddev exec php plugins/craft-booked/tests/integration-live/availability-golden.php           # compare
+ddev exec php plugins/craft-booked/tests/integration-live/availability-golden.php capture   # rewrite the snapshot
+```
+
+The snapshot is `golden/availability-golden.json`. Capture only when a change
+to availability is intended. Say so in the PR, and commit the new snapshot in
+the same PR.
+
+## Seeding reservations (since #88)
+
+A reservation row's id is a foreign key to `elements`, so a raw INSERT into
+`booked_reservations` is refused. PHP scripts use `support/reservations.php`
+(`bookedSeedReservation()`, `bookedPurgeReservations()`). Shell scripts use
+`support/seed-reservation.php`, which prints the new id. A seeded booking gets
+its `activeSlotKey` like a real booking, so two single-seat bookings for one
+employee on one slot are refused.
+
+`schedule-capacity.php` and `schedule-capacity-regression.php` still need
+fixed dev services (`SERVICE_ID`, default 1236, plus `MULTIDAY_SERVICE_ID` and
+`EMPLOYEE_SERVICE_ID`). When the service does not exist, they now exit with
+code 1. Before, they printed a message and exited with 0. Pass the ids
+inside the container, for example
+`ddev exec env SERVICE_ID=123 php plugins/craft-booked/tests/integration-live/schedule-capacity.php`,
+because `ddev exec` does not forward the caller's environment.
+
 ## What `question-upload-volume-sources-mismatch.php` covers
 
 Issue #146 — the plugin's global "Upload Volume" setting (`questionUploadVolumeUid`)

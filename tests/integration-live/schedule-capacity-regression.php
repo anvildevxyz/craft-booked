@@ -19,6 +19,7 @@
 require dirname(__DIR__, 4) . '/bootstrap.php';
 /** @var \craft\console\Application $app */
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
+require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Employee;
@@ -49,7 +50,9 @@ $section = fn(string $t) => print("\n=== {$t} ===\n");
 
 $service = Service::find()->siteId('*')->id($serviceId)->status(null)->one();
 if (!$service) {
-    exit("Service {$serviceId} not found\n");
+    // A missing fixture is a failure, not a pass: exit() with a string exits 0.
+    fwrite(STDERR, "Service {$serviceId} not found\n");
+    exit(1);
 }
 
 $scheduleId = (int)$db->createCommand(
@@ -92,8 +95,8 @@ $seed = function(
     ?int $forServiceId = null,
     ?string $onDate = null,
     ?string $endDate = null,
-) use ($db, $date, $marker, $serviceId): int {
-    $db->createCommand()->insert('{{%booked_reservations}}', [
+) use ($date, $marker, $serviceId): int {
+    return (int)bookedSeedReservation([
         'userName' => 'Issue 85 regression',
         'userEmail' => $marker . '-' . bin2hex(random_bytes(3)) . '@example.test',
         'bookingDate' => $onDate ?? $date,
@@ -105,15 +108,11 @@ $seed = function(
         'serviceId' => $forServiceId ?? $serviceId,
         'quantity' => $quantity,
         'confirmationToken' => $marker . bin2hex(random_bytes(16)),
-        'dateCreated' => gmdate('Y-m-d H:i:s'),
-        'dateUpdated' => gmdate('Y-m-d H:i:s'),
-        'uid' => \craft\helpers\StringHelper::UUID(),
-    ])->execute();
-    return (int)$db->getLastInsertID();
+    ])->id;
 };
 
 $clear = function() use ($db, $marker, $serviceId, $plugin) {
-    $db->createCommand()->delete('{{%booked_reservations}}', ['like', 'userEmail', $marker . '%', false])->execute();
+    bookedPurgeReservations(['like', 'userEmail', $marker . '%', false]);
     $db->createCommand()->delete('{{%booked_soft_locks}}', ['like', 'token', $marker . '%', false])->execute();
     $plugin->getAvailability()->clearSlotCache();
     $plugin->getScheduleAssignment()->clearServiceScheduleCache();

@@ -5,8 +5,10 @@ namespace anvildev\booked\services;
 use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\records\EmployeeManagerRecord;
+use anvildev\booked\records\ReservationResourceRecord;
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
 
 /**
  * Centralizes permission logic for the Booked plugin.
@@ -119,6 +121,20 @@ class PermissionService extends Component
     {
         $ids = $this->getStaffEmployeeIds();
         if ($ids === null) {
+            return $query;
+        }
+
+        // A booking without staff belongs to no employee. Staff who manage the
+        // resources see it, because they prepare the room (#147).
+        if (Craft::$app->getUser()->getIdentity()?->can('booked-manageResources')) {
+            $query->andWhere(['or',
+                ['booked_reservations.employeeId' => $ids],
+                ['and',
+                    ['booked_reservations.employeeId' => null],
+                    ['booked_reservations.id' => (new Query())->select(['reservationId'])->from(ReservationResourceRecord::tableName())],
+                ],
+            ]);
+
             return $query;
         }
 

@@ -284,6 +284,16 @@
                     {% endif %}
                 </div>
                 {% endif %}
+
+                {% set reservedResources = reservation.id ? reservation.getReservedResources() : [] %}
+                {% if reservedResources %}
+                <div class="booking-item" data-booked-resources>
+                    <span class="booking-label">{{ 'element.resources'|t('booked') }}</span>
+                    {% for resource in reservedResources %}
+                    <span class="booking-value">{{ resource.title }}{% if resource.quantity > 1 %} × {{ resource.quantity }}{% endif %}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
             </div>
 
             {% if eventDate %}

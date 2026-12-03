@@ -39,6 +39,7 @@ class McpToolsTest extends TestCase
             'booked_create_service',
             'booked_list_employees',
             'booked_list_locations',
+            'booked_list_resources',
             'booked_update_service',
             'booked_get_location',
             'booked_create_location',

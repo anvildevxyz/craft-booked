@@ -19,7 +19,7 @@ class BlackoutDateService extends Component
      * Get all active blackout periods for a date with their associated employee/location IDs.
      * Returns all data in a single query using LEFT JOINs, eliminating N+1 queries.
      *
-     * @return array Array of ['id' => int, 'locationIds' => int[], 'employeeIds' => int[]]
+     * @return array Array of ['id' => int, 'locationIds' => int[], 'employeeIds' => int[], 'resourceIds' => int[]]
      */
     public function getBlackoutsForDate(string $date): array
     {
@@ -29,7 +29,7 @@ class BlackoutDateService extends Component
         }
 
         $rows = (new Query())
-            ->select(['b.id AS blackoutId', 'bl.locationId', 'be.employeeId'])
+            ->select(['b.id AS blackoutId', 'bl.locationId', 'be.employeeId', 'br.resourceId'])
             ->from(['b' => BlackoutDateRecord::tableName()])
             ->leftJoin(
                 ['bl' => '{{%booked_blackout_dates_locations}}'],
@@ -39,6 +39,10 @@ class BlackoutDateService extends Component
                 ['be' => '{{%booked_blackout_dates_employees}}'],
                 '[[be.blackoutDateId]] = [[b.id]]'
             )
+            ->leftJoin(
+                ['br' => '{{%booked_blackout_dates_resources}}'],
+                '[[br.blackoutDateId]] = [[b.id]]'
+            )
             ->where(['b.isActive' => true])
             ->andWhere(['<=', 'b.startDate', $date])
             ->andWhere(['>=', 'b.endDate', $date])
@@ -47,7 +51,7 @@ class BlackoutDateService extends Component
         $blackouts = [];
         foreach ($rows as $row) {
             $id = (int) $row['blackoutId'];
-            $blackouts[$id] ??= ['id' => $id, 'locationIds' => [], 'employeeIds' => []];
+            $blackouts[$id] ??= ['id' => $id, 'locationIds' => [], 'employeeIds' => [], 'resourceIds' => []];
 
             if ($row['locationId'] !== null) {
                 $blackouts[$id]['locationIds'][(int) $row['locationId']] = true;
@@ -55,12 +59,16 @@ class BlackoutDateService extends Component
             if ($row['employeeId'] !== null) {
                 $blackouts[$id]['employeeIds'][(int) $row['employeeId']] = true;
             }
+            if ($row['resourceId'] !== null) {
+                $blackouts[$id]['resourceIds'][(int) $row['resourceId']] = true;
+            }
         }
 
         return array_values(array_map(fn($b) => [
             'id' => $b['id'],
             'locationIds' => array_keys($b['locationIds']),
             'employeeIds' => array_keys($b['employeeIds']),
+            'resourceIds' => array_keys($b['resourceIds']),
         ], $blackouts));
     }
 
@@ -68,6 +76,17 @@ class BlackoutDateService extends Component
     {
         $blackouts = $this->getBlackoutsForDate($date);
         return !empty($blackouts) && $this->matchesAnyBlackout($blackouts, $employeeId, $locationId, $date);
+    }
+
+    /**
+     * Whether a booking that needs no staff is blacked out. An employee's day
+     * off must not close a room.
+     */
+    public function isDateBlackedOutWithoutStaff(string $date, ?int $locationId = null): bool
+    {
+        $blackouts = array_filter($this->getBlackoutsForDate($date), fn(array $blackout) => empty($blackout['employeeIds']));
+
+        return $this->matchesAnyBlackout($blackouts, null, $locationId, $date);
     }
 
     /**
@@ -88,6 +107,12 @@ class BlackoutDateService extends Component
         foreach ($blackouts as $blackout) {
             $allLocations = empty($blackout['locationIds']);
             $allEmployees = empty($blackout['employeeIds']);
+
+            // Scoped to resources only: it closes those, not the whole business.
+            // ResourceService reads it for the services that need them.
+            if ($allLocations && $allEmployees && !empty($blackout['resourceIds'])) {
+                continue;
+            }
 
             // Global blackout (no scoping) — always applies
             if ($allLocations && $allEmployees) {

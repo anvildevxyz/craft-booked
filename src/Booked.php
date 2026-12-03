@@ -17,6 +17,7 @@ use anvildev\booked\gql\interfaces\elements\EmployeeInterface;
 use anvildev\booked\gql\interfaces\elements\EventDateInterface;
 use anvildev\booked\gql\interfaces\elements\LocationInterface;
 use anvildev\booked\gql\interfaces\elements\ReservationInterface;
+use anvildev\booked\gql\interfaces\elements\ResourceInterface;
 use anvildev\booked\gql\interfaces\elements\ScheduleInterface;
 use anvildev\booked\gql\interfaces\elements\ServiceInterface;
 use anvildev\booked\gql\mutations\QuantityMutations;
@@ -28,6 +29,7 @@ use anvildev\booked\gql\queries\EventDateQuery;
 use anvildev\booked\gql\queries\LocationQuery;
 use anvildev\booked\gql\queries\ReportSummaryQuery;
 use anvildev\booked\gql\queries\ReservationQuery;
+use anvildev\booked\gql\queries\ResourceQuery;
 use anvildev\booked\gql\queries\ScheduleQuery;
 use anvildev\booked\gql\queries\ServiceExtrasQuery;
 use anvildev\booked\gql\queries\ServiceQuery;
@@ -74,6 +76,7 @@ use yii\base\Event;
  * @property-read \anvildev\booked\services\CommerceService $commerce
  * @property-read \anvildev\booked\services\ServiceExtraService $serviceExtra
  * @property-read \anvildev\booked\services\ServiceLocationService $serviceLocation
+ * @property-read \anvildev\booked\services\ResourceService $resources
  * @property-read \anvildev\booked\services\CaptchaService $captcha
  * @property-read \anvildev\booked\services\ScheduleAssignmentService $scheduleAssignment
  * @property-read \anvildev\booked\services\PermissionService $permission
@@ -96,7 +99,7 @@ use yii\base\Event;
  */
 class Booked extends Plugin
 {
-    public string $schemaVersion = '1.5.0';
+    public string $schemaVersion = '1.7.0';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 
@@ -283,6 +286,7 @@ class Booked extends Plugin
             'timezone' => \anvildev\booked\services\TimezoneService::class,
             'serviceExtra' => \anvildev\booked\services\ServiceExtraService::class,
             'serviceLocation' => \anvildev\booked\services\ServiceLocationService::class,
+            'resources' => \anvildev\booked\services\ResourceService::class,
             'captcha' => \anvildev\booked\services\CaptchaService::class,
             'scheduleAssignment' => \anvildev\booked\services\ScheduleAssignmentService::class,
             'audit' => \anvildev\booked\services\AuditService::class,
@@ -437,6 +441,7 @@ class Booked extends Plugin
                 $reservation = $this->commerce->getReservationByOrderId($order->id);
                 if ($reservation) {
                     $reservation->status = \anvildev\booked\records\ReservationRecord::STATUS_CONFIRMED;
+                    $reservation->skipResourceCheck = true; // the customer has paid
                     Craft::$app->elements->saveElement($reservation);
                     Craft::info("Reservation #{$reservation->id} confirmed via Order #{$order->id}", __METHOD__);
 
@@ -597,6 +602,7 @@ class Booked extends Plugin
                 $event->types[] = \anvildev\booked\elements\ServiceExtra::class;
                 $event->types[] = \anvildev\booked\elements\Employee::class;
                 $event->types[] = \anvildev\booked\elements\Location::class;
+                $event->types[] = \anvildev\booked\elements\BookableResource::class;
                 $event->types[] = \anvildev\booked\elements\EventDate::class;
                 $event->types[] = \anvildev\booked\elements\Schedule::class;
                 $event->types[] = \anvildev\booked\elements\BlackoutDate::class;
@@ -676,6 +682,9 @@ class Booked extends Plugin
                     'booked/locations' => 'booked/cp/locations/index',
                     'booked/locations/new' => 'booked/cp/locations/edit',
                     'booked/locations/<id:\d+>' => 'booked/cp/locations/edit',
+                    'booked/resources' => 'booked/cp/resources/index',
+                    'booked/resources/new' => 'booked/cp/resources/edit',
+                    'booked/resources/<id:\d+>' => 'booked/cp/resources/edit',
 
                     'booked/blackout-dates' => 'booked/cp/blackout-dates/index',
                     'booked/blackout-dates/new' => 'booked/cp/blackout-dates/new',
@@ -867,6 +876,9 @@ class Booked extends Plugin
                                 'booked-manageLocations' => [
                                     'label' => Craft::t('booked', 'permissions.manageLocations'),
                                 ],
+                                'booked-manageResources' => [
+                                    'label' => Craft::t('booked', 'permissions.manageResources'),
+                                ],
                                 'booked-manageEvents' => [
                                     'label' => Craft::t('booked', 'permissions.manageEvents'),
                                 ],
@@ -913,6 +925,7 @@ class Booked extends Plugin
             ['employees', 'nav.employees', 'booked/employees', 'booked-manageEmployees'],
             ['schedules', 'nav.schedules', 'booked/schedules', 'booked-manageEmployees'],
             ['locations', 'nav.locations', 'booked/locations', 'booked-manageLocations'],
+            ['resources', 'nav.resources', 'booked/resources', 'booked-manageResources'],
             ['blackout-dates', 'nav.blackoutDates', 'booked/blackout-dates', 'booked-manageBlackoutDates'],
             ['event-dates', 'nav.eventDates', 'booked/cp/event-dates', 'booked-manageEvents'],
             ['waitlist', 'nav.waitlist', 'booked/waitlist', 'booked-manageWaitlist'],
@@ -974,6 +987,7 @@ class Booked extends Plugin
                 $event->types[] = EmployeeInterface::class;
                 $event->types[] = ScheduleInterface::class;
                 $event->types[] = LocationInterface::class;
+                $event->types[] = ResourceInterface::class;
                 $event->types[] = EventDateInterface::class;
                 $event->types[] = BlackoutDateInterface::class;
             }
@@ -991,6 +1005,7 @@ class Booked extends Plugin
                     ServiceExtrasQuery::getQueries(),
                     ScheduleQuery::getQueries(),
                     LocationQuery::getQueries(),
+                    ResourceQuery::getQueries(),
                     EventDateQuery::getQueries(),
                     BlackoutDateQuery::getQueries(),
                     ReportSummaryQuery::getQueries()
@@ -1022,6 +1037,7 @@ class Booked extends Plugin
                     'bookedServiceExtras:read' => ['label' => Craft::t('booked', 'graphql.queryServiceExtras')],
                     'bookedSchedules:read' => ['label' => Craft::t('booked', 'graphql.querySchedules')],
                     'bookedLocations:read' => ['label' => Craft::t('booked', 'graphql.queryLocations')],
+                    'bookedResources:read' => ['label' => Craft::t('booked', 'graphql.queryResources')],
                     'bookedEventDates:read' => ['label' => Craft::t('booked', 'graphql.queryEventDates')],
                     'bookedBlackoutDates:read' => ['label' => Craft::t('booked', 'graphql.queryBlackoutDates')],
                     'bookedReports:read' => ['label' => Craft::t('booked', 'graphql.queryReports')],
@@ -1044,6 +1060,11 @@ class Booked extends Plugin
     public function getServiceLocation(): \anvildev\booked\services\ServiceLocationService
     {
         return $this->get('serviceLocation');
+    }
+
+    public function getResources(): \anvildev\booked\services\ResourceService
+    {
+        return $this->get('resources');
     }
 
     public function getCaptcha(): \anvildev\booked\services\CaptchaService

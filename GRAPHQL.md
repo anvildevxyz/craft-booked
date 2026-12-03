@@ -11,6 +11,7 @@ The Booked plugin integrates with Craft CMS's native GraphQL system.
    - Query employees (`bookedEmployees:read`)
    - Query service extras (`bookedServiceExtras:read`)
    - Query locations (`bookedLocations:read`)
+   - Query resources (`bookedResources:read`)
    - Query event dates (`bookedEventDates:read`)
    - Query blackout dates (`bookedBlackoutDates:read`)
    - Query schedules (`bookedSchedules:read`)
@@ -210,6 +211,24 @@ query { bookedLocationCount }
 
 **Filter arguments:** `timezone` (String), plus standard Craft element arguments.
 
+### Resources
+
+```graphql
+query {
+  bookedResources { id title quantity locationId }
+}
+
+# Single resource
+query { bookedResource(id: 10) { id title quantity } }
+
+# Count
+query { bookedResourceCount }
+```
+
+**Filter arguments:** `locationId` ([Int]), plus standard Craft element arguments.
+
+Existing schemas do not get the `bookedResources:read` permission automatically.
+
 ### Event Dates
 
 ```graphql
@@ -337,6 +356,7 @@ query {
 | eventDateId | Int | Event date ID (for event bookings) |
 | virtualMeetingUrl | String | Virtual meeting URL |
 | virtualMeetingProvider | String | Virtual meeting provider |
+| resources | [BookedReservedResource] | Resources that the reservation holds (`id`, `title`, `quantity`). Null without `bookedResources:read` |
 
 ### BookedEmployee
 

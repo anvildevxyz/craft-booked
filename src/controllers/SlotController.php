@@ -379,13 +379,16 @@ class SlotController extends Controller
 
         $calendar = $cache->getOrSet($cacheKey, function() use ($current, $end, $employeeId, $locationId, $serviceId, $quantity, $extrasDuration, $excludeReservationId, $blackoutService) {
             $calendar = [];
+            $withoutStaff = !$employeeId && $serviceId && Booked::getInstance()->getResources()->isResourceOnlyService((int)$serviceId);
 
             while ($current <= $end) {
                 $dateStr = $current->format('Y-m-d');
                 $empId = $employeeId ? (int)$employeeId : null;
                 $locId = $locationId ? (int)$locationId : null;
 
-                $isBlackedOut = $blackoutService->isDateBlackedOut($dateStr, $empId, $locId);
+                $isBlackedOut = $withoutStaff
+                    ? $blackoutService->isDateBlackedOutWithoutStaff($dateStr, $locId)
+                    : $blackoutService->isDateBlackedOut($dateStr, $empId, $locId);
                 $hasSlots = !$isBlackedOut && !empty($this->availabilityService->getAvailableSlots(
                     $dateStr, $empId, $locId,
                     $serviceId ? (int)$serviceId : null,

@@ -31,6 +31,7 @@
 require dirname(__DIR__, 4) . '/bootstrap.php';
 /** @var \craft\console\Application $app */
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
+require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Employee;
@@ -70,7 +71,7 @@ $dayOfWeek = (int)(new DateTime($date))->format('N');
  * leave them behind.
  */
 $purge = function() use ($elements, $db, $prefix, $marker) {
-    $db->createCommand()->delete('{{%booked_reservations}}', ['like', 'confirmationToken', $marker . '%', false])->execute();
+    bookedPurgeReservations(['like', 'confirmationToken', $marker . '%', false]);
 
     foreach ([Service::class, Schedule::class, Employee::class] as $cls) {
         foreach ($cls::find()->siteId('*')->status(null)->trashed(null)->all() as $el) {
@@ -78,7 +79,7 @@ $purge = function() use ($elements, $db, $prefix, $marker) {
                 continue;
             }
             if ($el instanceof Service) {
-                $db->createCommand()->delete('{{%booked_reservations}}', ['serviceId' => $el->id])->execute();
+                bookedPurgeReservations(['serviceId' => $el->id]);
             }
             $elements->deleteElement($el, true);
         }
@@ -86,22 +87,17 @@ $purge = function() use ($elements, $db, $prefix, $marker) {
 };
 
 /** Seat one booking on the probe slot. */
-$book = function(int $serviceId, ?int $employeeId, string $tag) use ($db, $date, $marker): void {
-    $db->createCommand()->insert('{{%booked_reservations}}', [
+$book = function(int $serviceId, ?int $employeeId, string $tag) use ($date, $marker): void {
+    bookedSeedReservation([
         'userName' => 'Issue109 ' . $tag,
         'userEmail' => 'issue109@example.test',
         'bookingDate' => $date,
-        'startTime' => '09:00:00',
-        'endTime' => '10:00:00',
-        'status' => 'confirmed',
+        'startTime' => '09:00',
+        'endTime' => '10:00',
         'serviceId' => $serviceId,
         'employeeId' => $employeeId,
-        'quantity' => 1,
         'confirmationToken' => $marker . '-' . $tag,
-        'dateCreated' => date('Y-m-d H:i:s'),
-        'dateUpdated' => date('Y-m-d H:i:s'),
-        'uid' => \craft\helpers\StringHelper::UUID(),
-    ])->execute();
+    ]);
 };
 
 /** The probe slot as the calendar would show it, or null when it is gone. */

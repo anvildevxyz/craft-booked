@@ -205,6 +205,7 @@ class ReportsController extends Controller
         return $this->renderTemplate('booked/reports/utilization', [
             'days' => $data['days'],
             'summaryPct' => $data['summaryPct'],
+            'resources' => Booked::getInstance()->getReports()->getResourceUtilizationData($startDate, $endDate),
             'startDate' => $startDate,
             'endDate' => $endDate,
             'serviceId' => $serviceId,

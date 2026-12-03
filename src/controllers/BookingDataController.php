@@ -363,7 +363,8 @@ class BookingDataController extends Controller
             $service = ElementQueryHelper::forAllSites(
                 Service::find()->id((int)$serviceId)->status(null)
             )->one();
-            $serviceHasSchedule = $service?->hasAvailabilitySchedule() ?? false;
+            $serviceHasSchedule = ($service?->hasAvailabilitySchedule() ?? false)
+                || Booked::getInstance()->getResources()->isResourceOnlyService((int)$serviceId);
         }
 
         $query = Employee::find()->siteId('*')->enabled(true);

@@ -8,6 +8,7 @@ A comprehensive booking and reservation management plugin for Craft CMS, designe
 - **Service Management**: Create and manage multiple services with custom durations, pricing, and availability
 - **Event-Based Bookings**: Create one-time events with simple capacity management
 - **Employee/Resource Scheduling**: Assign employees to services with individual schedules and locations
+- **Rooms and Equipment**: Services can need rooms or equipment. A time is offered only when they are free, across all services, with or without staff
 - **Managed Employees**: Staff users can oversee multiple employees' bookings without each employee needing a Craft account
 - **Multi-Location Support**: Manage bookings across multiple physical locations with timezone handling
 - **Flexible Availability**: Define recurring schedules, one-time availability windows, and blackout dates
@@ -80,6 +81,7 @@ ddev php craft plugin/install booked
 
 ### Core Features
 - [Availability & Schedule System](AVAILABILITY.md) - Complete guide to how availability and schedules work
+- [Rooms and Equipment](RESOURCES.md) - Reserve resources, rent rooms without staff
 - [Event-Based Bookings](EVENT_BOOKINGS.md) - Guide to creating and managing one-time events
 - [Employee Schedule Management](EMPLOYEE_SCHEDULE_MANAGEMENT.md) - Frontend employee self-service schedule management
 - [Field Types](FIELD_TYPES.md) - Custom relation fields for Services and Event Dates

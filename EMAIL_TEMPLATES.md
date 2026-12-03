@@ -129,6 +129,7 @@ These variables are available in every email template:
 | `employeeName` | string | Employee name |
 | `location` | object | Location element |
 | `locationName` | string | Location title |
+| `resourceNames` | string | Rooms and equipment of the booking, or an empty string |
 | `sourceName` | string | Source name (service title or event title) |
 
 #### Virtual Meeting

@@ -373,6 +373,51 @@
 	</div>
 
 	<hr>
+	<h2>{{ 'service.resources'|t('booked') }}</h2>
+	{% set bookedResources = craft.app.plugins.getPlugin('booked').getResources() %}
+	{% set resourceOptions = [{ label: '', value: '' }] %}
+	{% for resource in bookedResources.getResourceOptions() %}
+		{% set resourceOptions = resourceOptions|merge([resource]) %}
+	{% endfor %}
+	{% set requirementRows = {} %}
+	{% for requirement in (service.id ? bookedResources.getRequirements(service.id) : []) %}
+		{% set requirementRows = requirementRows|merge({ ('row' ~ loop.index): {
+			resourceId: requirement.resourceId,
+			quantity: requirement.quantity,
+			perSeat: requirement.perSeat,
+		} }) %}
+	{% endfor %}
+	{{ forms.editableTableField({
+		label: 'service.requiredResources'|t('booked'),
+		instructions: 'service.requiredResourcesInstructions'|t('booked'),
+		id: 'resourceRequirements',
+		name: 'resourceRequirements',
+		cols: {
+			resourceId: {
+				type: 'select',
+				heading: 'labels.resource'|t('booked'),
+				options: resourceOptions,
+			},
+			quantity: {
+				type: 'number',
+				heading: 'labels.quantity'|t('booked'),
+				thin: true,
+			},
+			perSeat: {
+				type: 'lightswitch',
+				heading: 'service.requirementPerSeat'|t('booked'),
+				thin: true,
+			},
+		},
+		rows: requirementRows,
+		defaultValues: { quantity: 1 },
+		allowAdd: true,
+		allowDelete: true,
+		allowReorder: true,
+		addRowLabel: 'service.addRequiredResource'|t('booked'),
+	}) }}
+
+	<hr>
 	<h2>{{ 'service.customerBookingLimits'|t('booked') }}</h2>
 
 	<div class="field">

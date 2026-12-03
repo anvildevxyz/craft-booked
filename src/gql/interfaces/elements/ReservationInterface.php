@@ -3,10 +3,12 @@
 namespace anvildev\booked\gql\interfaces\elements;
 
 use anvildev\booked\gql\types\generators\ReservationType;
+use anvildev\booked\gql\types\ReservedResourceType;
 use anvildev\booked\mcp\support\Presenter;
 use Craft;
 use craft\gql\GqlEntityRegistry;
 use craft\gql\interfaces\Element;
+use craft\helpers\Gql as GqlHelper;
 use GraphQL\Type\Definition\InterfaceType;
 use GraphQL\Type\Definition\Type;
 
@@ -146,6 +148,12 @@ class ReservationInterface extends Element
                     'type' => Type::int(),
                     'description' => 'Number of days for multi-day bookings, null for single-day',
                     'resolve' => fn($source) => $source->getDurationDays(),
+                ],
+                'resources' => [
+                    'name' => 'resources',
+                    'type' => Type::listOf(ReservedResourceType::getType()),
+                    'description' => 'The resources this reservation holds. Null when the schema cannot query resources.',
+                    'resolve' => fn($source) => GqlHelper::canSchema('bookedResources', 'read') ? $source->getReservedResources() : null,
                 ],
                 'fieldValues' => [
                     'name' => 'fieldValues',

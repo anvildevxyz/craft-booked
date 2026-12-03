@@ -19,8 +19,8 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class SchemaVersionTest extends TestCase
 {
-    private const NEWEST_MIGRATION = 'm261115_000001_add_question_upload_volume_setting';
-    private const SCHEMA_VERSION = '1.5.0';
+    private const NEWEST_MIGRATION = 'm261203_000000_add_resource_requirements';
+    private const SCHEMA_VERSION = '1.7.0';
 
     public function testNewestMigrationIsPinned(): void
     {

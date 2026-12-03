@@ -225,6 +225,26 @@ describe('Wizard — headless booking (M1 exit demo)', () => {
     expect(seen).toContain('confirmed:BKD-999');
   });
 
+  it('waits for a hold request in flight, so the booking carries its token', async () => {
+    let grant;
+    const { wizard, api } = newWizard({
+      createSlotLock: vi.fn(() => new Promise((resolve) => { grant = resolve; })),
+    });
+    await wizard.start();
+    await wizard.selectService(12);
+    const selecting = wizard.selectSlot({ date: '2026-08-01', time: '10:00' });
+    wizard.setCustomer({ name: 'Ada Lovelace', email: 'ada@example.com' });
+
+    const submitting = wizard.submit();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(api.createBooking).not.toHaveBeenCalled();
+
+    grant({ success: true, token: 'late-token', expiresIn: 300 });
+    await selecting;
+    expect(await submitting).toMatchObject({ ok: true, confirmed: true });
+    expect(api.createBooking.mock.calls[0][0].softLockToken).toBe('late-token');
+  });
+
   it('serializes extras as an object for PHP array encoding', async () => {
     const { wizard, api } = newWizard({ serviceExtras: vi.fn(async () => ({ extras: [{ id: 5, price: 10, duration: 0 }] })) });
     await wizard.start();
