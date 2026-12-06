@@ -174,6 +174,10 @@ try {
     $blackout = $save(new BlackoutDate(['startDate' => DATE, 'endDate' => DATE, 'resourceIds' => [$repair->id]]), 'Repair');
     $check('a blacked-out resource gives no slots', $times($blocked) === [], $times($blocked));
     $check('the rest of the business stays open', $times($other) === ['09:00', '10:00', '11:00'], $times($other));
+    $staffOnly = $save(new Service(['duration' => 60, 'bufferBefore' => 0, 'bufferAfter' => 0]), 'Staff only');
+    $carla = $save(new Employee(['email' => 'res147-carla@example.test', 'serviceIds' => [$staffOnly->id], 'workingHours' => array_fill_keys(range(1, 7), ['enabled' => false])]), 'Carla');
+    $plugin->getScheduleAssignment()->setSchedulesForEmployee($carla->id, [$open->id]);
+    $check('staff of a service without resources keep working', $times($staffOnly) === ['09:00', '10:00', '11:00'], $times($staffOnly));
     $elements->saveElement(BlackoutDate::find()->siteId('*')->id($blackout->id)->one());
     $check('a plain re-save does not turn it into a global blackout', $times($other) === ['09:00', '10:00', '11:00'] && $times($blocked) === []);
     $save(new BlackoutDate(['startDate' => DATE, 'endDate' => DATE, 'employeeIds' => [$staff['Ann']->id]]), 'Holiday');

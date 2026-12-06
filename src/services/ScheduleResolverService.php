@@ -108,10 +108,11 @@ class ScheduleResolverService extends Component
             return [];
         }
 
-        // Global blackout (no employee or location scoping) applies to all employees
+        // Global blackout (no employee, location or resource scoping) applies to all employees.
+        // A blackout scoped to resources only closes those resources, not the staff.
         $hasGlobalBlackout = false;
         foreach ($blackouts as $b) {
-            if (empty($b['locationIds']) && empty($b['employeeIds'])) {
+            if (empty($b['locationIds']) && empty($b['employeeIds']) && empty($b['resourceIds'])) {
                 $hasGlobalBlackout = true;
                 break;
             }
