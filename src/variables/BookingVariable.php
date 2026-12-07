@@ -5,7 +5,9 @@ namespace anvildev\booked\variables;
 use anvildev\booked\Booked;
 use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\elements\BlackoutDate;
+use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\db\BlackoutDateQuery;
+use anvildev\booked\elements\db\BookableResourceQuery;
 use anvildev\booked\elements\db\EmployeeQuery;
 use anvildev\booked\elements\db\EventDateQuery;
 use anvildev\booked\elements\db\LocationQuery;
@@ -86,6 +88,11 @@ class BookingVariable
     public function locations(): LocationQuery
     {
         return Location::find()->siteId('*');
+    }
+
+    public function resources(): BookableResourceQuery
+    {
+        return BookableResource::find()->siteId('*');
     }
 
     public function reservations(): ReservationQueryInterface
@@ -221,7 +228,8 @@ class BookingVariable
         }
 
         return Employee::find()->siteId('*')->serviceId($service->id)->count() > 0
-            || $service->hasAvailabilitySchedule();
+            || $service->hasAvailabilitySchedule()
+            || Booked::getInstance()->getResources()->isResourceOnlyService($service->id);
     }
 
     public function getStats(): array

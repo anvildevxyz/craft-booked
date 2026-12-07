@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\elements\exporters;
 
+use anvildev\booked\Booked;
 use anvildev\booked\helpers\CsvHelper;
 use Craft;
 use craft\base\ElementExporter;
@@ -29,7 +30,7 @@ class ReservationCsvExporter extends ElementExporter
             'Service', 'Employee', 'Location',
             'Date', 'Start Time', 'End Time', 'Duration (min)',
             'Status', 'Quantity', 'Price',
-            'Notes', 'Created',
+            'Notes', 'Created', 'Resources',
         ]);
 
         assert($query instanceof \anvildev\booked\elements\db\ReservationQuery);
@@ -52,6 +53,7 @@ class ReservationCsvExporter extends ElementExporter
                 number_format($r->totalPrice, 2, '.', ''),
                 CsvHelper::sanitizeValue($r->notes ?? ''),
                 $r->dateCreated ? $r->dateCreated->format('Y-m-d H:i:s') : '',
+                CsvHelper::sanitizeValue(Booked::getInstance()->getResources()->getReservedResourceNames($r->id)),
             ]);
         }
 

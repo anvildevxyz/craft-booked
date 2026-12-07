@@ -48,6 +48,16 @@ class BookableResource extends Element
         return 'resource';
     }
 
+    public static function gqlTypeNameByContext(mixed $context): string
+    {
+        return 'BookedResource';
+    }
+
+    public function getGqlTypeName(): string
+    {
+        return static::gqlTypeNameByContext(null);
+    }
+
     public static function hasTitles(): bool
     {
         return true;

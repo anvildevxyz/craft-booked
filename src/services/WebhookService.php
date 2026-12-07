@@ -365,6 +365,7 @@ class WebhookService extends Component
             'location' => $location ? [
                 'id' => $location->id, 'name' => $location->title, 'timezone' => $location->timezone ?? null,
             ] : null,
+            'resources' => $this->reservedResources($reservation),
             ...$extraData,
         ];
 
@@ -374,6 +375,12 @@ class WebhookService extends Component
             'data' => $data,
             'meta' => ['siteId' => $site->id, 'siteName' => $site->name, 'siteUrl' => $site->getBaseUrl()],
         ];
+    }
+
+    /** @return array<array{id: int, title: string, quantity: int}> */
+    protected function reservedResources(ReservationInterface $reservation): array
+    {
+        return Booked::getInstance()?->getResources()->getReservedResources($reservation->id) ?? [];
     }
 
     protected function buildFlatPayload(string $event, ReservationInterface $reservation, array $extraData, $service, $employee, $location, $site): array
@@ -407,6 +414,14 @@ class WebhookService extends Component
         }
         if ($location) {
             $payload += ['location_id' => $location->id, 'location_name' => $location->title, 'location_timezone' => $location->timezone ?? null];
+        }
+
+        $resources = $this->reservedResources($reservation);
+        if ($resources) {
+            $payload += [
+                'resource_ids' => implode(',', array_column($resources, 'id')),
+                'resource_names' => implode(', ', array_column($resources, 'title')),
+            ];
         }
 
         $payload += ['site_id' => $site->id, 'site_name' => $site->name, 'site_url' => $site->getBaseUrl()];

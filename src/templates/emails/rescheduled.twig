@@ -66,6 +66,12 @@
 					<span class="info-value">{{ locationName }}</span>
 				</div>
 			{% endif %}
+			{% if resourceNames is defined and resourceNames %}
+				<div class="info-row">
+					<span class="info-label">{{ 'element.resources'|t('booked') }}</span>
+					<span class="info-value">{{ resourceNames }}</span>
+				</div>
+			{% endif %}
 		</div>
 	</div>
 

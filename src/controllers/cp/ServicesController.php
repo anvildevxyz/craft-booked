@@ -180,6 +180,15 @@ class ServicesController extends Controller
             is_array($schedules) ? array_map('intval', array_filter($schedules)) : []
         );
 
+        // Save resource requirements (#161)
+        $requirements = $request->getBodyParam('resourceRequirements');
+        if ($requirements !== null) { // Absent: keep the stored requirements
+            Booked::getInstance()->getResources()->setRequirementsForService(
+                $service->id,
+                is_array($requirements) ? array_values(array_filter($requirements, 'is_array')) : [],
+            );
+        }
+
         Craft::$app->getSession()->setNotice(Craft::t('booked', 'messages.serviceSaved'));
         return $this->redirectToPostedUrl($service);
     }

@@ -76,6 +76,9 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     public ?int $serviceId = null;
     public ?int $eventDateId = null;
     public int $quantity = 1;
+
+    /** Save even when the required resources are full: an admin override, or a booking that is already paid. */
+    public bool $skipResourceCheck = false;
     public float $totalPrice = 0.0;
 
     /**
@@ -641,7 +644,8 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         if (!$user->can('booked-manageBookings')) {
             $employees = Booked::getInstance()->getPermission()->getEmployeesForUser($user->id);
             if ($employees && !in_array($this->employeeId, array_map(fn($e) => $e->id, $employees), true)) {
-                return false;
+                // Same rule as PermissionService::scopeReservationQuery().
+                return !$this->employeeId && $user->can('booked-manageResources') && $this->getReservedResources() !== [];
             }
         }
         return true;
@@ -669,6 +673,16 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         if (!Location::find()->id($this->locationId)->siteId('*')->exists()) {
             $this->addError('locationId', Craft::t('booked', 'reservation.locationNotExist'));
         }
+    }
+
+    /**
+     * The resources this booking holds (#147).
+     *
+     * @return array<array{id: int, title: string, quantity: int}>
+     */
+    public function getReservedResources(): array
+    {
+        return Booked::getInstance()->getResources()->getReservedResources($this->id);
     }
 
     public function extraFields(): array
@@ -710,12 +724,15 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     {
         $wasCancelled = false;
         $quantityReduced = false;
+        $previous = null;
 
         if (!$isNew) {
             $record = $this->getRecord();
             if (!$record) {
                 throw new \Exception('Invalid reservation ID: ' . $this->id);
             }
+
+            $previous = $record->getAttributes();
 
             // Detect status transition to cancelled (for waitlist notification)
             if ($record->status !== ReservationRecord::STATUS_CANCELLED
@@ -789,6 +806,8 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
             throw $e;
         }
 
+        Booked::getInstance()->getResources()->claimUnits($this, $previous);
+
         // Notify waitlist when capacity is freed (cancellation or quantity reduction via CP)
         if ($wasCancelled || $quantityReduced) {
             $waitlist = Booked::getInstance()->waitlist;
@@ -856,6 +875,21 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
      * index refuses it — the booking still comes back, just without holding that
      * slot, which is the honest outcome and visible to whoever restored it.
      */
+    /** A trashed booking frees its resource units; refuse the restore when they are taken. */
+    public function beforeRestore(): bool
+    {
+        if (in_array($this->status, \anvildev\booked\services\ResourceService::HOLDING_STATUSES, true)
+            && !Booked::getInstance()->getResources()->canHold($this)
+        ) {
+            $message = Craft::t('booked', 'booking.restoreResourceUnavailable');
+            $this->addError('serviceId', $message);
+            Craft::warning("Reservation {$this->id} not restored: {$message}", __METHOD__);
+            return false;
+        }
+
+        return parent::beforeRestore();
+    }
+
     public function afterRestore(): void
     {
         $record = $this->getRecord();
@@ -1042,7 +1076,14 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     // ReservationInterface persistence
     public function save(bool $runValidation = true): bool
     {
-        return Craft::$app->elements->saveElement($this, $runValidation);
+        $resources = Booked::getInstance()->getResources();
+        $locks = $resources->acquireLocks($this->serviceId);
+
+        try {
+            return Craft::$app->elements->saveElement($this, $runValidation);
+        } finally {
+            $resources->releaseLocks($locks);
+        }
     }
     public function delete(): bool
     {

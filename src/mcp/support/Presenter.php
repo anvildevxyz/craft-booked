@@ -4,6 +4,7 @@ namespace anvildev\booked\mcp\support;
 
 use anvildev\booked\contracts\ReservationInterface;
 use anvildev\booked\elements\BlackoutDate;
+use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\EventDate;
 use anvildev\booked\elements\Location;
@@ -115,6 +116,20 @@ final class Presenter
     /**
      * @return array<string, mixed>
      */
+    public static function resource(BookableResource $resource): array
+    {
+        return [
+            'id' => $resource->id,
+            'title' => $resource->title,
+            'enabled' => $resource->enabled,
+            'quantity' => $resource->quantity,
+            'locationId' => $resource->locationId,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public static function location(Location $location): array
     {
         return [
@@ -193,6 +208,7 @@ final class Presenter
             'notes' => $reservation->getNotes(),
             'hasVirtualMeeting' => $reservation->getVirtualMeetingUrl() !== null,
             'fieldValues' => $fieldValues,
+            'resources' => method_exists($reservation, 'getReservedResources') ? $reservation->getReservedResources() : [],
         ];
         // NOTE: confirmationToken and virtualMeetingUrl are deliberately NOT exposed —
         // both are bearer capabilities (the token authenticates the public

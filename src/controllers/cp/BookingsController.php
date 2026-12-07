@@ -11,6 +11,7 @@ use anvildev\booked\elements\EventDate;
 use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Reservation;
 use anvildev\booked\elements\Service;
+use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\factories\ReservationFactory;
 use anvildev\booked\helpers\CsvHelper;
 use anvildev\booked\helpers\FormFieldHelper;
@@ -356,8 +357,17 @@ class BookingsController extends Controller
                 }
             }
 
-            if (!$reservation->save()) {
-                Craft::$app->getSession()->setError(Craft::t('booked', 'messages.bookingNotSaved'));
+            $reservation->skipResourceCheck = $canSkipCheck;
+            try {
+                $saved = $reservation->save();
+                $error = Craft::t('booked', 'messages.bookingNotSaved');
+            } catch (BookingConflictException $e) {
+                $saved = false;
+                $error = $e->getMessage();
+            }
+
+            if (!$saved) {
+                Craft::$app->getSession()->setError($error);
                 return $this->renderTemplate('booked/bookings/edit', array_merge(
                     ['reservation' => $reservation],
                     $this->getFormOptions()
