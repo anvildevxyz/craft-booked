@@ -83,7 +83,7 @@ class ReportSummaryResolver extends Resolver
 
         $customerCounts = (new Query())
             ->select([
-                'total' => 'COUNT(DISTINCT userEmail)',
+                'total' => 'COUNT(DISTINCT [[userEmail]])',
                 'returning' => 'SUM(CASE WHEN cnt >= 2 THEN 1 ELSE 0 END)',
             ])
             ->from(['sub' => $subQuery])

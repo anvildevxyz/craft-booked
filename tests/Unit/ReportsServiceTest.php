@@ -37,7 +37,7 @@ class ReportsServiceTest extends TestCase
     {
         $src = self::methodSource('aggregateDirectPaymentsSum');
         // Net captured: amount minus refundedAmount.
-        $this->assertStringContainsString('p.amount - COALESCE(p.refundedAmount, 0)', $src);
+        $this->assertStringContainsString('[[p.amount]] - COALESCE([[p.refundedAmount]], 0)', $src);
         // Only actually-captured rows count (not failed/pending).
         $this->assertStringContainsString('STATUS_PAID', $src);
         $this->assertStringContainsString('STATUS_PARTIALLY_REFUNDED', $src);

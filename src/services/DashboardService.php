@@ -232,15 +232,15 @@ class DashboardService extends Component
         if ($type === 'bookings') {
             $query->select(['r.bookingDate', 'cnt' => 'COUNT(*)']);
         } else {
-            $query->leftJoin('{{%booked_services}} s', 'r.serviceId = s.id')
-                ->leftJoin('{{%booked_event_dates}} ed', 'r.eventDateId = ed.id')
+            $query->leftJoin('{{%booked_services}} s', '[[r.serviceId]] = [[s.id]]')
+                ->leftJoin('{{%booked_event_dates}} ed', '[[r.eventDateId]] = [[ed.id]]')
                 ->leftJoin(
                     ['re_sum' => (new Query())
                         ->select(['reservationId', 'extras_total' => 'SUM(se.price * re.quantity)'])
                         ->from('{{%booked_reservation_extras}} re')
-                        ->leftJoin('{{%booked_service_extras}} se', 're.serviceExtraId = se.id')
+                        ->leftJoin('{{%booked_service_extras}} se', '[[re.serviceExtraId]] = [[se.id]]')
                         ->groupBy('re.reservationId'), ],
-                    'r.id = re_sum.reservationId'
+                    '[[r.id]] = [[re_sum.reservationId]]'
                 )
                 ->select([
                     'r.bookingDate',
@@ -281,7 +281,7 @@ class DashboardService extends Component
         $endDateStr = $endDate->format('Y-m-d');
 
         $dayQuery = (new Query())
-            ->select(['bookingDate', 'cnt' => 'COUNT(DISTINCT userEmail)'])
+            ->select(['bookingDate', 'cnt' => 'COUNT(DISTINCT [[userEmail]])'])
             ->from('{{%booked_reservations}}')
             ->where(['status' => 'confirmed'])
             ->andWhere(['between', 'bookingDate', $startDate, $endDateStr])
@@ -339,15 +339,15 @@ class DashboardService extends Component
     {
         $query = (new Query())
             ->from('{{%booked_reservations}} r')
-            ->leftJoin('{{%booked_services}} s', 'r.serviceId = s.id')
-            ->leftJoin('{{%booked_event_dates}} ed', 'r.eventDateId = ed.id')
+            ->leftJoin('{{%booked_services}} s', '[[r.serviceId]] = [[s.id]]')
+            ->leftJoin('{{%booked_event_dates}} ed', '[[r.eventDateId]] = [[ed.id]]')
             ->leftJoin(
                 ['re_sum' => (new Query())
                     ->select(['reservationId', 'extras_total' => 'SUM(se.price * re.quantity)'])
                     ->from('{{%booked_reservation_extras}} re')
-                    ->leftJoin('{{%booked_service_extras}} se', 're.serviceExtraId = se.id')
+                    ->leftJoin('{{%booked_service_extras}} se', '[[re.serviceExtraId]] = [[se.id]]')
                     ->groupBy('re.reservationId'), ],
-                'r.id = re_sum.reservationId'
+                '[[r.id]] = [[re_sum.reservationId]]'
             )
             ->where(['r.status' => 'confirmed']);
 

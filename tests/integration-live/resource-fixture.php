@@ -6,12 +6,16 @@
  *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php hold <resourceId>
  *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php release
  *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php rental
+ *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php pair <rentalId> <workshopId> <date>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php time <reservationId>
  *   ddev exec php plugins/craft-booked/tests/integration-live/resource-fixture.php purge
  *
  * `hold` makes one future confirmed booking that holds one unit of the resource.
  * `rental` makes one room (09:00–12:00) that two staff-less services share, and
  * prints their ids and a bookable date as JSON. An employee is on holiday on
- * that date. `release` removes the bookings. `purge` also removes every resource and
+ * that date. `pair` books the room through both services: the rental at 09:00
+ * and the workshop at 10:00, and prints both booking ids as JSON. `time` prints
+ * the start time of a booking. `release` removes the bookings. `purge` also removes every resource and
  * service whose title starts with the E2E prefix.
  */
 
@@ -90,6 +94,25 @@ switch ($argv[1] ?? '') {
         $elements->saveElement(new BlackoutDate(['title' => E2E_PREFIX . ' Holiday', 'startDate' => $date, 'endDate' => $date, 'employeeIds' => [$employee->id]]), false);
         Craft::$app->getCache()->flush();
         echo json_encode($ids + ['room' => $room->id, 'date' => $date]);
+        break;
+
+    case 'pair':
+        $pair = [];
+        foreach (['rental' => [(int)($argv[2] ?? 0), '09:00', '10:00'], 'workshop' => [(int)($argv[3] ?? 0), '10:00', '11:00']] as $name => [$serviceId, $start, $end]) {
+            $pair[$name] = bookedSeedReservation([
+                'userName' => E2E_PREFIX . " {$name}",
+                'userEmail' => E2E_MARKER . "{$name}@example.test",
+                'bookingDate' => (string)($argv[4] ?? ''),
+                'startTime' => $start,
+                'endTime' => $end,
+                'serviceId' => $serviceId,
+            ])->id;
+        }
+        echo json_encode($pair);
+        break;
+
+    case 'time':
+        echo (new \craft\db\Query())->select('startTime')->from('{{%booked_reservations}}')->where(['id' => (int)($argv[2] ?? 0)])->scalar();
         break;
 
     case 'requirements':

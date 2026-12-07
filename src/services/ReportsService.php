@@ -86,15 +86,15 @@ class ReportsService extends Component
 
         $query = (new Query())
             ->from('{{%booked_reservations}} r')
-            ->leftJoin('{{%booked_services}} s', 'r.serviceId = s.id')
-            ->leftJoin('{{%booked_event_dates}} ed', 'r.eventDateId = ed.id')
+            ->leftJoin('{{%booked_services}} s', '[[r.serviceId]] = [[s.id]]')
+            ->leftJoin('{{%booked_event_dates}} ed', '[[r.eventDateId]] = [[ed.id]]')
             ->leftJoin(
                 ['re_sum' => (new Query())
                     ->select(['reservationId', 'extras_total' => 'SUM(se.price * re.quantity)'])
                     ->from('{{%booked_reservation_extras}} re')
-                    ->leftJoin('{{%booked_service_extras}} se', 're.serviceExtraId = se.id')
+                    ->leftJoin('{{%booked_service_extras}} se', '[[re.serviceExtraId]] = [[se.id]]')
                     ->groupBy('re.reservationId'), ],
-                'r.id = re_sum.reservationId'
+                '[[r.id]] = [[re_sum.reservationId]]'
             )
             ->where(['r.status' => 'confirmed'])
             ->andWhere(['between', 'r.bookingDate', $startDate, $endDate]);
@@ -117,7 +117,7 @@ class ReportsService extends Component
 
         $query = (new Query())
             ->from('{{%booked_payments}} p')
-            ->innerJoin('{{%booked_reservations}} r', 'p.reservationId = r.id')
+            ->innerJoin('{{%booked_reservations}} r', '[[p.reservationId]] = [[r.id]]')
             ->where(['r.status' => 'confirmed'])
             ->andWhere(['between', 'r.bookingDate', $startDate, $endDate])
             ->andWhere(['p.currency' => $currency])
@@ -132,7 +132,7 @@ class ReportsService extends Component
             $query->andWhere(['r.employeeId' => $staffIds]);
         }
 
-        $minorUnits = (int) $query->sum('p.amount - COALESCE(p.refundedAmount, 0)');
+        $minorUnits = (int) $query->sum('[[p.amount]] - COALESCE([[p.refundedAmount]], 0)');
 
         return PaymentService::fromMinorUnits($minorUnits, $currency);
     }
