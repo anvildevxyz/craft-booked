@@ -358,7 +358,7 @@ class SoftLockService extends Component
             }
         }
 
-        $latestExpiry = $query->max('expiresAt');
+        $latestExpiry = $query->max('[[expiresAt]]');
         if (!$latestExpiry) {
             return max(1, $fallbackMinutes);
         }

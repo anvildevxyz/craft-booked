@@ -3,7 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Resources in the control panel (#160): create, edit, a refused delete while a
- * future booking holds the resource, and a delete once it is free.
+ * future booking holds the resource, and a delete once it is free. Also a
+ * booking that an admin moves onto a room that is taken: the CP refuses it
+ * with a message and keeps the booking (#147).
  *
  *   BOOKED_E2E_URL="https://craft-plugin-dev.ddev.site/wizard/service" \
  *   BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
@@ -89,5 +91,30 @@ test.describe('Resources in the CP', () => {
     fixture('release');
     await startDelete(page);
     await expect(page.locator('tr', { hasText: TITLE })).toHaveCount(0);
+  });
+
+  test('moving a booking onto a taken room is refused with a message', async ({ page }) => {
+    const rental = JSON.parse(fixture('rental')) as { rental: number; workshop: number; date: string };
+    const pair = JSON.parse(fixture('pair', String(rental.rental), String(rental.workshop), rental.date)) as { rental: number; workshop: number };
+    await login(page);
+
+    await page.goto(`${origin()}/admin/booked/bookings/${pair.rental}`);
+    await page.evaluate(() => {
+      const set = (name: string, value: string) => {
+        (document.querySelector(`[name="${name}"]`) as HTMLInputElement).value = value;
+      };
+      set('startTime[time]', '10:00');
+      set('endTime[time]', '11:00');
+    });
+    const [response] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/admin/')),
+      page.locator('#action-buttons [type=submit], button.btn.submit[type=submit]').first().click(),
+    ]);
+
+    // The form comes back with the refusal, not with a Twig error page.
+    expect(response.status()).toBe(200);
+    await expect(page).not.toHaveTitle(/Error/);
+    await expect(page.locator('#notifications')).toContainText(/booked|available|room/i);
+    expect(fixture('time', String(pair.rental))).toBe('09:00:00');
   });
 });

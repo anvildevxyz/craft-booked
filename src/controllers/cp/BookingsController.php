@@ -96,6 +96,17 @@ class BookingsController extends Controller
             ]);
         }
 
+        return $this->renderEditForm($reservation);
+    }
+
+    /**
+     * Render the booking form with everything the template needs. Used for the
+     * first view and again after a refused save, so both show the same page.
+     */
+    private function renderEditForm(Reservation $reservation): Response
+    {
+        $user = Craft::$app->getUser()->getIdentity();
+        $id = $reservation->id;
         $settings = Booked::getInstance()->getSettings();
 
         $order = null;
@@ -122,7 +133,7 @@ class BookingsController extends Controller
         return $this->renderTemplate('booked/bookings/edit', array_merge(
             [
                 'reservation' => $reservation,
-                'canManage' => $canManage,
+                'canManage' => $user->admin || $user->can('booked-manageBookings'),
                 'canEditSessionNotes' => $canEditSessionNotes,
                 'emailEnabled' => true,
                 'smsEnabled' => $settings->isSmsConfigured() && ($settings->smsConfirmationEnabled ?? false),
@@ -305,10 +316,7 @@ class BookingsController extends Controller
         $validStatuses = array_keys(ReservationRecord::getStatuses());
         if (!in_array($submittedStatus, $validStatuses, true)) {
             Craft::$app->getSession()->setError(Craft::t('booked', 'errors.invalidStatus'));
-            return $this->renderTemplate('booked/bookings/edit', array_merge(
-                ['reservation' => $reservation],
-                $this->getFormOptions()
-            ));
+            return $this->renderEditForm($reservation);
         }
         $reservation->status = $submittedStatus;
         $reservation->notes = ($notes = $request->getBodyParam('notes')) ? substr(strip_tags(trim($notes)), 0, 5000) : null;
@@ -343,10 +351,7 @@ class BookingsController extends Controller
         $lockKey = 'booked-cp-save-' . $reservation->bookingDate . '-' . ($reservation->employeeId ?? 'any');
         if (!$mutex->acquire($lockKey, 10)) {
             Craft::$app->getSession()->setError(Craft::t('booked', 'errors.slotAlreadyBooked'));
-            return $this->renderTemplate('booked/bookings/edit', array_merge(
-                ['reservation' => $reservation],
-                $this->getFormOptions()
-            ));
+            return $this->renderEditForm($reservation);
         }
 
         try {
@@ -368,10 +373,7 @@ class BookingsController extends Controller
 
             if (!$saved) {
                 Craft::$app->getSession()->setError($error);
-                return $this->renderTemplate('booked/bookings/edit', array_merge(
-                    ['reservation' => $reservation],
-                    $this->getFormOptions()
-                ));
+                return $this->renderEditForm($reservation);
             }
         } finally {
             $mutex->release($lockKey);
@@ -396,10 +398,7 @@ class BookingsController extends Controller
             'time' => $reservation->startTime,
         ]));
 
-        return $this->renderTemplate('booked/bookings/edit', array_merge(
-            ['reservation' => $reservation],
-            $this->getFormOptions()
-        ));
+        return $this->renderEditForm($reservation);
     }
 
     /**

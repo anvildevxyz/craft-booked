@@ -225,7 +225,7 @@ class MultiDayAvailabilityService extends Component
             ->where(['in', 'r.status', [ReservationRecord::STATUS_CONFIRMED, ReservationRecord::STATUS_PENDING]])
             ->andWhere(['r.serviceId' => $serviceId])
             ->andWhere(['<=', 'r.bookingDate', $rangeEnd])
-            ->andWhere(['>=', new \yii\db\Expression('COALESCE(r.endDate, r.bookingDate)'), $rangeStart]);
+            ->andWhere(['>=', new \yii\db\Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $rangeStart]);
 
         if ($employeeId) {
             $query->andWhere(['r.employeeId' => $employeeId]);
