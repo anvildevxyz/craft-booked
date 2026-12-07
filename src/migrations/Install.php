@@ -673,6 +673,37 @@ class Install extends Migration
             $this->addForeignKey(null, '{{%booked_payments}}', 'reservationId', '{{%booked_reservations}}', 'id', 'CASCADE', null);
         }
 
+        // Resources (#147). Keep in step with m261202_000000_add_resources.
+        if (!$this->db->tableExists('{{%booked_resources}}')) {
+            $this->createTable('{{%booked_resources}}', [
+                'id' => $this->primaryKey(),
+                'quantity' => $this->integer()->notNull()->defaultValue(1),
+                'locationId' => $this->integer()->null(),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid(),
+            ]);
+            $this->addForeignKey(null, '{{%booked_resources}}', 'id', '{{%elements}}', 'id', 'CASCADE', null);
+            $this->addForeignKey(null, '{{%booked_resources}}', 'locationId', '{{%elements}}', 'id', 'SET NULL', null);
+            $this->createIndex(null, '{{%booked_resources}}', 'locationId');
+        }
+
+        if (!$this->db->tableExists('{{%booked_reservation_resources}}')) {
+            $this->createTable('{{%booked_reservation_resources}}', [
+                'id' => $this->primaryKey(),
+                'reservationId' => $this->integer()->notNull(),
+                'resourceId' => $this->integer()->notNull(),
+                'quantity' => $this->integer()->notNull()->defaultValue(1),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid(),
+            ]);
+            $this->addForeignKey(null, '{{%booked_reservation_resources}}', 'reservationId', '{{%booked_reservations}}', 'id', 'CASCADE', 'CASCADE');
+            $this->addForeignKey(null, '{{%booked_reservation_resources}}', 'resourceId', '{{%elements}}', 'id', 'CASCADE', 'CASCADE');
+            $this->createIndex(null, '{{%booked_reservation_resources}}', ['reservationId', 'resourceId'], true);
+            $this->createIndex(null, '{{%booked_reservation_resources}}', 'resourceId');
+        }
+
         return true;
     }
 
@@ -689,6 +720,7 @@ class Install extends Migration
             'booked_calendar_invites', 'booked_calendar_sync_status',
             'booked_oauth_state_tokens', 'booked_calendar_tokens',
             'booked_soft_locks', 'booked_order_reservations',
+            'booked_reservation_resources', 'booked_resources',
             'booked_blackout_dates_employees', 'booked_blackout_dates_locations', 'booked_blackout_dates',
             'booked_reservation_extras', 'booked_reservations', 'booked_event_dates',
             'booked_service_locations',
