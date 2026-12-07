@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.0 - 2026-12-07
 
 ### Added
 - **Rooms and equipment can be booked.** ([#147](https://github.com/anvildevxyz/craft-booked/issues/147)) A new Resource element has a number of identical units, opening hours, blackout dates and a location. A service lists the resources it needs, per booking or per seat. A time is offered only when an employee and every resource are free, and bookings of all services count. A service can also need resources and no staff, for example a room rental. Availability does not change for services without resources. See the [guide](RESOURCES.md), which also explains how to move from an employee-less service with schedule capacity. Event dates do not use resources.
