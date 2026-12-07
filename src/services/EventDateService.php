@@ -6,6 +6,7 @@ use anvildev\booked\elements\EventDate;
 use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\factories\ReservationFactory;
 use anvildev\booked\helpers\DateHelper;
+use anvildev\booked\records\ReservationRecord;
 use Craft;
 use craft\base\Component;
 
@@ -129,7 +130,7 @@ class EventDateService extends Component
     {
         return (int) (new \yii\db\Query())
             ->from('{{%booked_reservations}}')
-            ->where(['eventDateId' => $eventDateId, 'status' => ['confirmed', 'pending']])
+            ->where(['eventDateId' => $eventDateId, 'status' => ReservationRecord::HOLDING_STATUSES])
             ->sum('[[quantity]]');
     }
 
@@ -143,7 +144,7 @@ class EventDateService extends Component
         $rows = (new \yii\db\Query())
             ->select(['eventDateId', 'total' => 'SUM([[quantity]])'])
             ->from('{{%booked_reservations}}')
-            ->where(['eventDateId' => $eventDateIds, 'status' => ['confirmed', 'pending']])
+            ->where(['eventDateId' => $eventDateIds, 'status' => ReservationRecord::HOLDING_STATUSES])
             ->groupBy('eventDateId')
             ->all();
 

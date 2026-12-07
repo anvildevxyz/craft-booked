@@ -22,6 +22,7 @@ use anvildev\booked\Booked;
 use anvildev\booked\elements\BlackoutDate;
 use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Employee;
+use anvildev\booked\elements\EventDate;
 use anvildev\booked\elements\Reservation;
 use anvildev\booked\elements\Schedule;
 use anvildev\booked\elements\Service;
@@ -45,7 +46,7 @@ $check = function(string $label, bool $condition, mixed $detail = '') use (&$pas
 $purge = function() use ($elements): void {
     SoftLockRecord::deleteAll(['serviceId' => Service::find()->siteId('*')->status(null)->title(PREFIX . '*')->ids()]);
     bookedPurgeReservations(['like', 'userEmail', 'res147-%', false]);
-    foreach ([BlackoutDate::class, Service::class, BookableResource::class, Employee::class, Schedule::class] as $class) {
+    foreach ([BlackoutDate::class, EventDate::class, Service::class, BookableResource::class, Employee::class, Schedule::class] as $class) {
         foreach ($class::find()->siteId('*')->status(null)->trashed(null)->all() as $element) {
             if (str_starts_with((string)$element->title, PREFIX)) {
                 $elements->deleteElement($element, true);
@@ -212,22 +213,40 @@ try {
     $check('re-confirming a cancelled booking on a full room is refused', str_contains($result, 'Conflict'), $result);
 
     echo "\nNo-show keeps the room, the same as the employee (#180)\n";
-    $studio = $room('Studio');
-    $session = $service('Studio session', $studio);
+    $noShowRoom = $room('No-show room');
+    $session = $service('No-show session', $noShowRoom);
     $missed = $book($session, '09:00');
     $fresh = fn() => Reservation::find()->siteId('*')->id($missed->id)->one();
-    $check('a no-show can be marked', $isBooked($missed) && $fresh()->markAsNoShow() && $fresh()->status === 'no_show', $missed);
-    $check('it still holds its unit', $units($fresh()) === 1, $units($fresh()));
-    $check('its slot is not offered', !in_array('09:00', $times($session), true), $times($session));
-    $check('a booking on its slot is refused', !$isBooked($book($session, '09:00')));
-    $result = $attempt(fn() => $plugin->getBooking()->updateReservation($missed->id, ['status' => 'confirmed']));
-    $check('back to confirmed without a conflict', $result === 'ok' && $fresh()->status === 'confirmed', $result);
-    $plugin->getBooking()->cancelReservation($missed->id);
-    $check('a cancellation frees it', in_array('09:00', $times($session), true), $times($session));
-    $staying = Reservation::find()->siteId('*')->id($stayed->id)->one();
-    $marked = $staying->markAsNoShow();
-    $starts = $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id);
-    $check('a multi-day no-show keeps its days', $marked && !in_array('2031-03-10', $starts, true), $starts);
+    if (!$isBooked($missed) || !$isBooked($stayed) || !$fresh()->markAsNoShow()) {
+        $check('the no-show fixtures book', false, [$missed, $stayed]);
+    } else {
+        $check('a no-show keeps its slot', !in_array('09:00', $times($session), true), $times($session));
+        $check('a booking on its slot is refused', !$isBooked($book($session, '09:00')));
+        $result = $attempt(fn() => $plugin->getBooking()->updateReservation($missed->id, ['status' => 'confirmed']));
+        $check('back to confirmed without a conflict', $result === 'ok' && $fresh()->status === 'confirmed', $result);
+        $plugin->getBooking()->cancelReservation($missed->id);
+        $check('a cancellation frees it', in_array('09:00', $times($session), true), $times($session));
+
+        // A no-show from before 1.11.1 freed its room, and someone took it.
+        $old = $book($session, '10:00');
+        Reservation::find()->siteId('*')->id($old->id)->one()->markAsNoShow();
+        $taken = $book($session, '11:00');
+        Craft::$app->getDb()->createCommand()->update('{{%booked_reservations}}', ['startTime' => '10:00:00', 'endTime' => '11:00:00'], ['id' => $taken->id])->execute();
+        $result = $attempt(fn() => $plugin->getBooking()->updateReservation($old->id, ['status' => 'confirmed']));
+        $check('an old no-show whose room was taken is refused when re-confirmed', str_contains($result, 'Conflict'), $result);
+
+        $staying = Reservation::find()->siteId('*')->id($stayed->id)->one();
+        $marked = $staying->markAsNoShow();
+        $starts = $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id);
+        $check('a multi-day no-show keeps its days', $marked && !in_array('2031-03-10', $starts, true), $starts);
+    }
+
+    $event = $save(new EventDate(['eventDate' => DATE, 'startTime' => '18:00', 'endTime' => '19:00', 'capacity' => 1]), 'No-show event');
+    $ticket = $book($session, '', ['eventDateId' => $event->id, 'serviceId' => null, 'startTime' => '18:00', 'endTime' => '19:00']);
+    // Set directly: an event booking cannot be re-saved on a full event (#187).
+    $ticketMarked = $isBooked($ticket) && Craft::$app->getDb()->createCommand()->update('{{%booked_reservations}}', ['status' => 'no_show'], ['id' => $ticket->id])->execute() === 1;
+    $remaining = $plugin->getEventDate()->getRemainingCapacity($event->id);
+    $check('an event no-show keeps its seat', $ticketMarked && $remaining === 0, [$ticket, $remaining]);
 
     echo "\nSoft locks (#166)\n";
     $booth = $room('Booth', 2);

@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Fixed
-- A booking marked as a no-show freed its room or equipment, and the days of a multi-day service, but kept its employee. So Booked offered a time that it could not book. A no-show now keeps all of its time, the same as for the employee and the seats. Only a cancellation frees it. One rule in the code now decides this for every path ([#180](https://github.com/anvildevxyz/craft-booked/issues/180)).
+- A booking marked as a no-show freed its room or equipment, and the days of a multi-day service, but kept its employee. So Booked offered a time that it could not book. A no-show now keeps all of its time, the same as for the employee and the seats. Only a cancellation frees it. Event seats follow the same rule. One rule in the code now decides this for every path ([#180](https://github.com/anvildevxyz/craft-booked/issues/180)). If another booking took the room of an older no-show, setting that no-show back to confirmed is refused.
 
 ## 1.11.0 - 2026-12-07
 
