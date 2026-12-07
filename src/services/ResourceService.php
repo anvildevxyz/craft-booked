@@ -28,8 +28,8 @@ use yii\db\Expression;
  */
 class ResourceService extends Component
 {
-    /** Statuses whose bookings still hold their units. */
-    public const HOLDING_STATUSES = [ReservationRecord::STATUS_CONFIRMED, ReservationRecord::STATUS_PENDING];
+    /** Statuses whose bookings still hold their units: the same as for the employee and the seats. */
+    public const HOLDING_STATUSES = ReservationRecord::HOLDING_STATUSES;
 
     /** @var array<string, true> Resource locks this request holds */
     private array $heldLocks = [];

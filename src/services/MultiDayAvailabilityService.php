@@ -222,7 +222,7 @@ class MultiDayAvailabilityService extends Component
         $query = (new \craft\db\Query())
             ->select(['r.quantity', 'r.bookingDate', 'r.endDate'])
             ->from('{{%booked_reservations}} r')
-            ->where(['in', 'r.status', [ReservationRecord::STATUS_CONFIRMED, ReservationRecord::STATUS_PENDING]])
+            ->where(['in', 'r.status', ReservationRecord::HOLDING_STATUSES])
             ->andWhere(['r.serviceId' => $serviceId])
             ->andWhere(['<=', 'r.bookingDate', $rangeEnd])
             ->andWhere(['>=', new \yii\db\Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $rangeStart]);

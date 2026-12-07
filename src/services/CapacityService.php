@@ -6,6 +6,7 @@ use anvildev\booked\Booked;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Schedule;
 use anvildev\booked\factories\ReservationFactory;
+use anvildev\booked\records\ReservationRecord;
 use Craft;
 use craft\base\Component;
 use DateTime;
@@ -22,7 +23,7 @@ class CapacityService extends Component
      * releasing it, so counting only confirmed and pending would over-report the
      * seats left on a group slot.
      */
-    private const SEAT_HOLDING_STATUSES = ['confirmed', 'pending', 'no_show'];
+    private const SEAT_HOLDING_STATUSES = ReservationRecord::HOLDING_STATUSES;
 
     private ?TimeWindowService $timeWindowService = null;
 

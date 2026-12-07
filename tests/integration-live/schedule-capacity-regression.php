@@ -326,6 +326,14 @@ try {
             2,
             'a booked range reports one seat fewer',
         );
+
+        // A no-show keeps its seat, the same as on the time-slot paths (#180).
+        $seed('00:00:00', '00:00:00', 1, ReservationRecord::STATUS_NO_SHOW, null, $multiDayServiceId, $date, $rangeEnd);
+        $expect(
+            $plugin->getMultiDayAvailability()->getRemainingCapacityForRange($date, $rangeEnd, $multiDayServiceId),
+            1,
+            'a no-show range keeps its seat',
+        );
     } catch (\Throwable $e) {
         $bad('multi-day capacity threw: ' . $e->getMessage());
     }

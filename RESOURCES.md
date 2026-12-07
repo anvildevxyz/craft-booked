@@ -35,7 +35,7 @@ When you change the list, upcoming bookings of the service get the new units. Bo
 
 ## What blocks a resource
 
-- Bookings of every service that uses it, when they are pending or confirmed.
+- Bookings of every service that uses it, when they are pending, confirmed or a no-show. Only a cancellation frees the units, the same as for the employee and the seats.
 - Holds of other customers who are in the booking form.
 - Buffers. Between two bookings, Booked keeps the longer buffer of the two services.
 - A whole-day or multi-day booking blocks every hour of those days.
