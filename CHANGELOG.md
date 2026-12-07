@@ -10,6 +10,7 @@
 ### Fixed
 - A customer who submitted the booking wizard before the hold on their time was confirmed was refused by their own hold. The wizard now waits for it.
 - A booking that the control panel refuses to save now shows the form again with the reason. Before, a refused save (for example a move onto a room that is already booked, or a full event) showed a Twig error page about a missing `currency` variable. The booking was not changed.
+- **Booked installs again next to plugins that cap the Stripe SDK lower** ([#179](https://github.com/anvildevxyz/craft-booked/issues/179)). Since 1.8.1, Booked required `stripe/stripe-php` `^22.0.0` only, so Composer refused it next to Freeform (`^15`), Formie (`^16`) or Craft Commerce's Stripe gateway (`^13`). The requirement is again a range, now `^13.0` through `^22.0`. Dependabot no longer opens major Stripe updates, because such an update replaced the range with one version.
 - **PostgreSQL:** multi-day availability, the hold message for a time that another customer holds, the control panel dashboard, the revenue and other reports, and the GraphQL report summary failed with "column … does not exist". Raw SQL used camelCase columns without quotes, which PostgreSQL turns into lower case. A new unit test fails when raw SQL does that again.
 
 ## 1.10.1 - 2026-12-02

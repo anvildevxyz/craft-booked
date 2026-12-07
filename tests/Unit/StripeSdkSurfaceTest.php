@@ -11,7 +11,7 @@ use Stripe\Webhook;
 /**
  * The Stripe SDK surface {@see \anvildev\booked\gateways\StripeGateway} stands on.
  *
- * composer.json accepts stripe/stripe-php v13 through v21, so Booked can be
+ * composer.json accepts stripe/stripe-php v13 through v22, so Booked can be
  * installed next to plugins that cap the same SDK lower — Freeform at ^15,
  * Formie at ^16, Craft Commerce's Stripe gateway at ^13. The lock pins the
  * ceiling, so nothing else in the suite would notice the floor breaking.

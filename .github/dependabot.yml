@@ -26,3 +26,10 @@ updates:
       - dependency-name: "phpstan/phpstan"
         update-types:
           - version-update:semver-major
+      # stripe/stripe-php is a wide range (^13 || ... || ^22) so Booked installs
+      # next to Freeform (^15), Formie (^16) and Commerce Stripe (^13). A major
+      # update PR replaces that range with the new major only (#105, #179).
+      # Add a new major to the range by hand; patch/minor lock updates still come.
+      - dependency-name: "stripe/stripe-php"
+        update-types:
+          - version-update:semver-major
