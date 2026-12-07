@@ -225,7 +225,9 @@ try {
     $plugin->getBooking()->cancelReservation($missed->id);
     $check('a cancellation frees it', in_array('09:00', $times($session), true), $times($session));
     $staying = Reservation::find()->siteId('*')->id($stayed->id)->one();
-    $check('a multi-day no-show keeps its days', $staying->markAsNoShow() && !in_array('2031-03-10', $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id), true), $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id));
+    $marked = $staying->markAsNoShow();
+    $starts = $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id);
+    $check('a multi-day no-show keeps its days', $marked && !in_array('2031-03-10', $starts, true), $starts);
 
     echo "\nSoft locks (#166)\n";
     $booth = $room('Booth', 2);

@@ -878,7 +878,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     /** A trashed booking frees its resource units; refuse the restore when they are taken. */
     public function beforeRestore(): bool
     {
-        if (in_array($this->status, \anvildev\booked\services\ResourceService::HOLDING_STATUSES, true)
+        if (in_array($this->status, ReservationRecord::HOLDING_STATUSES, true)
             && !Booked::getInstance()->getResources()->canHold($this)
         ) {
             $message = Craft::t('booked', 'booking.restoreResourceUnavailable');
