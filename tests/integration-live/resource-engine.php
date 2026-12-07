@@ -211,6 +211,24 @@ try {
     $result = $attempt(fn() => $plugin->getBooking()->updateReservation($taker->id, ['status' => 'confirmed']));
     $check('re-confirming a cancelled booking on a full room is refused', str_contains($result, 'Conflict'), $result);
 
+    echo "\nNo-show keeps the room, the same as the employee (#180)\n";
+    $studio = $room('Studio');
+    $session = $service('Studio session', $studio);
+    $missed = $book($session, '09:00');
+    $fresh = fn() => Reservation::find()->siteId('*')->id($missed->id)->one();
+    $check('a no-show can be marked', $isBooked($missed) && $fresh()->markAsNoShow() && $fresh()->status === 'no_show', $missed);
+    $check('it still holds its unit', $units($fresh()) === 1, $units($fresh()));
+    $check('its slot is not offered', !in_array('09:00', $times($session), true), $times($session));
+    $check('a booking on its slot is refused', !$isBooked($book($session, '09:00')));
+    $result = $attempt(fn() => $plugin->getBooking()->updateReservation($missed->id, ['status' => 'confirmed']));
+    $check('back to confirmed without a conflict', $result === 'ok' && $fresh()->status === 'confirmed', $result);
+    $plugin->getBooking()->cancelReservation($missed->id);
+    $check('a cancellation frees it', in_array('09:00', $times($session), true), $times($session));
+    $staying = Reservation::find()->siteId('*')->id($stayed->id)->one();
+    $marked = $staying->markAsNoShow();
+    $starts = $multi->getAvailableStartDates('2031-03-09', '2031-03-12', $stay->id);
+    $check('a multi-day no-show keeps its days', $marked && !in_array('2031-03-10', $starts, true), $starts);
+
     echo "\nSoft locks (#166)\n";
     $booth = $room('Booth', 2);
     $x = $service('Booth X', $booth);

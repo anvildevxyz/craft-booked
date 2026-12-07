@@ -306,11 +306,10 @@ class AvailabilityCapacityTest extends TestCase
 
     public function testSeatAccountingCountsEveryStatusThatHoldsASlot(): void
     {
-        $statuses = (new \ReflectionClass(\anvildev\booked\services\CapacityService::class))
-            ->getConstant('SEAT_HOLDING_STATUSES');
-
+        // Seats, resource units and multi-day capacity all count these (#180).
         // AvailabilityService subtracts everything but cancelled from the working
         // window. Counting fewer statuses here would report seats that are taken.
+        $statuses = \anvildev\booked\records\ReservationRecord::HOLDING_STATUSES;
         $this->assertContains('confirmed', $statuses);
         $this->assertContains('pending', $statuses);
         $this->assertContains('no_show', $statuses, 'A no-show keeps its slot rather than releasing the seat');

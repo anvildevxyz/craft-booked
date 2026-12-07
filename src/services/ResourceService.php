@@ -28,9 +28,6 @@ use yii\db\Expression;
  */
 class ResourceService extends Component
 {
-    /** Statuses whose bookings still hold their units. */
-    public const HOLDING_STATUSES = [ReservationRecord::STATUS_CONFIRMED, ReservationRecord::STATUS_PENDING];
-
     /** @var array<string, true> Resource locks this request holds */
     private array $heldLocks = [];
 
@@ -65,7 +62,7 @@ class ResourceService extends Component
             ->innerJoin(['r' => ReservationRecord::tableName()], '[[r.id]] = [[rr.reservationId]]')
             ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[r.id]]')
             ->where(['rr.resourceId' => $resourceIds])
-            ->andWhere(['r.status' => self::HOLDING_STATUSES])
+            ->andWhere(['r.status' => ReservationRecord::HOLDING_STATUSES])
             ->andWhere(['e.dateDeleted' => null])
             ->andWhere(['>=', new Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $today])
             ->column());
@@ -167,7 +164,7 @@ class ResourceService extends Component
             $upcoming = (new Query())
                 ->select(['id', 'quantity'])
                 ->from(ReservationRecord::tableName())
-                ->where(['serviceId' => $serviceId, 'eventDateId' => null, 'status' => self::HOLDING_STATUSES])
+                ->where(['serviceId' => $serviceId, 'eventDateId' => null, 'status' => ReservationRecord::HOLDING_STATUSES])
                 ->andWhere(['>=', new Expression('COALESCE([[endDate]], [[bookingDate]])'), $this->today()])
                 ->all();
             foreach ($upcoming as $row) {
@@ -382,7 +379,7 @@ class ResourceService extends Component
             ->from(['rr' => ReservationResourceRecord::tableName()])
             ->innerJoin(['r' => ReservationRecord::tableName()], '[[r.id]] = [[rr.reservationId]]')
             ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[r.id]]')
-            ->where(['rr.resourceId' => $resourceIds, 'r.status' => self::HOLDING_STATUSES, 'e.dateDeleted' => null])
+            ->where(['rr.resourceId' => $resourceIds, 'r.status' => ReservationRecord::HOLDING_STATUSES, 'e.dateDeleted' => null])
             ->andWhere(['<=', 'r.bookingDate', $to])
             ->andWhere(['>=', new Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $from])
             ->andFilterWhere(['not', ['r.id' => $excludeReservationId]])
@@ -543,11 +540,11 @@ class ResourceService extends Component
      */
     public function claimUnits(Reservation $reservation, ?array $previous): void
     {
-        if (!in_array($reservation->status, self::HOLDING_STATUSES, true)) {
+        if (!in_array($reservation->status, ReservationRecord::HOLDING_STATUSES, true)) {
             return;
         }
 
-        $wasHolding = $previous !== null && in_array($previous['status'], self::HOLDING_STATUSES, true);
+        $wasHolding = $previous !== null && in_array($previous['status'], ReservationRecord::HOLDING_STATUSES, true);
         $moved = !$wasHolding;
         foreach (['serviceId', 'eventDateId', 'bookingDate', 'endDate', 'startTime', 'endTime'] as $attribute) {
             $value = fn($v) => str_ends_with($attribute, 'Time') ? substr((string)$v, 0, 5) : (string)$v;
