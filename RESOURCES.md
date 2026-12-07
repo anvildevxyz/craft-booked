@@ -63,6 +63,15 @@ One exception: a paid Craft Commerce order always becomes a booking, because the
 
 Staff who see only their own employees' bookings do not see bookings without staff. Give them **Manage resources** to show the bookings that hold a resource.
 
+## Multi-site
+
+A resource is the same on every site, like a location, an employee or a schedule. Services are different: they can have a title, a description and a price for each site.
+
+- A resource has one title, one quantity, one location, one set of opening hours and one enabled state for all sites.
+- The title of a resource is not translated. Emails and calendar files in every language show the same resource name. Name a resource so that customers of every site understand it.
+- The required resources of a service are the same on every site.
+- Bookings from every site count. A room that a customer books on one site is not free on the other sites.
+
 ## Limits
 
 - **Event dates do not use resources.** An event and a rental can take the same room at the same time. Add a blackout date for the room on the day of the event.

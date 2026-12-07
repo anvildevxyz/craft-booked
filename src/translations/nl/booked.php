@@ -329,7 +329,7 @@ return [
     'ics.phone' => 'Telefoon: {phone}',
     'ics.employee' => 'Medewerker: {name}',
     'ics.location' => 'Locatie: {address}',
-    'ics.resources' => 'Resources: {names}',
+    'ics.resources' => 'Middelen: {names}',
     'ics.meetingLink' => 'Vergaderlink: {url}',
     'ics.notes' => 'Notities: {notes}',
 
