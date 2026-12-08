@@ -178,12 +178,23 @@ class Schedule extends Element
         parent::afterSave($isNew);
     }
 
+    public function afterRestore(): void
+    {
+        // Its assignments are back, so the cached schedules are stale (#197).
+        Booked::getInstance()?->getScheduleAssignment()->clearServiceScheduleCache();
+        parent::afterRestore();
+    }
+
     public function afterDelete(): void
     {
         Booked::getInstance()?->getScheduleAssignment()->clearServiceScheduleCache();
 
-        ScheduleRecord::findOne($this->id)?->delete();
-        \anvildev\booked\records\EmployeeScheduleAssignmentRecord::deleteAll(['scheduleId' => $this->id]);
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            ScheduleRecord::findOne($this->id)?->delete();
+            \anvildev\booked\records\EmployeeScheduleAssignmentRecord::deleteAll(['scheduleId' => $this->id]);
+        }
         parent::afterDelete();
     }
 
