@@ -114,6 +114,15 @@ try {
     $check('a cancelled event booking keeps its event', (int)$eventLink === (int)$event->id, $eventLink);
     $check('the blackout keeps its scope', $count('{{%booked_blackout_dates_locations}}', ['blackoutDateId' => $blackout->id]) === 1);
     $check('a trashed blackout does not block the date', !$plugin->getBlackoutDate()->isDateBlackedOut(DATE, null, $location->id));
+    echo "A save of the owner keeps the links to trashed elements\n";
+    // The edit forms do not show trashed schedules or employees, so they post without them.
+    $plugin->getScheduleAssignment()->setSchedulesForService($service->id, []);
+    $plugin->getScheduleAssignment()->setSchedulesForEmployee($employee->id, []);
+    $sync = new ReflectionMethod(\anvildev\booked\controllers\cp\EmployeesController::class, 'syncManagedEmployees');
+    $sync->invoke(new \anvildev\booked\controllers\cp\EmployeesController('employees', Craft::$app), (int)$manager->id, []);
+    $check('the service and employee keep their trashed schedule', $count('{{%booked_service_schedule_assignments}}', ['scheduleId' => $schedule->id]) === 1
+        && $count('{{%booked_employee_schedule_assignments}}', ['scheduleId' => $schedule->id]) === 1);
+    $check('the manager keeps a trashed employee', $count('{{%booked_employee_managers}}', ['managedEmployeeId' => $employee->id]) === 1);
     $check('a trashed location still loads from the trash', Location::find()->siteId('*')->trashed()->id($location->id)->one() !== null);
 
     echo "A restore brings back the data\n";
@@ -141,6 +150,19 @@ try {
     $check('the blackout and its scope are gone', $count('{{%booked_blackout_dates}}', ['id' => $blackout->id]) === 0
         && $count('{{%booked_blackout_dates_locations}}', ['blackoutDateId' => $blackout->id]) === 0);
     $check('the location row is gone', $count('{{%booked_locations}}', ['id' => $location->id]) === 0);
+
+    echo "Garbage collection removes the field layout of a service\n";
+    $layout = new \craft\models\FieldLayout(['type' => \anvildev\booked\elements\Reservation::class]);
+    $withForm = new Service(['duration' => 30]);
+    $withForm->setReservationFieldLayout($layout);
+    $save($withForm, 'With form');
+    $layoutId = (int)$withForm->reservationFieldLayoutId;
+    $trash($withForm);
+    $check('the trashed service keeps its layout', $layoutId > 0 && $count('{{%fieldlayouts}}', ['id' => $layoutId, 'dateDeleted' => null]) === 1, $layoutId);
+    // What GC does after the trash period: a direct delete of the element row, no afterDelete().
+    Craft::$app->getDb()->createCommand()->delete('{{%elements}}', ['id' => $withForm->id])->execute();
+    Craft::$app->getGc()->trigger(\craft\services\Gc::EVENT_RUN);
+    $check('the GC run removes the orphaned layout', $count('{{%fieldlayouts}}', ['id' => $layoutId]) === 0);
 } catch (\Throwable $e) {
     $check('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
 } finally {

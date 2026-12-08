@@ -7,6 +7,7 @@ use anvildev\booked\records\EmployeeScheduleAssignmentRecord;
 use anvildev\booked\records\ServiceScheduleAssignmentRecord;
 use Craft;
 use craft\base\Component;
+use anvildev\booked\helpers\TrashedElements;
 use craft\helpers\StringHelper;
 
 /**
@@ -100,8 +101,10 @@ class ScheduleAssignmentService extends Component
         $this->employeeScheduleCache = [];
 
         return $this->inTransaction(function() use ($employeeId, $scheduleIds) {
-            EmployeeScheduleAssignmentRecord::deleteAll(['employeeId' => $employeeId]);
-            foreach ($scheduleIds as $sortOrder => $scheduleId) {
+            // Links to trashed schedules stay for a restore (#197).
+            [$condition, $kept] = TrashedElements::syncCondition(EmployeeScheduleAssignmentRecord::class, 'employeeId', $employeeId, 'scheduleId');
+            EmployeeScheduleAssignmentRecord::deleteAll($condition);
+            foreach (array_values(array_diff(array_map('intval', $scheduleIds), $kept)) as $sortOrder => $scheduleId) {
                 $record = new EmployeeScheduleAssignmentRecord();
                 $record->scheduleId = (int)$scheduleId;
                 $record->employeeId = $employeeId;
@@ -200,8 +203,9 @@ class ScheduleAssignmentService extends Component
     public function setSchedulesForService(int $serviceId, array $scheduleIds): bool
     {
         $result = $this->inTransaction(function() use ($serviceId, $scheduleIds) {
-            ServiceScheduleAssignmentRecord::deleteAll(['serviceId' => $serviceId]);
-            foreach ($scheduleIds as $sortOrder => $scheduleId) {
+            [$condition, $kept] = TrashedElements::syncCondition(ServiceScheduleAssignmentRecord::class, 'serviceId', $serviceId, 'scheduleId');
+            ServiceScheduleAssignmentRecord::deleteAll($condition);
+            foreach (array_values(array_diff(array_map('intval', $scheduleIds), $kept)) as $sortOrder => $scheduleId) {
                 $record = new ServiceScheduleAssignmentRecord();
                 $record->scheduleId = (int)$scheduleId;
                 $record->serviceId = $serviceId;

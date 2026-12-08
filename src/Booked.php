@@ -1277,7 +1277,13 @@ class Booked extends Plugin
         Event::on(
             \craft\services\Gc::class,
             \craft\services\Gc::EVENT_RUN,
-            function() {
+            function(\yii\base\Event $event) {
+                // GC hard-deletes trashed services with SQL, without afterDelete(),
+                // so their reservation field layouts would stay (#197).
+                /** @var \craft\services\Gc $gc */
+                $gc = $event->sender;
+                $gc->deleteOrphanedFieldLayouts(\anvildev\booked\elements\Reservation::class, '{{%booked_services}}', 'reservationFieldLayoutId');
+
                 $results = $this->getMaintenance()->runAll();
                 $total = array_sum(array_filter($results, 'is_int'));
                 if ($total > 0) {
