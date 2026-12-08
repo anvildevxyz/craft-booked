@@ -222,7 +222,10 @@ class MultiDayAvailabilityService extends Component
         $query = (new \craft\db\Query())
             ->select(['r.quantity', 'r.bookingDate', 'r.endDate'])
             ->from('{{%booked_reservations}} r')
+            // A trashed booking keeps its status, so exclude it here (#188).
+            ->innerJoin('{{%elements}} e', '[[e.id]] = [[r.id]]')
             ->where(['in', 'r.status', ReservationRecord::HOLDING_STATUSES])
+            ->andWhere(['e.dateDeleted' => null])
             ->andWhere(['r.serviceId' => $serviceId])
             ->andWhere(['<=', 'r.bookingDate', $rangeEnd])
             ->andWhere(['>=', new \yii\db\Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $rangeStart]);

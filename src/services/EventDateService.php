@@ -129,9 +129,11 @@ class EventDateService extends Component
     public function getBookedCount(int $eventDateId): int
     {
         return (int) (new \yii\db\Query())
-            ->from('{{%booked_reservations}}')
-            ->where(['eventDateId' => $eventDateId, 'status' => ReservationRecord::HOLDING_STATUSES])
-            ->sum('[[quantity]]');
+            ->from('{{%booked_reservations}} r')
+            // A trashed booking keeps its status, so exclude it here (#188).
+            ->innerJoin('{{%elements}} e', '[[e.id]] = [[r.id]]')
+            ->where(['r.eventDateId' => $eventDateId, 'r.status' => ReservationRecord::HOLDING_STATUSES, 'e.dateDeleted' => null])
+            ->sum('[[r.quantity]]');
     }
 
     /** @return array<int, int> Map of eventDateId => booked quantity */
@@ -142,10 +144,11 @@ class EventDateService extends Component
         }
 
         $rows = (new \yii\db\Query())
-            ->select(['eventDateId', 'total' => 'SUM([[quantity]])'])
-            ->from('{{%booked_reservations}}')
-            ->where(['eventDateId' => $eventDateIds, 'status' => ReservationRecord::HOLDING_STATUSES])
-            ->groupBy('eventDateId')
+            ->select(['eventDateId' => 'r.eventDateId', 'total' => 'SUM([[r.quantity]])'])
+            ->from('{{%booked_reservations}} r')
+            ->innerJoin('{{%elements}} e', '[[e.id]] = [[r.id]]')
+            ->where(['r.eventDateId' => $eventDateIds, 'r.status' => ReservationRecord::HOLDING_STATUSES, 'e.dateDeleted' => null])
+            ->groupBy('r.eventDateId')
             ->all();
 
         $map = array_fill_keys($eventDateIds, 0);
