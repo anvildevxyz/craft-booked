@@ -64,7 +64,7 @@ if (!$service) {
 // is also used against employee-backed services, which have none — their staff
 // carry their own schedules.
 $scheduleId = (int)$db->createCommand(
-    'SELECT scheduleId FROM {{%booked_service_schedule_assignments}} WHERE serviceId = :s ORDER BY sortOrder LIMIT 1',
+    'SELECT [[scheduleId]] FROM {{%booked_service_schedule_assignments}} WHERE [[serviceId]] = :s ORDER BY [[sortOrder]] LIMIT 1',
     [':s' => $serviceId],
 )->queryScalar();
 
@@ -74,7 +74,7 @@ if (!$scheduleId && in_array($command, ['capacity', 'reset'], true)) {
 }
 
 $readWorkingHours = fn(): array => json_decode((string)$db->createCommand(
-    'SELECT workingHours FROM {{%booked_schedules}} WHERE id = :id',
+    'SELECT [[workingHours]] FROM {{%booked_schedules}} WHERE id = :id',
     [':id' => $scheduleId],
 )->queryScalar(), true) ?: [];
 
@@ -195,7 +195,7 @@ switch ($command) {
         // suite uses this to assert an invariant rather than infer one from the UI.
         echo (int)$db->createCommand(
             'SELECT COALESCE(SUM(quantity), 0) FROM {{%booked_reservations}}'
-            . ' WHERE bookingDate = :d AND startTime = :t AND serviceId = :s AND status <> :c',
+            . ' WHERE [[bookingDate]] = :d AND [[startTime]] = :t AND [[serviceId]] = :s AND status <> :c',
             [':d' => $date, ':t' => $slotTime . ':00', ':s' => $serviceId, ':c' => 'cancelled'],
         )->queryScalar();
         break;

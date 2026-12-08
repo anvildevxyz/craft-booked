@@ -351,7 +351,7 @@ try {
         : $bad('whole-day bookings gave ' . implode(', ', $seatKeys));
 
     $keyed = (int)$db->createCommand(
-        'SELECT COUNT(*) FROM {{%booked_reservations}} WHERE serviceId = :s AND activeSlotKey IS NOT NULL',
+        'SELECT COUNT(*) FROM {{%booked_reservations}} WHERE [[serviceId]] = :s AND [[activeSlotKey]] IS NOT NULL',
         [':s' => $service->id],
     )->queryScalar();
     $keyed === 0
@@ -543,7 +543,7 @@ try {
         : $bad('three attempts at two seats gave ' . implode(', ', $race));
 
     $held = (int)$db->createCommand(
-        'SELECT COUNT(*) FROM {{%booked_reservations}} WHERE serviceId = :s AND bookingDate = :d AND startTime = :t AND status != :c',
+        'SELECT COUNT(*) FROM {{%booked_reservations}} WHERE [[serviceId]] = :s AND [[bookingDate]] = :d AND [[startTime]] = :t AND status != :c',
         [':s' => $service->id, ':d' => $date, ':t' => $time . ':00', ':c' => 'cancelled'],
     )->queryScalar();
     $held === 2

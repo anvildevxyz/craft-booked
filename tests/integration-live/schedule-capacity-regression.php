@@ -56,18 +56,18 @@ if (!$service) {
 }
 
 $scheduleId = (int)$db->createCommand(
-    'SELECT scheduleId FROM {{%booked_service_schedule_assignments}} WHERE serviceId = :s ORDER BY sortOrder LIMIT 1',
+    'SELECT [[scheduleId]] FROM {{%booked_service_schedule_assignments}} WHERE [[serviceId]] = :s ORDER BY [[sortOrder]] LIMIT 1',
     [':s' => $serviceId],
 )->queryScalar();
 
 // JSON column — hand Craft arrays, never pre-encoded strings.
 $originalHours = json_decode((string)$db->createCommand(
-    'SELECT workingHours FROM {{%booked_schedules}} WHERE id = :id',
+    'SELECT [[workingHours]] FROM {{%booked_schedules}} WHERE id = :id',
     [':id' => $scheduleId],
 )->queryScalar(), true) ?: [];
 
 $originalService = $db->createCommand(
-    'SELECT bufferBefore, bufferAfter, timeSlotLength FROM {{%booked_services}} WHERE id = :id',
+    'SELECT [[bufferBefore]], [[bufferAfter]], [[timeSlotLength]] FROM {{%booked_services}} WHERE id = :id',
     [':id' => $serviceId],
 )->queryOne();
 

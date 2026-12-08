@@ -72,7 +72,7 @@ if (!$service) {
 }
 
 $scheduleId = (int)$db->createCommand(
-    'SELECT scheduleId FROM {{%booked_service_schedule_assignments}} WHERE serviceId = :s ORDER BY sortOrder LIMIT 1',
+    'SELECT [[scheduleId]] FROM {{%booked_service_schedule_assignments}} WHERE [[serviceId]] = :s ORDER BY [[sortOrder]] LIMIT 1',
     [':s' => $serviceId],
 )->queryScalar();
 
@@ -85,7 +85,7 @@ if (!$scheduleId) {
 // workingHours is a JSON column — hand Craft arrays, never pre-encoded strings,
 // or the value lands in the database wrapped in a second layer of encoding.
 $originalWorkingHours = json_decode((string)$db->createCommand(
-    'SELECT workingHours FROM {{%booked_schedules}} WHERE id = :id',
+    'SELECT [[workingHours]] FROM {{%booked_schedules}} WHERE id = :id',
     [':id' => $scheduleId],
 )->queryScalar(), true) ?: [];
 
@@ -328,7 +328,7 @@ try {
     // Give the service a real buffer for the duration of this group, so the
     // interaction is exercised rather than skipped on buffer-less fixtures.
     $originalBuffers = $db->createCommand(
-        'SELECT bufferBefore, bufferAfter FROM {{%booked_services}} WHERE id = :id',
+        'SELECT [[bufferBefore]], [[bufferAfter]] FROM {{%booked_services}} WHERE id = :id',
         [':id' => $serviceId],
     )->queryOne();
     $db->createCommand()->update('{{%booked_services}}', ['bufferBefore' => 15, 'bufferAfter' => 15], ['id' => $serviceId])->execute();
