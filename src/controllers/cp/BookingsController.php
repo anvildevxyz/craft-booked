@@ -305,7 +305,15 @@ class BookingsController extends Controller
             : ReservationFactory::create();
 
         $oldStatus = $id ? $reservation->status : null;
-        $before = $id ? ['bookingDate' => $reservation->bookingDate, 'endDate' => $reservation->endDate, 'quantity' => (int)$reservation->quantity] : null;
+        $before = $id ? [
+            'bookingDate' => $reservation->bookingDate,
+            'endDate' => $reservation->endDate,
+            'quantity' => (int)$reservation->quantity,
+            'status' => $reservation->status,
+            'serviceId' => $reservation->serviceId,
+            'employeeId' => $reservation->employeeId,
+            'locationId' => $reservation->locationId,
+        ] : null;
         // The form shows an end date and no times for a multi-day booking (#177).
         $isMultiDay = $reservation->isMultiDay();
 
@@ -314,13 +322,15 @@ class BookingsController extends Controller
         $reservation->userPhone = ($phone = $request->getBodyParam('userPhone')) ? strip_tags(trim($phone)) : null;
         $reservation->bookingDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('bookingDate'));
         if ($isMultiDay) {
-            $reservation->endDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('endDate'));
-            if ($reservation->endDate === null) {
+            $endDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('endDate'));
+            if ($endDate === null || $reservation->bookingDate === null) {
+                // Keep the stored end date, so the form still shows the multi-day fields.
                 $message = Craft::t('booked', 'booking.invalidDate');
-                $reservation->addError('endDate', $message);
+                $reservation->addError($endDate === null ? 'endDate' : 'bookingDate', $message);
                 Craft::$app->getSession()->setError($message);
                 return $this->renderEditForm($reservation);
             }
+            $reservation->endDate = $endDate;
         } else {
             $reservation->startTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('startTime'));
             $reservation->endTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('endTime'));
@@ -361,7 +371,11 @@ class BookingsController extends Controller
 
         // Mutex lock to prevent TOCTOU race between conflict check and save
         $mutex = Craft::$app->getMutex();
-        $lockKey = 'booked-cp-save-' . $reservation->bookingDate . '-' . ($reservation->employeeId ?? 'any');
+        // A multi-day range can overlap another one that starts on another day,
+        // so it locks the whole service rather than its start day.
+        $lockKey = $isMultiDay
+            ? 'booked-cp-save-range-' . ($reservation->serviceId ?? 'none')
+            : 'booked-cp-save-' . $reservation->bookingDate . '-' . ($reservation->employeeId ?? 'any');
         if (!$mutex->acquire($lockKey, 10)) {
             Craft::$app->getSession()->setError(Craft::t('booked', 'errors.slotAlreadyBooked'));
             return $this->renderEditForm($reservation);
@@ -401,7 +415,7 @@ class BookingsController extends Controller
     }
 
     /**
-     * @param array{bookingDate: string, endDate: ?string, quantity: int}|null $before The stored range of an edited booking
+     * @param array<string, mixed>|null $before The stored values of an edited booking
      */
     private function checkForBookingConflicts($reservation, ?int $id, ?array $before = null): ?\yii\web\Response
     {
@@ -424,10 +438,13 @@ class BookingsController extends Controller
 
     /**
      * Whether the days of a multi-day booking still have room for it, besides
-     * its own place. An unchanged range with no more people is always fine, and
-     * a range in the wrong order is left to the element's validation.
+     * its own place, with the same day check as the booking wizard (schedule,
+     * blackouts, capacity and buffer days). A booking that already held these
+     * days, for the same service, employee and location and with no more
+     * people, is always fine. A range in the wrong order is left to the
+     * element's validation.
      *
-     * @param array{bookingDate: string, endDate: ?string, quantity: int}|null $before
+     * @param array<string, mixed>|null $before The stored values of an edited booking
      */
     private function rangeHasRoomFor($reservation, ?int $id, ?array $before): bool
     {
@@ -435,23 +452,36 @@ class BookingsController extends Controller
             return true;
         }
         if ($before !== null
+            && in_array($before['status'], ReservationRecord::HOLDING_STATUSES, true)
             && $before['bookingDate'] === $reservation->bookingDate
             && $before['endDate'] === $reservation->endDate
             && $before['quantity'] >= (int)$reservation->quantity
+            && $before['serviceId'] === $reservation->serviceId
+            && $before['employeeId'] === $reservation->employeeId
+            && $before['locationId'] === $reservation->locationId
         ) {
             return true;
         }
 
-        $remaining = Booked::getInstance()->getMultiDayAvailability()->getRemainingCapacityForRange(
+        $service = Service::find()->siteId('*')->status(null)->id($reservation->serviceId)->one();
+        if (!$service) {
+            return true;
+        }
+        $plugin = Booked::getInstance();
+
+        return $plugin->getMultiDayAvailability()->isStartDateAvailable(
             $reservation->bookingDate,
             $reservation->endDate,
             $reservation->serviceId,
             $reservation->employeeId,
             $reservation->locationId,
+            (int)$reservation->quantity,
+            (int)$service->bufferBefore,
+            (int)$service->bufferAfter,
+            $plugin->getBlackoutDate(),
+            $plugin->scheduleResolver,
             $id,
         );
-
-        return $remaining === null || $remaining >= (int)$reservation->quantity;
     }
 
     /**

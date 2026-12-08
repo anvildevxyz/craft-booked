@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * A multi-day booking in the control panel (#177): the form shows an end date
  * and no times. A save without changes, a longer range, a refused range on
- * days that are full, and an end date before the start date.
+ * days that are full, an end date before the start date, and a cancelled
+ * booking that cannot come back on days that are full now.
  *
  *   BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
  *   npx playwright test -c tests/e2e/playwright.config.ts multiday-cp
@@ -93,5 +94,14 @@ test.describe('Multi-day booking in the CP', () => {
     expect(await save(page)).toBe(200);
     await expect(page.locator('#endDate-field, [id$="endDate-field"]').first()).toContainText(/before|vor/i);
     expect(fixture('range', String(ids.second))).toBe('2031-07-04 2031-07-05');
+
+    // A cancelled booking cannot come back on days that someone else took since.
+    fixture('cancel', String(ids.first));
+    fixture('book', '2031-07-02', '2031-07-02');
+    await page.goto(edit);
+    await page.selectOption('[name="status"]', 'confirmed');
+    expect(await save(page)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/days|Tage/i);
+    expect(fixture('status', String(ids.first))).toBe('cancelled');
   });
 });

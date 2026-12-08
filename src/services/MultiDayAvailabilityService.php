@@ -87,8 +87,6 @@ class MultiDayAvailabilityService extends Component
 
     /**
      * Minimum remaining capacity across the range (tightest day wins). 0 = blocked, null = unconstrained.
-     *
-     * @param int|null $excludeReservationId A booking whose own days do not count, for a change to it
      */
     public function getRemainingCapacityForRange(
         string $startDate,
@@ -96,7 +94,6 @@ class MultiDayAvailabilityService extends Component
         int $serviceId,
         ?int $employeeId = null,
         ?int $locationId = null,
-        ?int $excludeReservationId = null,
     ): ?int {
         $service = Service::find()->id($serviceId)->siteId('*')->one();
         if (!$service || !$service->isDayService()) {
@@ -112,7 +109,7 @@ class MultiDayAvailabilityService extends Component
         }
 
         $existingByDate = $this->getExistingQuantitiesByDate(
-            $serviceId, $employeeId, $locationId, $startDate, $endDate, $excludeReservationId,
+            $serviceId, $employeeId, $locationId, $startDate, $endDate,
         );
 
         $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
@@ -163,6 +160,7 @@ class MultiDayAvailabilityService extends Component
         int $bufferAfter,
         BlackoutDateService $blackoutService,
         ScheduleResolverService $scheduleResolver,
+        ?int $excludeReservationId = null,
     ): bool {
         // Buffer values are stored as days for day-based services.
         $bufferedStart = $bufferBefore > 0
@@ -185,7 +183,7 @@ class MultiDayAvailabilityService extends Component
         }
 
         $existingByDate = $this->getExistingQuantitiesByDate(
-            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd,
+            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd, $excludeReservationId,
         );
 
         foreach ($allDates as $date) {
@@ -211,7 +209,10 @@ class MultiDayAvailabilityService extends Component
             }
         }
 
-        return Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
+        // A change to a saved booking checks its resource units when it is saved
+        // (ResourceService::claimUnits()), which leaves out its own units.
+        return $excludeReservationId !== null
+            || Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
     }
 
     /** @return array<string, int> Quantities keyed by YYYY-MM-DD. */

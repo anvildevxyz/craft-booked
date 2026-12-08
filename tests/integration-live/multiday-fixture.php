@@ -5,12 +5,17 @@
  *
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php setup
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php range <reservationId>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php cancel <reservationId>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php book <start> <end>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php status <reservationId>
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php purge
  *
  * `setup` makes a multi-day service on a schedule with capacity 1, books it
  * for 1–2 July 2031 ("first") and 4–5 July 2031 ("second"), and prints both
  * booking ids as JSON. `range` prints "bookingDate endDate" of a booking.
- * `purge` removes the bookings, the service and the schedule.
+ * `cancel` cancels a booking. `book` books the service for another range and
+ * prints the booking id. `status` prints the status of a booking. `purge`
+ * removes the bookings, the service and the schedule.
  */
 
 require dirname(__DIR__, 4) . '/bootstrap.php';
@@ -71,12 +76,29 @@ switch ($argv[1] ?? '') {
         echo "\n";
         break;
 
+    case 'cancel':
+        echo $plugin->getBooking()->cancelReservation((int)($argv[2] ?? 0)) ? "cancelled\n" : "failed\n";
+        break;
+
+    case 'book':
+        $stay = Service::find()->siteId('*')->status(null)->title(E2E_PREFIX . ' Stay')->one();
+        $reservation = $plugin->getBooking()->createReservation([
+            'userName' => E2E_PREFIX, 'userEmail' => E2E_MARKER . 'extra-' . bin2hex(random_bytes(3)) . '@example.test',
+            'serviceId' => $stay->id, 'bookingDate' => (string)($argv[2] ?? ''), 'endDate' => (string)($argv[3] ?? ''), 'quantity' => 1,
+        ]);
+        echo $reservation->id . "\n";
+        break;
+
+    case 'status':
+        echo (new \craft\db\Query())->select('status')->from('{{%booked_reservations}}')->where(['id' => (int)($argv[2] ?? 0)])->scalar() . "\n";
+        break;
+
     case 'purge':
         $purge();
         echo "purged\n";
         break;
 
     default:
-        fwrite(STDERR, "Usage: multiday-fixture.php setup | range <reservationId> | purge\n");
+        fwrite(STDERR, "Usage: multiday-fixture.php setup | range <id> | cancel <id> | book <start> <end> | status <id> | purge\n");
         exit(2);
 }
