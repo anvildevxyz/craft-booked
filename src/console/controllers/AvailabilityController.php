@@ -3,10 +3,12 @@
 namespace anvildev\booked\console\controllers;
 
 use anvildev\booked\Booked;
+use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Service;
 use anvildev\booked\factories\ReservationFactory;
+use anvildev\booked\helpers\ResourceOccupancy;
 use anvildev\booked\records\ReservationRecord;
 use anvildev\booked\services\ScheduleResolverService;
 use anvildev\booked\services\SlotGeneratorService;
@@ -127,7 +129,6 @@ class AvailabilityController extends Controller
                 $this->runServiceSchedulePath($serviceEl, $date, $dayOfWeek, $timeWindows, $duration, $slotInterval, $scheduleResolver, $timeWindowService, $slotGenerator);
             } else {
                 $this->stdout("  Service schedule exists but has no hours for {$dayName}\n", Console::FG_YELLOW);
-                $this->noSlots();
             }
         } elseif (!empty($schedules)) {
             $byEmployee = [];
@@ -244,13 +245,16 @@ class AvailabilityController extends Controller
                     ? $this->stdout("    No slots generated\n", Console::FG_YELLOW)
                     : $this->printSlots($empSlots, '    ');
             }
+        } elseif (Booked::getInstance()->getResources()->isResourceOnlyService($this->service)) {
+            // No staff: the opening hours of the resources decide (#175).
+            $this->stdout("  Source: Opening hours of the resources (no staff)\n", Console::FG_CYAN);
         } else {
             $this->stdout("  No working hours found for {$dayName}\n", Console::FG_YELLOW);
-            $this->noSlots();
-            return ExitCode::OK;
         }
 
-        // Final result
+        $this->printResources($serviceEl, $date);
+
+        // Final result. Always from the engine, so this command cannot drift from it.
         $this->stdout("\n");
         $this->heading('Final Result (via AvailabilityService)');
         $finalSlots = Booked::getInstance()->getAvailability()->getAvailableSlots($date, $this->employee, $this->location, $this->service);
@@ -275,7 +279,6 @@ class AvailabilityController extends Controller
         $this->heading('2. Blackouts');
         if ($scheduleResolver->isDateBlackedOut($date, $this->employee, $this->location)) {
             $this->stdout("  ✗ Date is blacked out\n", Console::FG_RED);
-            $this->noSlots();
             return;
         }
         $this->stdout("  ✓ No blackouts\n", Console::FG_GREEN);
@@ -353,12 +356,57 @@ class AvailabilityController extends Controller
         $this->stdout("\n{$indent}{$label}\n", Console::BOLD);
     }
 
-    private function noSlots(): void
+    /**
+     * The resources the service needs: units, opening hours and what is taken
+     * on the date, holds and buffers included (#175). The steps above do not
+     * include resources; the final result does.
+     */
+    private function printResources(Service $serviceEl, string $date): void
     {
-        $this->stdout("\n");
-        $this->heading('Final Result');
-        $this->stdout("  No available slots\n", Console::FG_YELLOW);
-        $this->stdout("\n═══════════════════════════════════\n");
+        $resources = Booked::getInstance()->getResources();
+        $requirements = $resources->getRequirements($serviceEl->id);
+        if (empty($requirements)) {
+            return;
+        }
+
+        $this->heading('Resources');
+        $this->stdout("  The steps above do not include resources. The final result does.\n", Console::FG_CYAN);
+
+        $ids = array_map(fn($r) => $r->resourceId, $requirements);
+        $elements = BookableResource::find()->siteId('*')->status(null)->id($ids)->indexBy('id')->all();
+        $occupancy = $resources->getOccupancy($ids, $date, $serviceEl, null, true);
+
+        foreach ($requirements as $requirement) {
+            $resource = $elements[$requirement->resourceId] ?? null;
+            $this->stdout("\n  " . ($resource->title ?? "Resource #{$requirement->resourceId}") . " (#{$requirement->resourceId})\n", Console::BOLD);
+            $this->stdout("    Needs {$requirement->quantity} unit(s) " . ($requirement->perSeat ? 'per seat' : 'per booking')
+                . ' of ' . ($resource->quantity ?? '?') . "\n");
+
+            $open = $resources->getOpenWindows($requirement->resourceId, $date);
+            if ($open === null) {
+                $this->stdout("    Opening hours: none, open all day\n", Console::FG_GREEN);
+            } elseif ($open === []) {
+                $this->stdout("    ✗ Closed (blackout, or no opening hours on this day)\n", Console::FG_RED);
+            } else {
+                $this->stdout('    Open: ' . implode(', ', array_map(fn($w) => $this->clock($w[0]) . '–' . $this->clock($w[1]), $open)) . "\n", Console::FG_GREEN);
+            }
+
+            $taken = $occupancy[$requirement->resourceId] ?? [];
+            if (empty($taken)) {
+                $this->stdout("    ✓ Nothing taken\n", Console::FG_GREEN);
+            }
+            foreach ($taken as $interval) {
+                $this->stdout('    Taken ' . $this->clock($interval['start']) . '–' . $this->clock($interval['end'])
+                    . ": {$interval['units']} unit(s)\n", Console::FG_RED);
+            }
+        }
+    }
+
+    /** Minutes after midnight as HH:MM. Buffers can reach past either end of the day. */
+    private function clock(int $minutes): string
+    {
+        $minutes = max(0, min(ResourceOccupancy::DAY_END, $minutes));
+        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 
     private function printWindows(array $windows, string $indent = '  '): void
