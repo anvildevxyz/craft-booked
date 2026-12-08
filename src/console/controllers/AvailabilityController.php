@@ -394,10 +394,11 @@ class AvailabilityController extends Controller
             $taken = $occupancy[$requirement->resourceId] ?? [];
             if (empty($taken)) {
                 $this->stdout("    ✓ Nothing taken\n", Console::FG_GREEN);
-            }
-            foreach ($taken as $interval) {
-                $this->stdout('    Taken ' . $this->clock($interval['start']) . '–' . $this->clock($interval['end'])
-                    . ": {$interval['units']} unit(s)\n", Console::FG_RED);
+            } else {
+                foreach ($taken as $interval) {
+                    $this->stdout('    Taken ' . $this->clock($interval['start']) . '–' . $this->clock($interval['end'])
+                        . ": {$interval['units']} unit(s)\n", Console::FG_RED);
+                }
             }
         }
     }
@@ -405,8 +406,7 @@ class AvailabilityController extends Controller
     /** Minutes after midnight as HH:MM. Buffers can reach past either end of the day. */
     private function clock(int $minutes): string
     {
-        $minutes = max(0, min(ResourceOccupancy::DAY_END, $minutes));
-        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+        return Booked::getInstance()->getTimeWindow()->minutesToTime(max(0, min(ResourceOccupancy::DAY_END, $minutes)));
     }
 
     private function printWindows(array $windows, string $indent = '  '): void
