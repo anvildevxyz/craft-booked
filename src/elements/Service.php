@@ -402,10 +402,14 @@ class Service extends Element
 
     public function afterDelete(): void
     {
-        if ($this->reservationFieldLayoutId) {
-            Craft::$app->getFields()->deleteLayoutById($this->reservationFieldLayoutId);
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            if ($this->reservationFieldLayoutId) {
+                Craft::$app->getFields()->deleteLayoutById($this->reservationFieldLayoutId);
+            }
+            ServiceRecord::findOne($this->id)?->delete();
         }
-        ServiceRecord::findOne($this->id)?->delete();
         parent::afterDelete();
     }
 

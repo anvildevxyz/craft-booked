@@ -232,7 +232,10 @@ class ImportController extends Controller
             'locations' => '{{%booked_locations}}',
             'bookings' => '{{%booked_reservations}}',
         ] as $label => $table) {
-            $n = (int)(new Query())->from($table)->count();
+            // Trashed elements keep their rows (#197) but are not data to keep.
+            $n = (int)(new Query())->from(['t' => $table])
+                ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[t.id]] AND [[e.dateDeleted]] IS NULL')
+                ->count();
             if ($n > 0) {
                 $found[] = "{$n} {$label}";
             }

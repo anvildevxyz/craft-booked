@@ -31,6 +31,8 @@ class BlackoutDateService extends Component
         $rows = (new Query())
             ->select(['b.id AS blackoutId', 'bl.locationId', 'be.employeeId', 'br.resourceId'])
             ->from(['b' => BlackoutDateRecord::tableName()])
+            // A trashed blackout keeps its row for a restore (#197), so skip it here.
+            ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[b.id]] AND [[e.dateDeleted]] IS NULL')
             ->leftJoin(
                 ['bl' => '{{%booked_blackout_dates_locations}}'],
                 '[[bl.blackoutDateId]] = [[b.id]]'

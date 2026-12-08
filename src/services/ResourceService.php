@@ -10,6 +10,7 @@ use anvildev\booked\elements\Schedule;
 use anvildev\booked\elements\Service;
 use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\helpers\ResourceOccupancy;
+use anvildev\booked\helpers\TrashedElements;
 use anvildev\booked\models\ResourceRequirement;
 use anvildev\booked\records\ReservationRecord;
 use anvildev\booked\records\ReservationResourceRecord;
@@ -239,8 +240,10 @@ class ResourceService extends Component
     {
         $transaction = Craft::$app->getDb()->beginTransaction();
         try {
-            ResourceScheduleAssignmentRecord::deleteAll(['resourceId' => $resourceId]);
-            foreach (array_values(array_unique(array_map('intval', $scheduleIds))) as $sortOrder => $scheduleId) {
+            // Links to trashed schedules stay for a restore (#197).
+            [$condition, $kept] = TrashedElements::syncCondition(ResourceScheduleAssignmentRecord::class, 'resourceId', $resourceId, 'scheduleId');
+            ResourceScheduleAssignmentRecord::deleteAll($condition);
+            foreach (array_values(array_diff(array_unique(array_map('intval', $scheduleIds)), $kept)) as $sortOrder => $scheduleId) {
                 $record = new ResourceScheduleAssignmentRecord();
                 $record->resourceId = $resourceId;
                 $record->scheduleId = $scheduleId;
@@ -368,8 +371,9 @@ class ResourceService extends Component
         // Day services store their buffers in days, so a booking that ended
         // yesterday can still take today.
         $padDays = (int)(new Query())
-            ->from('{{%booked_services}}')
-            ->where(['durationType' => ['days', 'flexible_days']])
+            ->from(['s' => '{{%booked_services}}'])
+            ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[s.id]] AND [[e.dateDeleted]] IS NULL')
+            ->where(['s.durationType' => ['days', 'flexible_days']])
             ->max('GREATEST(COALESCE([[bufferBefore]], 0), COALESCE([[bufferAfter]], 0))');
         $from = (new \DateTime($date))->modify("-{$padDays} days")->format('Y-m-d');
         $to = (new \DateTime($date))->modify("+{$padDays} days")->format('Y-m-d');

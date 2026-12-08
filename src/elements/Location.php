@@ -160,7 +160,11 @@ class Location extends Element
 
     public function afterDelete(): void
     {
-        LocationRecord::findOne($this->id)?->delete();
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            LocationRecord::findOne($this->id)?->delete();
+        }
         parent::afterDelete();
     }
 }

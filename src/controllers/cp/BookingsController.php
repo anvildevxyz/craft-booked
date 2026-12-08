@@ -262,9 +262,10 @@ class BookingsController extends Controller
     private function dayServiceIds(): array
     {
         return $this->dayServiceIds ??= array_map('intval', (new \craft\db\Query())
-            ->select(['id'])
-            ->from('{{%booked_services}}')
-            ->where(['durationType' => ['days', 'flexible_days']])
+            ->select(['s.id'])
+            ->from(['s' => '{{%booked_services}}'])
+            ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[s.id]] AND [[e.dateDeleted]] IS NULL')
+            ->where(['s.durationType' => ['days', 'flexible_days']])
             ->column());
     }
 

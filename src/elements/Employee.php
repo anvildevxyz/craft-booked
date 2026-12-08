@@ -223,11 +223,12 @@ class Employee extends Element
 
     public function afterDelete(): void
     {
-        EmployeeRecord::findOne($this->id)?->delete();
-
-        // Clean up junction tables
-        $db = \Craft::$app->db;
-        $db->createCommand()->delete('{{%booked_employee_managers}}', ['or', ['employeeId' => $this->id], ['managedEmployeeId' => $this->id]])->execute();
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            EmployeeRecord::findOne($this->id)?->delete();
+            \Craft::$app->db->createCommand()->delete('{{%booked_employee_managers}}', ['or', ['employeeId' => $this->id], ['managedEmployeeId' => $this->id]])->execute();
+        }
 
         parent::afterDelete();
     }

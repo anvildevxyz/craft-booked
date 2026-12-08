@@ -7,6 +7,7 @@ use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Service;
 use anvildev\booked\helpers\FormFieldHelper;
+use anvildev\booked\helpers\TrashedElements;
 use anvildev\booked\records\CalendarTokenRecord;
 use anvildev\booked\records\EmployeeManagerRecord;
 use Craft;
@@ -130,8 +131,10 @@ class EmployeesController extends Controller
     {
         $transaction = Craft::$app->db->beginTransaction();
         try {
-            EmployeeManagerRecord::deleteAll(['employeeId' => $employeeId]);
-            foreach ($managedEmployeeIds as $managedId) {
+            // Links to trashed employees stay for a restore (#197).
+            [$condition, $kept] = TrashedElements::syncCondition(EmployeeManagerRecord::class, 'employeeId', $employeeId, 'managedEmployeeId');
+            EmployeeManagerRecord::deleteAll($condition);
+            foreach (array_diff($managedEmployeeIds, $kept) as $managedId) {
                 $record = new EmployeeManagerRecord();
                 $record->employeeId = $employeeId;
                 $record->managedEmployeeId = $managedId;
