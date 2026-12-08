@@ -708,7 +708,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
                 $this->addError('eventDateId', Craft::t('booked', 'validation.eventDateNotFound'));
                 return false;
             }
-            if (!$eventDate->isAvailable()) {
+            if ($this->takesMoreEventSeats() && !$eventDate->isAvailable()) {
                 $this->addError('eventDateId', Craft::t('booked', 'validation.eventNotAvailable'));
                 return false;
             }
@@ -718,6 +718,25 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         }
         $this->validateQuantity();
         return true;
+    }
+
+    /**
+     * Whether this save can take seats of its event that it did not hold:
+     * a new booking, a move to another event, more seats, or a cancelled
+     * booking that becomes active again. Other saves of an existing booking,
+     * such as a no-show, a note or fewer seats, work on a full or started
+     * event (#174, #187).
+     */
+    private function takesMoreEventSeats(): bool
+    {
+        $record = $this->id ? $this->getRecord() : null;
+        if ($record === null) {
+            return true;
+        }
+
+        return (int)$record->eventDateId !== (int)$this->eventDateId
+            || (int)$this->quantity > (int)$record->quantity
+            || ($record->status === ReservationRecord::STATUS_CANCELLED && $this->status !== ReservationRecord::STATUS_CANCELLED);
     }
 
     public function afterSave(bool $isNew): void
