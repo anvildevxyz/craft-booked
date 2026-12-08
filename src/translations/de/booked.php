@@ -53,6 +53,7 @@ return [
     'errors.scheduleNotFound' => 'Arbeitsplan nicht gefunden',
     'errors.noBookingsSelected' => 'Keine Buchungen ausgewählt.',
     'errors.slotAlreadyBooked' => 'Dieser Zeitraum ({date} um {time}) ist bereits gebucht. Bitte wählen Sie eine andere Zeit.',
+    'errors.daysUnavailable' => 'Die gewählten Tage sind nicht mehr verfügbar.',
     'errors.invalidTime' => 'Ungültige Uhrzeit',
 
     // Common messages - save/delete

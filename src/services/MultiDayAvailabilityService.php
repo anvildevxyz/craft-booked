@@ -87,6 +87,8 @@ class MultiDayAvailabilityService extends Component
 
     /**
      * Minimum remaining capacity across the range (tightest day wins). 0 = blocked, null = unconstrained.
+     *
+     * @param int|null $excludeReservationId A booking whose own days do not count, for a change to it
      */
     public function getRemainingCapacityForRange(
         string $startDate,
@@ -94,6 +96,7 @@ class MultiDayAvailabilityService extends Component
         int $serviceId,
         ?int $employeeId = null,
         ?int $locationId = null,
+        ?int $excludeReservationId = null,
     ): ?int {
         $service = Service::find()->id($serviceId)->siteId('*')->one();
         if (!$service || !$service->isDayService()) {
@@ -109,7 +112,7 @@ class MultiDayAvailabilityService extends Component
         }
 
         $existingByDate = $this->getExistingQuantitiesByDate(
-            $serviceId, $employeeId, $locationId, $startDate, $endDate,
+            $serviceId, $employeeId, $locationId, $startDate, $endDate, $excludeReservationId,
         );
 
         $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
@@ -218,6 +221,7 @@ class MultiDayAvailabilityService extends Component
         ?int $locationId,
         string $rangeStart,
         string $rangeEnd,
+        ?int $excludeReservationId = null,
     ): array {
         $query = (new \craft\db\Query())
             ->select(['r.quantity', 'r.bookingDate', 'r.endDate'])
@@ -235,6 +239,9 @@ class MultiDayAvailabilityService extends Component
         }
         if ($locationId) {
             $query->andWhere(['r.locationId' => $locationId]);
+        }
+        if ($excludeReservationId) {
+            $query->andWhere(['!=', 'r.id', $excludeReservationId]);
         }
 
         $perDay = [];

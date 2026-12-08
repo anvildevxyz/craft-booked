@@ -53,6 +53,7 @@ return [
     'errors.scheduleNotFound' => 'Schedule not found',
     'errors.noBookingsSelected' => 'No bookings selected.',
     'errors.slotAlreadyBooked' => 'This time slot ({date} at {time}) is already booked. Please choose a different time.',
+    'errors.daysUnavailable' => 'The selected days are no longer available.',
     'errors.invalidTime' => 'Invalid time',
 
     // Common messages - save/delete

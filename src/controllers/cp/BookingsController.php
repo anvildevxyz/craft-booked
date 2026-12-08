@@ -310,8 +310,18 @@ class BookingsController extends Controller
         $reservation->userEmail = strtolower(strip_tags(trim($request->getRequiredBodyParam('userEmail'))));
         $reservation->userPhone = ($phone = $request->getBodyParam('userPhone')) ? strip_tags(trim($phone)) : null;
         $reservation->bookingDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('bookingDate'));
-        $reservation->startTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('startTime'));
-        $reservation->endTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('endTime'));
+        // The form shows an end date and no times for a multi-day booking (#177).
+        if (($endDate = $request->getBodyParam('endDate')) !== null) {
+            $reservation->endDate = FormFieldHelper::extractDateValue($endDate) ?: null;
+            if ($reservation->endDate === null || $reservation->endDate < $reservation->bookingDate) {
+                $reservation->addError('endDate', Craft::t('booked', 'validation.endDateAfterStart'));
+                Craft::$app->getSession()->setError(Craft::t('booked', 'validation.endDateAfterStart'));
+                return $this->renderEditForm($reservation);
+            }
+        } else {
+            $reservation->startTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('startTime'));
+            $reservation->endTime = FormFieldHelper::extractTimeValue($request->getRequiredBodyParam('endTime'));
+        }
         $submittedStatus = $request->getRequiredBodyParam('status');
         $validStatuses = array_keys(ReservationRecord::getStatuses());
         if (!in_array($submittedStatus, $validStatuses, true)) {
@@ -389,6 +399,13 @@ class BookingsController extends Controller
 
     private function checkForBookingConflicts($reservation, ?int $id): ?\yii\web\Response
     {
+        if ($reservation->endDate) {
+            if ($this->rangeHasRoomFor($reservation, $id)) {
+                return null;
+            }
+            Craft::$app->getSession()->setError(Craft::t('booked', 'errors.daysUnavailable'));
+            return $this->renderEditForm($reservation);
+        }
         if ($this->slotHasRoomFor($reservation, $id)) {
             return null;
         }
@@ -399,6 +416,36 @@ class BookingsController extends Controller
         ]));
 
         return $this->renderEditForm($reservation);
+    }
+
+    /**
+     * Whether the days of a multi-day booking still have room for it, besides
+     * its own place. An unchanged range with no more people is always fine.
+     */
+    private function rangeHasRoomFor($reservation, ?int $id): bool
+    {
+        $original = $id ? $this->findScopedReservation($id) : null;
+        if ($original
+            && $original->getBookingDate() === $reservation->bookingDate
+            && $original->endDate === $reservation->endDate
+            && (int)$original->quantity >= (int)$reservation->quantity
+        ) {
+            return true;
+        }
+        if (!$reservation->serviceId) {
+            return true;
+        }
+
+        $remaining = Booked::getInstance()->getMultiDayAvailability()->getRemainingCapacityForRange(
+            $reservation->bookingDate,
+            $reservation->endDate,
+            $reservation->serviceId,
+            $reservation->employeeId,
+            $reservation->locationId,
+            $id,
+        );
+
+        return $remaining === null || $remaining >= (int)$reservation->quantity;
     }
 
     /**

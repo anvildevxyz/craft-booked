@@ -52,6 +52,7 @@ return [
     'errors.scheduleNotFound' => 'Horaire introuvable',
     'errors.noBookingsSelected' => 'Aucune réservation sélectionnée.',
     'errors.slotAlreadyBooked' => 'Ce créneau horaire ({date} à {time}) est déjà réservé. Veuillez choisir un autre horaire.',
+    'errors.daysUnavailable' => 'Les jours sélectionnés ne sont plus disponibles.',
     'errors.invalidTime' => 'Heure invalide',
 
     // Common messages - save/delete

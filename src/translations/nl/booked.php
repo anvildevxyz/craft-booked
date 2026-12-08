@@ -52,6 +52,7 @@ return [
     'errors.scheduleNotFound' => 'Rooster niet gevonden',
     'errors.noBookingsSelected' => 'Geen boekingen geselecteerd.',
     'errors.slotAlreadyBooked' => 'Dit tijdslot ({date} om {time}) is al geboekt. Kies een ander tijdstip.',
+    'errors.daysUnavailable' => 'De gekozen dagen zijn niet meer beschikbaar.',
     'errors.invalidTime' => 'Ongeldige tijd',
 
     // Common messages - save/delete
