@@ -65,15 +65,13 @@ class BlackoutDatesController extends Controller
         $endDateTime = DateTimeHelper::toDateTime($request->getRequiredBodyParam('endDate'));
         $blackoutDate->endDate = $endDateTime ? $endDateTime->format('Y-m-d') : '';
 
-        $locationIds = $request->getBodyParam('locationIds');
-        $blackoutDate->locationIds = is_array($locationIds) ? $locationIds : [];
-
-        $employeeIds = $request->getBodyParam('employeeIds');
-        $blackoutDate->employeeIds = is_array($employeeIds) ? $employeeIds : [];
-
-        $resourceIds = $request->getBodyParam('resourceIds');
-        if ($resourceIds !== null) { // Absent: keep the stored resources
-            $blackoutDate->resourceIds = is_array($resourceIds) ? $resourceIds : [];
+        // Absent: keep the stored scope. An empty scope means "everything" (#173).
+        // An element select that the user cleared posts '', so it still clears.
+        foreach (['locationIds', 'employeeIds', 'resourceIds'] as $param) {
+            $ids = $request->getBodyParam($param);
+            if ($ids !== null) {
+                $blackoutDate->$param = is_array($ids) ? $ids : [];
+            }
         }
 
         $blackoutDate->isActive = (bool) $request->getBodyParam('isActive', true);
