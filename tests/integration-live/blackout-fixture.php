@@ -5,6 +5,7 @@
  *
  *   ddev exec php plugins/craft-booked/tests/integration-live/blackout-fixture.php setup
  *   ddev exec php plugins/craft-booked/tests/integration-live/blackout-fixture.php scope <blackoutId>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/blackout-fixture.php trash-location <locationId>
  *   ddev exec php plugins/craft-booked/tests/integration-live/blackout-fixture.php purge
  *
  * `setup` makes a location and an employee, a blackout date scoped to both,
@@ -33,6 +34,11 @@ $purge = function() use ($elements): void {
             }
         }
     }
+    // A trashed location no longer loads as an element, so remove its row directly.
+    $ids = (new \craft\db\Query())->select(['elementId'])->from('{{%elements_sites}}')->where(['like', 'title', E2E_PREFIX . '%', false])->column();
+    if ($ids) {
+        Craft::$app->getDb()->createCommand()->delete('{{%elements}}', ['id' => $ids, 'type' => Location::class])->execute();
+    }
 };
 $save = function($element, string $title) use ($elements) {
     $element->title = E2E_PREFIX . ' ' . $title;
@@ -54,7 +60,10 @@ switch ($argv[1] ?? '') {
         ]), 'Closed');
         foreach ([$location, $employee] as $element) {
             $element->enabled = false;
-            $elements->saveElement($element);
+            if (!$elements->saveElement($element)) {
+                fwrite(STDERR, 'could not disable ' . $element->title . ': ' . json_encode($element->getErrors()) . "\n");
+                exit(1);
+            }
         }
         echo json_encode(['blackout' => $blackout->id, 'location' => $location->id, 'employee' => $employee->id]) . "\n";
         break;
@@ -68,12 +77,17 @@ switch ($argv[1] ?? '') {
         ]) . "\n";
         break;
 
+    case 'trash-location':
+        $location = Location::find()->siteId('*')->status(null)->id((int)($argv[2] ?? 0))->one();
+        echo $location && $elements->deleteElement($location) ? "trashed\n" : "failed\n";
+        break;
+
     case 'purge':
         $purge();
         echo "purged\n";
         break;
 
     default:
-        fwrite(STDERR, "Usage: blackout-fixture.php setup | scope <blackoutId> | purge\n");
+        fwrite(STDERR, "Usage: blackout-fixture.php setup | scope <blackoutId> | trash-location <id> | purge\n");
         exit(2);
 }

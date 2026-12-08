@@ -76,6 +76,11 @@ try {
     $check('a loaded blackout reports its scope (MCP, GraphQL)',
         $presented['locationIds'] == [$location->id] && $presented['employeeIds'] == [$employee->id], $presented);
 
+    $location->enabled = false;
+    $elements->saveElement($location);
+    $eager = BlackoutDate::find()->siteId('*')->id($blackout->id)->status(null)->with(['locations', 'employees'])->one();
+    $check('eager loading gets a disabled location', array_map(fn($l) => (int)$l->id, $eager->getLocations()) === [(int)$location->id], $eager->getLocations());
+
     $loaded->locationIds = [];
     $elements->saveElement($loaded);
     $check('an explicit empty list still clears the locations',

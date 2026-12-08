@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
  * A blackout date scoped to a location and an employee that are disabled
  * (#173). Opening it in the control panel and saving without a change must
  * keep its scope. Before, the form lost both, and the blackout became global.
- * A location select that the user cleared must still clear the locations.
+ * A trashed location, which the form cannot show, must stay. A select that the
+ * user cleared must still clear.
  *
  *   BOOKED_CP_USER=… BOOKED_CP_PASSWORD=… \
  *   npx playwright test -c tests/e2e/playwright.config.ts blackout-cp
@@ -58,11 +59,18 @@ test.describe('Blackout date in the CP', () => {
       employees: [ids.employee],
     });
 
-    // A location select that the user cleared still clears the locations.
+    // A trashed location no longer loads, so the form cannot show it. A save keeps it.
+    fixture('trash-location', String(ids.location));
     await page.goto(`${ORIGIN}/admin/booked/blackout-dates/${ids.blackout}`);
-    await expect(page.locator('[name="locationIds"]')).toHaveValue('');
-    await page.locator(`#locationIds-field [name="locationIds[]"]`).evaluateAll((inputs) => inputs.forEach((i) => i.remove()));
+    await expect(page.locator(`[name="locationIds[]"][value="${ids.location}"]`)).toHaveCount(0);
     await Promise.all([page.waitForURL(/\/admin\/booked\/blackout-dates(\?|$)/), page.click('button[type=submit]')]);
-    expect(JSON.parse(fixture('scope', String(ids.blackout)))).toEqual({ locations: [], employees: [ids.employee] });
+    expect(JSON.parse(fixture('scope', String(ids.blackout)))).toEqual({ locations: [ids.location], employees: [ids.employee] });
+
+    // An employee select that the user cleared still clears the employees.
+    await page.goto(`${ORIGIN}/admin/booked/blackout-dates/${ids.blackout}`);
+    await expect(page.locator('[name="employeeIds"]')).toHaveValue('');
+    await page.locator('#employeeIds-field [name="employeeIds[]"]').evaluateAll((inputs) => inputs.forEach((i) => i.remove()));
+    await Promise.all([page.waitForURL(/\/admin\/booked\/blackout-dates(\?|$)/), page.click('button[type=submit]')]);
+    expect(JSON.parse(fixture('scope', String(ids.blackout)))).toEqual({ locations: [ids.location], employees: [] });
   });
 });

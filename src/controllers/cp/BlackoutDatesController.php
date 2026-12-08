@@ -7,6 +7,7 @@ use Craft;
 use craft\helpers\DateTimeHelper;
 use craft\web\Controller;
 use craft\web\Response;
+use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 
 class BlackoutDatesController extends Controller
@@ -37,7 +38,7 @@ class BlackoutDatesController extends Controller
 
     public function actionEdit(int $id): Response
     {
-        $blackoutDate = BlackoutDate::find()->siteId('*')->id($id)->one()
+        $blackoutDate = BlackoutDate::find()->siteId('*')->status(null)->id($id)->one()
             ?? throw new NotFoundHttpException(Craft::t('booked', 'errors.blackoutDateNotFound'));
 
         return $this->renderTemplate('booked/blackout-dates/edit', [
@@ -54,7 +55,7 @@ class BlackoutDatesController extends Controller
         $id = $request->getBodyParam('id') ?: $request->getBodyParam('elementId');
 
         $blackoutDate = $id
-            ? (BlackoutDate::find()->siteId('*')->id($id)->one() ?? throw new NotFoundHttpException(Craft::t('booked', 'errors.blackoutDateNotFound')))
+            ? (BlackoutDate::find()->siteId('*')->status(null)->id($id)->one() ?? throw new NotFoundHttpException(Craft::t('booked', 'errors.blackoutDateNotFound')))
             : new BlackoutDate();
 
         $blackoutDate->title = $request->getRequiredBodyParam('title');
@@ -65,12 +66,24 @@ class BlackoutDatesController extends Controller
         $endDateTime = DateTimeHelper::toDateTime($request->getRequiredBodyParam('endDate'));
         $blackoutDate->endDate = $endDateTime ? $endDateTime->format('Y-m-d') : '';
 
-        // Absent: keep the stored scope. An empty scope means "everything" (#173).
-        // An element select that the user cleared posts '', so it still clears.
+        // The form cannot show a scope element that no longer loads (a trashed
+        // location or employee). Keep those ids, or the save would drop them, and
+        // an empty scope means "everything" (#173).
+        $unshown = $id ? [
+            'locationIds' => array_diff($blackoutDate->getLocationIds(), array_map(fn($e) => (int)$e->id, $blackoutDate->getLocations())),
+            'employeeIds' => array_diff($blackoutDate->getEmployeeIds(), array_map(fn($e) => (int)$e->id, $blackoutDate->getEmployees())),
+        ] : [];
+
+        // Absent: keep the stored scope. A select that the user cleared posts ''.
         foreach (['locationIds', 'employeeIds', 'resourceIds'] as $param) {
             $ids = $request->getBodyParam($param);
+            if ($ids === '') {
+                $ids = [];
+            } elseif ($ids !== null && !is_array($ids)) {
+                throw new BadRequestHttpException("Invalid {$param}");
+            }
             if ($ids !== null) {
-                $blackoutDate->$param = is_array($ids) ? $ids : [];
+                $blackoutDate->$param = array_values(array_unique(array_merge(array_map('intval', $ids), $unshown[$param] ?? [])));
             }
         }
 
@@ -92,7 +105,7 @@ class BlackoutDatesController extends Controller
     {
         $this->requirePostRequest();
 
-        $blackoutDate = BlackoutDate::find()->siteId('*')->id(Craft::$app->request->getRequiredBodyParam('id'))->one()
+        $blackoutDate = BlackoutDate::find()->siteId('*')->status(null)->id(Craft::$app->request->getRequiredBodyParam('id'))->one()
             ?? throw new NotFoundHttpException(Craft::t('booked', 'errors.blackoutDateNotFound'));
 
         if (Craft::$app->elements->deleteElement($blackoutDate)) {

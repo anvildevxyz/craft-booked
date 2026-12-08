@@ -297,17 +297,19 @@ class BlackoutDate extends Element
     /** @return int[] The locations of the scope: the ones set for the next save, else the stored ones. */
     public function getLocationIds(): array
     {
-        return $this->locationIds !== null
-            ? array_map('intval', $this->locationIds)
-            : $this->storedScopeIds('{{%booked_blackout_dates_locations}}', 'locationId');
+        return match (true) {
+            $this->locationIds !== null => array_map('intval', $this->locationIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_locations}}', 'locationId'),
+        };
     }
 
     /** @return int[] The employees of the scope: the ones set for the next save, else the stored ones. */
     public function getEmployeeIds(): array
     {
-        return $this->employeeIds !== null
-            ? array_map('intval', $this->employeeIds)
-            : $this->storedScopeIds('{{%booked_blackout_dates_employees}}', 'employeeId');
+        return match (true) {
+            $this->employeeIds !== null => array_map('intval', $this->employeeIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_employees}}', 'employeeId'),
+        };
     }
 
     /** @return Location[] */
