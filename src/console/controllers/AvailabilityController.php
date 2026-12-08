@@ -53,7 +53,7 @@ class AvailabilityController extends Controller
         $dayOfWeek = (int)$dateObj->format('N');
         $dayName = $dateObj->format('l');
 
-        $serviceEl = Service::find()->siteId('*')->id($this->service)->one();
+        $serviceEl = Service::find()->siteId('*')->status(null)->id($this->service)->one();
         if (!$serviceEl) {
             $this->stderr("Service #{$this->service} not found.\n", Console::FG_RED);
             return ExitCode::UNSPECIFIED_ERROR;
@@ -85,6 +85,9 @@ class AvailabilityController extends Controller
         $this->stdout("{$date} ({$dayName})\n");
         $this->stdout("Duration: ", Console::BOLD);
         $this->stdout(($serviceEl->duration ?? 60) . " min\n");
+        if (!$serviceEl->enabled) {
+            $this->stdout("⚠ The service is disabled, so it has no slots.\n", Console::FG_RED);
+        }
 
         if ($serviceEl->bufferBefore || $serviceEl->bufferAfter) {
             $parts = array_filter([
@@ -245,9 +248,11 @@ class AvailabilityController extends Controller
                     ? $this->stdout("    No slots generated\n", Console::FG_YELLOW)
                     : $this->printSlots($empSlots, '    ');
             }
-        } elseif (Booked::getInstance()->getResources()->isResourceOnlyService($this->service)) {
-            // No staff: the opening hours of the resources decide (#175).
+        } elseif ($this->employee === null && Booked::getInstance()->getResources()->isResourceOnlyService($this->service)) {
+            // No staff: the hours that all its resources share decide (#175), as in the engine.
             $this->stdout("  Source: Opening hours of the resources (no staff)\n", Console::FG_CYAN);
+            // Empty or null: the engine offers no slots, so printWindows() shows "(none)".
+            $this->printWindows(Booked::getInstance()->getResources()->getSharedOpeningWindows($serviceEl->id, $date) ?? []);
         } else {
             $this->stdout("  No working hours found for {$dayName}\n", Console::FG_YELLOW);
         }

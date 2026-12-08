@@ -82,6 +82,7 @@ try {
     $check('the command names the source', str_contains($output, 'Opening hours of the resources'), $output);
     $check('it does not say "No working hours"', !str_contains($output, 'No working hours'), $output);
     $check('it shows the room and its opening hours', str_contains($output, PREFIX . ' Room') && str_contains($output, 'Open: 09:00–12:00'), $output);
+    $check('step 1 shows the shared opening hours', (bool)preg_match('/no staff\)\n\s+09:00–12:00/u', $output), $output);
     $check('its final result matches the engine', $total($output) === count($slots), [$total($output), $slots]);
 
     $booked = $plugin->getBooking()->createReservation([
@@ -93,6 +94,12 @@ try {
     $check('a booking takes 10:00', $booked instanceof Reservation && !in_array('10:00', $slots, true), $slots);
     $check('the command shows the taken hour', str_contains($output, 'Taken 10:00–11:00: 1 unit(s)'), $output);
     $check('and still matches the engine', $total($output) === count($slots), [$total($output), $slots]);
+
+    $rent->enabled = false;
+    $elements->saveElement($rent);
+    $output = $command($rent->id);
+    $check('a disabled service is found and named as disabled', str_contains($output, 'The service is disabled'), $output);
+    $check('and has no slots', $total($output) === null && str_contains($output, 'No available slots'), $output);
 } catch (\Throwable $e) {
     $check('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
 } finally {
