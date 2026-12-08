@@ -195,6 +195,7 @@ return [
     'form.eventDate' => 'Ereignisdatum',
     'form.endDateInstructions' => 'Leer lassen für eintägige Events. Ausfüllen für Events über Nacht oder mehrtägige Events.',
     'form.serviceInstructions' => 'Wählen Sie den Service für diese Buchung.',
+    'form.endDateInstructions' => 'Bei einem Service mit fester Anzahl Tage leer lassen, um die Dauer des Service zu verwenden.',
     'form.eventDateInstructions' => 'Nur auswählen, wenn dies eine eventbasierte Buchung ist.',
     'form.quantityInstructions' => 'Anzahl der Plätze oder Teilnehmer.',
     'form.timezoneInstructions' => 'Die Zeitzone des Kunden für Erinnerungsbenachrichtigungen.',

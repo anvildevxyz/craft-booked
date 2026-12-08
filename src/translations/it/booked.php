@@ -194,6 +194,7 @@ return [
     'form.eventDate' => 'Data evento',
     'form.endDateInstructions' => 'Lasciare vuoto per eventi in giornata. Impostare per eventi notturni o su più giorni.',
     'form.serviceInstructions' => 'Selezionare il servizio per questa prenotazione.',
+    'form.endDateInstructions' => 'Per un servizio con un numero fisso di giorni, lasciare vuoto per usare la durata del servizio.',
     'form.eventDateInstructions' => 'Selezionare solo se si tratta di una prenotazione basata su evento.',
     'form.quantityInstructions' => 'Numero di posti o partecipanti.',
     'form.timezoneInstructions' => 'Il fuso orario del cliente per le notifiche di promemoria.',

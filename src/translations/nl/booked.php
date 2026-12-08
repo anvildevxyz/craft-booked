@@ -194,6 +194,7 @@ return [
     'form.eventDate' => 'Evenementdatum',
     'form.endDateInstructions' => 'Laat leeg voor eendaagse evenementen. Vul in voor meerdaagse of overnachtingsevenementen.',
     'form.serviceInstructions' => 'Selecteer de dienst voor deze boeking.',
+    'form.endDateInstructions' => 'Laat leeg bij een dienst met een vast aantal dagen om de duur van de dienst te gebruiken.',
     'form.eventDateInstructions' => 'Selecteer alleen als dit een evenementgebaseerde boeking is.',
     'form.quantityInstructions' => 'Aantal plaatsen of deelnemers.',
     'form.timezoneInstructions' => 'De tijdzone van de klant voor herinneringsmeldingen.',

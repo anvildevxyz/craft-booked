@@ -194,6 +194,7 @@ return [
     'form.eventDate' => 'Date d\'événement',
     'form.endDateInstructions' => 'Laissez vide pour les événements d\'une journée. Définissez pour les événements de nuit ou sur plusieurs jours.',
     'form.serviceInstructions' => 'Sélectionnez le service pour cette réservation.',
+    'form.endDateInstructions' => 'Pour un service avec un nombre de jours fixe, laissez vide pour utiliser la durée du service.',
     'form.eventDateInstructions' => 'À sélectionner uniquement s\'il s\'agit d\'une réservation d\'événement.',
     'form.quantityInstructions' => 'Nombre de places ou de participants.',
     'form.timezoneInstructions' => 'Le fuseau horaire du client pour les notifications de rappel.',

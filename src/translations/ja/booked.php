@@ -194,6 +194,7 @@ return [
     'form.eventDate' => 'イベント日',
     'form.endDateInstructions' => '同日イベントの場合は空欄にしてください。宿泊または複数日イベントの場合に設定してください。',
     'form.serviceInstructions' => 'この予約のサービスを選択してください。',
+    'form.endDateInstructions' => '日数が固定のサービスでは、空欄にするとサービスの日数を使用します。',
     'form.eventDateInstructions' => 'イベントベースの予約の場合のみ選択してください。',
     'form.quantityInstructions' => '席数または参加人数。',
     'form.timezoneInstructions' => 'リマインダー通知用のお客様のタイムゾーン。',

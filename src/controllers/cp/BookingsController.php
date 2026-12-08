@@ -255,6 +255,15 @@ class BookingsController extends Controller
         return $query->one();
     }
 
+    /** @return int[] The services that book whole days, so a new booking for them is multi-day. */
+    private function dayServiceIds(): array
+    {
+        return array_values(array_map(
+            static fn(Service $s) => (int)$s->id,
+            array_filter(Service::find()->siteId('*')->status(null)->all(), static fn(Service $s) => $s->isDayService()),
+        ));
+    }
+
     private function getFormOptions(): array
     {
         $mapOptions = static fn(iterable $items, string $labelFn = 'title') => array_map(
@@ -264,10 +273,16 @@ class BookingsController extends Controller
 
         return [
             'statuses' => Reservation::getStatuses(),
+            'dayServiceIds' => $this->dayServiceIds(),
             'serviceOptions' => array_merge(
                 [['value' => '', 'label' => Craft::t('booked', 'form.selectService')]],
                 array_map(
-                    static fn($s) => ['value' => $s->id, 'label' => $s->title . ($s->duration ? " ({$s->duration} min)" : '')],
+                    static fn($s) => ['value' => $s->id, 'label' => $s->title . match (true) {
+                        $s->isFlexibleDayService() => ' (' . Craft::t('booked', 'labels.days') . ')',
+                        $s->isDayService() && $s->duration => " ({$s->duration} " . Craft::t('booked', 'labels.days') . ')',
+                        (bool)$s->duration => " ({$s->duration} min)",
+                        default => '',
+                    }],
                     Service::find()->orderBy('title')->all()
                 )
             ),
@@ -317,16 +332,27 @@ class BookingsController extends Controller
             'locationId' => $reservation->locationId,
         ] : null;
         // The form shows an end date and no times for a multi-day booking (#177).
-        $isMultiDay = $reservation->isMultiDay();
+        // A new booking is multi-day when its service books whole days (#193).
+        $isMultiDay = $id
+            ? $reservation->isMultiDay()
+            : in_array((int)$request->getBodyParam('serviceId'), $this->dayServiceIds(), true);
 
         $reservation->userName = strip_tags(trim($request->getRequiredBodyParam('userName')));
         $reservation->userEmail = strtolower(strip_tags(trim($request->getRequiredBodyParam('userEmail'))));
         $reservation->userPhone = ($phone = $request->getBodyParam('userPhone')) ? strip_tags(trim($phone)) : null;
         $reservation->bookingDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('bookingDate'));
         if ($isMultiDay) {
-            $endDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('endDate'));
+            $endDate = FormFieldHelper::extractDateValue($request->getBodyParam('endDate'));
+            if ($endDate === null && !$id && $reservation->bookingDate !== null) {
+                // A service with a fixed number of days gives the end date.
+                $service = Service::find()->siteId('*')->status(null)->id((int)$request->getBodyParam('serviceId'))->one();
+                if ($service && !$service->isFlexibleDayService() && $service->duration > 0) {
+                    $endDate = (new \DateTime($reservation->bookingDate))->modify('+' . ($service->duration - 1) . ' days')->format('Y-m-d');
+                }
+            }
             if ($endDate === null || $reservation->bookingDate === null) {
                 // Keep the stored end date, so the form still shows the multi-day fields.
+                // A new booking shows them from its service.
                 $message = Craft::t('booked', 'booking.invalidDate');
                 $reservation->addError($endDate === null ? 'endDate' : 'bookingDate', $message);
                 Craft::$app->getSession()->setError($message);

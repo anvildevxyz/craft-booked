@@ -194,6 +194,7 @@ return [
     'form.eventDate' => 'Data do Evento',
     'form.endDateInstructions' => 'Deixe vazio para eventos no mesmo dia. Defina para eventos noturnos ou de vários dias.',
     'form.serviceInstructions' => 'Selecione o serviço para esta reserva.',
+    'form.endDateInstructions' => 'Para um serviço com um número fixo de dias, deixe vazio para usar a duração do serviço.',
     'form.eventDateInstructions' => 'Selecione apenas se esta for uma reserva baseada em evento.',
     'form.quantityInstructions' => 'Número de lugares ou participantes.',
     'form.timezoneInstructions' => 'O fuso horário do cliente para notificações de lembrete.',
