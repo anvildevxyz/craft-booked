@@ -296,7 +296,8 @@ class BlackoutDate extends Element
             $ids = $this->id
                 ? (new \craft\db\Query())->select(['locationId'])->from('{{%booked_blackout_dates_locations}}')->where(['blackoutDateId' => $this->id])->column()
                 : [];
-            $this->_locations = $ids ? Location::find()->id($ids)->siteId('*')->all() : [];
+            // Disabled ones too: a form that drops them would make the blackout global (#173).
+            $this->_locations = $ids ? Location::find()->id($ids)->siteId('*')->status(null)->all() : [];
         }
         return $this->_locations;
     }
@@ -308,7 +309,7 @@ class BlackoutDate extends Element
             $ids = $this->id
                 ? (new \craft\db\Query())->select(['employeeId'])->from('{{%booked_blackout_dates_employees}}')->where(['blackoutDateId' => $this->id])->column()
                 : [];
-            $this->_employees = $ids ? Employee::find()->id($ids)->siteId('*')->all() : [];
+            $this->_employees = $ids ? Employee::find()->id($ids)->siteId('*')->status(null)->all() : [];
         }
         return $this->_employees;
     }
@@ -356,6 +357,7 @@ class BlackoutDate extends Element
             return [
                 'elementType' => $handle === 'locations' ? Location::class : Employee::class,
                 'map' => $map,
+                'criteria' => ['status' => null],
             ];
         }
 
