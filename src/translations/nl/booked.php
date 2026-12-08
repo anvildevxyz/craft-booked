@@ -53,6 +53,8 @@ return [
     'errors.noBookingsSelected' => 'Geen boekingen geselecteerd.',
     'errors.slotAlreadyBooked' => 'Dit tijdslot ({date} om {time}) is al geboekt. Kies een ander tijdstip.',
     'errors.daysUnavailable' => 'De gekozen dagen zijn niet meer beschikbaar.',
+    'errors.fixedDayCount' => 'Deze dienst boekt precies {days} dagen.',
+    'errors.flexibleDayCount' => 'Deze dienst boekt {min} tot {max} dagen.',
     'errors.invalidTime' => 'Ongeldige tijd',
 
     // Common messages - save/delete
@@ -194,6 +196,7 @@ return [
     'form.eventDate' => 'Evenementdatum',
     'form.endDateInstructions' => 'Laat leeg voor eendaagse evenementen. Vul in voor meerdaagse of overnachtingsevenementen.',
     'form.serviceInstructions' => 'Selecteer de dienst voor deze boeking.',
+    'form.bookingEndDateInstructions' => 'Laat leeg bij een dienst met een vast aantal dagen om de duur van de dienst te gebruiken.',
     'form.eventDateInstructions' => 'Selecteer alleen als dit een evenementgebaseerde boeking is.',
     'form.quantityInstructions' => 'Aantal plaatsen of deelnemers.',
     'form.timezoneInstructions' => 'De tijdzone van de klant voor herinneringsmeldingen.',

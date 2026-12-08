@@ -104,6 +104,11 @@
         <h2>{{ 'labels.dateTime'|t('booked') }}</h2>
 
         {% set isMultiDay = reservation.endDate is defined and reservation.endDate %}
+        {# A new booking shows both; the service decides which one is visible (#193). #}
+        {% set isNew = not reservation.id %}
+        {% if isNew and not isMultiDay %}
+            {% set isMultiDay = reservation.serviceId in dayServiceIds %}
+        {% endif %}
 
         {{ forms.dateField({
             label: 'form.bookingDate'|t('booked'),
@@ -114,16 +119,20 @@
             errors: reservation.getErrors('bookingDate')
         }) }}
 
-        {% if isMultiDay %}
+        {% if isMultiDay or isNew %}
+        <div id="booked-end-date"{% if not isMultiDay %} class="hidden"{% endif %}>
         {{ forms.dateField({
             label: 'labels.endDate'|t('booked'),
             id: 'endDate',
             name: 'endDate',
             value: reservation.endDate,
+            instructions: isNew ? 'form.bookingEndDateInstructions'|t('booked') : null,
             errors: reservation.getErrors('endDate')
         }) }}
-        {% else %}
-        <div class="flex-fields">
+        </div>
+        {% endif %}
+        {% if not isMultiDay or isNew %}
+        <div id="booked-times" class="flex-fields{% if isMultiDay %} hidden{% endif %}">
             {{ forms.timeField({
                 label: 'labels.startTime'|t('booked'),
                 id: 'startTime',
@@ -142,6 +151,21 @@
                 errors: reservation.getErrors('endTime')
             }) }}
         </div>
+        {% endif %}
+        {% if isNew %}
+        {% js %}
+            (() => {
+                const dayServices = {{ dayServiceIds|json_encode|raw }};
+                const select = document.getElementById('serviceId');
+                const toggle = () => {
+                    const days = dayServices.includes(parseInt(select.value, 10));
+                    document.getElementById('booked-end-date').classList.toggle('hidden', !days);
+                    document.getElementById('booked-times').classList.toggle('hidden', days);
+                };
+                select.addEventListener('change', toggle);
+                toggle(); // The browser can restore another service than the server rendered.
+            })();
+        {% endjs %}
         {% endif %}
 
         <div class="flex-fields">

@@ -54,6 +54,8 @@ return [
     'errors.noBookingsSelected' => 'Keine Buchungen ausgewählt.',
     'errors.slotAlreadyBooked' => 'Dieser Zeitraum ({date} um {time}) ist bereits gebucht. Bitte wählen Sie eine andere Zeit.',
     'errors.daysUnavailable' => 'Die gewählten Tage sind nicht mehr verfügbar.',
+    'errors.fixedDayCount' => 'Dieser Service bucht genau {days} Tage.',
+    'errors.flexibleDayCount' => 'Dieser Service bucht {min} bis {max} Tage.',
     'errors.invalidTime' => 'Ungültige Uhrzeit',
 
     // Common messages - save/delete
@@ -195,6 +197,7 @@ return [
     'form.eventDate' => 'Ereignisdatum',
     'form.endDateInstructions' => 'Leer lassen für eintägige Events. Ausfüllen für Events über Nacht oder mehrtägige Events.',
     'form.serviceInstructions' => 'Wählen Sie den Service für diese Buchung.',
+    'form.bookingEndDateInstructions' => 'Bei einem Service mit fester Anzahl Tage leer lassen, um die Dauer des Service zu verwenden.',
     'form.eventDateInstructions' => 'Nur auswählen, wenn dies eine eventbasierte Buchung ist.',
     'form.quantityInstructions' => 'Anzahl der Plätze oder Teilnehmer.',
     'form.timezoneInstructions' => 'Die Zeitzone des Kunden für Erinnerungsbenachrichtigungen.',

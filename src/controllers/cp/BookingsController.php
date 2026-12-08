@@ -255,6 +255,38 @@ class BookingsController extends Controller
         return $query->one();
     }
 
+    /** @var int[]|null */
+    private ?array $dayServiceIds = null;
+
+    /** @return int[] The services that book whole days, so a new booking for them is multi-day. */
+    private function dayServiceIds(): array
+    {
+        return $this->dayServiceIds ??= array_map('intval', (new \craft\db\Query())
+            ->select(['id'])
+            ->from('{{%booked_services}}')
+            ->where(['durationType' => ['days', 'flexible_days']])
+            ->column());
+    }
+
+    /** The error for a range with more or fewer days than the service allows, or null. */
+    private function dayCountError(Service $service, string $start, string $end): ?string
+    {
+        if ($end < $start) {
+            return null; // The element gives this error (validateEndDateAfterStart).
+        }
+        $days = (int)(new \DateTime($start))->diff(new \DateTime($end))->days + 1;
+        if ($service->isFlexibleDayService()) {
+            $min = max(1, (int)($service->minDays ?? 1));
+            $max = max($min, (int)($service->maxDays ?? $min));
+            return $days < $min || $days > $max
+                ? Craft::t('booked', 'errors.flexibleDayCount', ['min' => $min, 'max' => $max])
+                : null;
+        }
+        return $service->duration > 0 && $days !== (int)$service->duration
+            ? Craft::t('booked', 'errors.fixedDayCount', ['days' => (int)$service->duration])
+            : null;
+    }
+
     private function getFormOptions(): array
     {
         $mapOptions = static fn(iterable $items, string $labelFn = 'title') => array_map(
@@ -264,10 +296,16 @@ class BookingsController extends Controller
 
         return [
             'statuses' => Reservation::getStatuses(),
+            'dayServiceIds' => $this->dayServiceIds(),
             'serviceOptions' => array_merge(
                 [['value' => '', 'label' => Craft::t('booked', 'form.selectService')]],
                 array_map(
-                    static fn($s) => ['value' => $s->id, 'label' => $s->title . ($s->duration ? " ({$s->duration} min)" : '')],
+                    static fn($s) => ['value' => $s->id, 'label' => $s->title . match (true) {
+                        $s->isFlexibleDayService() => ' (' . Craft::t('booked', 'labels.days') . ')',
+                        $s->isDayService() && $s->duration => " ({$s->duration} " . Craft::t('booked', $s->duration == 1 ? 'labels.day' : 'labels.days') . ')',
+                        (bool)$s->duration => " ({$s->duration} min)",
+                        default => '',
+                    }],
                     Service::find()->orderBy('title')->all()
                 )
             ),
@@ -317,18 +355,35 @@ class BookingsController extends Controller
             'locationId' => $reservation->locationId,
         ] : null;
         // The form shows an end date and no times for a multi-day booking (#177).
-        $isMultiDay = $reservation->isMultiDay();
+        // A new booking is multi-day when its service books whole days (#193).
+        $isMultiDay = $id
+            ? $reservation->isMultiDay()
+            : in_array((int)$request->getBodyParam('serviceId'), $this->dayServiceIds(), true);
+        // Set early, so a form that comes back with an error keeps the service
+        // and with it the date fields that fit it.
+        $reservation->serviceId = ($v = $request->getBodyParam('serviceId')) ? (int)$v : null;
 
         $reservation->userName = strip_tags(trim($request->getRequiredBodyParam('userName')));
         $reservation->userEmail = strtolower(strip_tags(trim($request->getRequiredBodyParam('userEmail'))));
         $reservation->userPhone = ($phone = $request->getBodyParam('userPhone')) ? strip_tags(trim($phone)) : null;
         $reservation->bookingDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('bookingDate'));
         if ($isMultiDay) {
-            $endDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('endDate'));
-            if ($endDate === null || $reservation->bookingDate === null) {
+            $endDate = FormFieldHelper::extractDateValue($request->getBodyParam('endDate'));
+            $service = $id ? null : Service::find()->siteId('*')->status(null)->id($reservation->serviceId)->one();
+            if ($endDate === null && $service && !$service->isFlexibleDayService() && $service->duration > 0 && $reservation->bookingDate !== null) {
+                // A service with a fixed number of days gives the end date.
+                $endDate = (new \DateTime($reservation->bookingDate))->modify('+' . ($service->duration - 1) . ' days')->format('Y-m-d');
+            }
+            $message = match (true) {
+                $endDate === null || $reservation->bookingDate === null => Craft::t('booked', 'booking.invalidDate'),
+                // A new booking takes as many days as its service allows, as in the wizard.
+                $service !== null => $this->dayCountError($service, $reservation->bookingDate, $endDate),
+                default => null,
+            };
+            if ($message !== null) {
                 // Keep the stored end date, so the form still shows the multi-day fields.
-                $message = Craft::t('booked', 'booking.invalidDate');
-                $reservation->addError($endDate === null ? 'endDate' : 'bookingDate', $message);
+                // A new booking shows them from its service.
+                $reservation->addError($endDate === null ? 'endDate' : ($reservation->bookingDate === null ? 'bookingDate' : 'endDate'), $message);
                 Craft::$app->getSession()->setError($message);
                 return $this->renderEditForm($reservation);
             }
@@ -359,7 +414,6 @@ class BookingsController extends Controller
             $reservation->sessionNotes = $sessionNotes ? substr(strip_tags(trim($sessionNotes)), 0, 10000) : null;
         }
 
-        $reservation->serviceId = ($v = $request->getBodyParam('serviceId')) ? (int)$v : null;
         $reservation->employeeId = ($v = $request->getBodyParam('employeeId')) ? (int)$v : null;
         $reservation->locationId = ($v = $request->getBodyParam('locationId')) ? (int)$v : null;
         $reservation->eventDateId = ($v = $request->getBodyParam('eventDateId')) ? (int)$v : null;

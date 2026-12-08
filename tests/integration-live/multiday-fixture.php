@@ -8,13 +8,15 @@
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php cancel <reservationId>
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php book <start> <end>
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php status <reservationId>
+ *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php range-of <emailName>
  *   ddev exec php plugins/craft-booked/tests/integration-live/multiday-fixture.php purge
  *
  * `setup` makes a multi-day service on a schedule with capacity 1, books it
  * for 1–2 July 2031 ("first") and 4–5 July 2031 ("second"), and prints both
  * booking ids as JSON. `range` prints "bookingDate endDate" of a booking.
  * `cancel` cancels a booking. `book` books the service for another range and
- * prints the booking id. `status` prints the status of a booking. `purge`
+ * prints the booking id. `status` prints the status of a booking. `range-of`
+ * prints "bookingDate endDate startTime" of the booking for an e-mail name. `purge`
  * removes the bookings, the service and the schedule.
  */
 
@@ -59,6 +61,9 @@ switch ($argv[1] ?? '') {
         $schedule = $save(new Schedule(['workingHours' => $hours]), 'Schedule');
         $stay = $save(new Service(['durationType' => 'flexible_days', 'duration' => 1, 'minDays' => 1, 'maxDays' => 7]), 'Stay');
         $plugin->getScheduleAssignment()->setSchedulesForService($stay->id, [$schedule->id]);
+        // A service with a fixed number of days, for a new booking in the CP (#193).
+        $weekend = $save(new Service(['durationType' => 'days', 'duration' => 2]), 'Weekend');
+        $plugin->getScheduleAssignment()->setSchedulesForService($weekend->id, [$schedule->id]);
         $ids = [];
         foreach (['first' => ['2031-07-01', '2031-07-02'], 'second' => ['2031-07-04', '2031-07-05']] as $name => [$start, $end]) {
             $reservation = $plugin->getBooking()->createReservation([
@@ -89,6 +94,13 @@ switch ($argv[1] ?? '') {
         echo $reservation->id . "\n";
         break;
 
+    case 'range-of':
+        $row = (new \craft\db\Query())->select(['bookingDate', 'endDate', 'startTime'])->from('{{%booked_reservations}}')
+            ->where(['userEmail' => E2E_MARKER . ($argv[2] ?? '') . '@example.test'])->one();
+        echo $row ? "{$row['bookingDate']} {$row['endDate']} " . ($row['startTime'] ?? 'none') : 'missing';
+        echo "\n";
+        break;
+
     case 'status':
         echo (new \craft\db\Query())->select('status')->from('{{%booked_reservations}}')->where(['id' => (int)($argv[2] ?? 0)])->scalar() . "\n";
         break;
@@ -99,6 +111,6 @@ switch ($argv[1] ?? '') {
         break;
 
     default:
-        fwrite(STDERR, "Usage: multiday-fixture.php setup | range <id> | cancel <id> | book <start> <end> | status <id> | purge\n");
+        fwrite(STDERR, "Usage: multiday-fixture.php setup | range <id> | cancel <id> | book <start> <end> | status <id> | range-of <name> | purge\n");
         exit(2);
 }

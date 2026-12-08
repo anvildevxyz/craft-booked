@@ -53,6 +53,8 @@ return [
     'errors.noBookingsSelected' => 'Nessuna prenotazione selezionata.',
     'errors.slotAlreadyBooked' => 'Questa fascia oraria ({date} alle {time}) è già prenotata. Scelga un orario diverso.',
     'errors.daysUnavailable' => 'I giorni selezionati non sono più disponibili.',
+    'errors.fixedDayCount' => 'Questo servizio prenota esattamente {days} giorni.',
+    'errors.flexibleDayCount' => 'Questo servizio prenota da {min} a {max} giorni.',
     'errors.invalidTime' => 'Orario non valido',
 
     // Common messages - save/delete
@@ -194,6 +196,7 @@ return [
     'form.eventDate' => 'Data evento',
     'form.endDateInstructions' => 'Lasciare vuoto per eventi in giornata. Impostare per eventi notturni o su più giorni.',
     'form.serviceInstructions' => 'Selezionare il servizio per questa prenotazione.',
+    'form.bookingEndDateInstructions' => 'Per un servizio con un numero fisso di giorni, lasciare vuoto per usare la durata del servizio.',
     'form.eventDateInstructions' => 'Selezionare solo se si tratta di una prenotazione basata su evento.',
     'form.quantityInstructions' => 'Numero di posti o partecipanti.',
     'form.timezoneInstructions' => 'Il fuso orario del cliente per le notifiche di promemoria.',

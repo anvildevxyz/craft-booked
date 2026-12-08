@@ -43,6 +43,29 @@ async function setEndDay(page: Page, from: number, to: number): Promise<void> {
   }, [from, to]);
 }
 
+/** Set a date field to a day in July 2031, in the user's date format taken from a known date. */
+async function setDay(page: Page, name: string, sample: string, sampleDay: number, day: number): Promise<void> {
+  const value = sample.replace(new RegExp(`(^|\\D)0?${sampleDay}(?=\\D|$)`), (_m, lead) => `${lead}${String(day).padStart(2, '0')}`);
+  await page.fill(`[name="${name}[date]"]`, value);
+}
+
+/** A new booking in the CP for a service of the fixture (#193). */
+async function newBooking(page: Page, service: string, email: string, sample: string, start: number, end?: number): Promise<number> {
+  await page.goto(`${ORIGIN}/admin/booked/bookings/new`);
+  const value = await page.locator('#serviceId option', { hasText: service }).getAttribute('value');
+  await page.selectOption('#serviceId', value ?? '');
+  await expect(page.locator('#booked-end-date')).toBeVisible();
+  await expect(page.locator('#booked-times')).toBeHidden();
+  await page.fill('[name="userName"]', 'E2E Multi-day');
+  await page.fill('[name="userEmail"]', `md177e2e-${email}@example.test`);
+  await page.selectOption('[name="status"]', 'confirmed');
+  await setDay(page, 'bookingDate', sample, 1, start);
+  if (end) {
+    await setDay(page, 'endDate', sample, 1, end);
+  }
+  return save(page);
+}
+
 async function save(page: Page): Promise<number> {
   const [response] = await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/admin/')),
@@ -103,5 +126,49 @@ test.describe('Multi-day booking in the CP', () => {
     expect(await save(page)).toBe(200);
     await expect(page.locator('#notifications')).toContainText(/days|Tage/i);
     expect(fixture('status', String(ids.first))).toBe('cancelled');
+  });
+
+  test('a new booking for a day service gets an end date (#193)', async ({ page }) => {
+    await login(page);
+    await page.goto(`${ORIGIN}/admin/booked/bookings/${ids.second}`);
+    // The 4th is the start of the second booking; turn its date into a sample for the 1st.
+    const fourth = await page.inputValue('[name="bookingDate[date]"]');
+    const sample = fourth.replace(/(^|\D)0?4(?=\D|$)/, (_m, lead) => `${lead}01`);
+
+    // A timed service keeps the time fields.
+    await page.goto(`${ORIGIN}/admin/booked/bookings/new`);
+    await expect(page.locator('#booked-times')).toBeVisible();
+    await expect(page.locator('#booked-end-date')).toBeHidden();
+
+    // Free days: saved as a range without times.
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-free', sample, 7, 8)).toBe(302);
+    expect(fixture('range-of', 'new-free')).toBe('2031-07-07 2031-07-08 none');
+
+    // Full days are refused, as for an edit.
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-full', sample, 1, 2)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/days|Tage/i);
+    await expect(page.locator('#booked-end-date')).toBeVisible();
+    expect(fixture('range-of', 'new-full')).toBe('missing');
+
+    // A fixed number of days fills in the end date.
+    expect(await newBooking(page, 'E2E Multi-day Weekend', 'new-weekend', sample, 10)).toBe(302);
+    expect(fixture('range-of', 'new-weekend')).toBe('2031-07-10 2031-07-11 none');
+
+    // ...and refuses another number of days.
+    expect(await newBooking(page, 'E2E Multi-day Weekend', 'new-weekend-long', sample, 14, 20)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/\b2\b/);
+    expect(fixture('range-of', 'new-weekend-long')).toBe('missing');
+
+    // Free days take from minDays to maxDays (1 to 7 here).
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-too-long', sample, 14, 25)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/\b7\b/);
+    expect(fixture('range-of', 'new-too-long')).toBe('missing');
+
+    // A missing end date comes back with the service and its end date field.
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-no-end', sample, 14)).toBe(200);
+    await expect(page.locator('#booked-end-date')).toBeVisible();
+    await expect(page.locator('#booked-times')).toBeHidden();
+    await expect(page.locator('#serviceId option:checked')).toHaveText(/E2E Multi-day Stay/);
+    expect(fixture('range-of', 'new-no-end')).toBe('missing');
   });
 });
