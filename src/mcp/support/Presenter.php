@@ -241,8 +241,8 @@ final class Presenter
             'title' => $blackout->title,
             'startDate' => $blackout->startDate,
             'endDate' => $blackout->endDate,
-            'locationIds' => $blackout->locationIds,
-            'employeeIds' => $blackout->employeeIds,
+            'locationIds' => $blackout->getLocationIds(),
+            'employeeIds' => $blackout->getEmployeeIds(),
             'isActive' => $blackout->isActive,
         ];
     }

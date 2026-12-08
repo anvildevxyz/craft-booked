@@ -63,13 +63,13 @@ class BlackoutDateInterface extends Element
                     'name' => 'locationIds',
                     'type' => Type::listOf(Type::int()),
                     'description' => 'The associated location IDs.',
-                    'resolve' => fn($source) => $source->locationIds,
+                    'resolve' => fn($source) => $source->getLocationIds(),
                 ],
                 'employeeIds' => [
                     'name' => 'employeeIds',
                     'type' => Type::listOf(Type::int()),
                     'description' => 'The associated employee IDs.',
-                    'resolve' => fn($source) => $source->employeeIds,
+                    'resolve' => fn($source) => $source->getEmployeeIds(),
                 ],
             ]
         ), self::getName());
