@@ -4,6 +4,7 @@
 
 ### Fixed
 - An existing event booking could not be saved again when its event was full or had started. So a customer could not give back seats of a full event, and staff could not mark a no-show or edit the booking. Only a save that takes more seats now checks the event: a new booking, a move to another event, more seats, or a cancelled booking that becomes active again ([#174](https://github.com/anvildevxyz/craft-booked/issues/174), [#187](https://github.com/anvildevxyz/craft-booked/issues/187)).
+- A booking in the trash still used up the day capacity of a multi-day service and the seats of an event. Both now count only bookings that are not in the trash. A restored booking takes its place again ([#188](https://github.com/anvildevxyz/craft-booked/issues/188)).
 - A booking marked as a no-show freed its room or equipment, and the days of a multi-day service, but kept its employee. So Booked offered a time that it could not book. A no-show now keeps all of its time, the same as for the employee and the seats. Only a cancellation frees it. Event seats follow the same rule. One rule in the code now decides this for every path ([#180](https://github.com/anvildevxyz/craft-booked/issues/180)). If another booking took the room of an older no-show, setting that no-show back to confirmed is refused.
 
 ## 1.11.0 - 2026-12-07
