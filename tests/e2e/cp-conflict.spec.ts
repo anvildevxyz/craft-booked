@@ -69,7 +69,19 @@ test.describe('CP conflict check', () => {
     // A pending booking takes the seat: a confirmed one cannot move onto it.
     const third = Number(fixture('book', '14:00'));
     expect(await saveBooking(page, third, 'confirmed', ['11:00', '12:00'])).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/11:00/);
     expect(fixture('row', String(third))).toBe('14:00 confirmed');
+
+    // A no-show holds its time too, and cannot move onto a full slot.
+    expect(await saveBooking(page, third, 'no_show', ['09:00', '10:00'])).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/09:00/);
+    expect(fixture('row', String(third))).toBe('14:00 confirmed');
+    expect(await saveBooking(page, third, 'no_show')).toBe(302);
+    // ...and it takes its seat: a confirmed booking cannot move onto it.
+    const fourth = Number(fixture('book', '16:00'));
+    expect(await saveBooking(page, fourth, 'confirmed', ['14:00', '15:00'])).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/14:00/);
+    expect(fixture('row', String(fourth))).toBe('16:00 confirmed');
 
     // A cancelled booking cannot come back on a time that someone else took since.
     fixture('cancel', String(ids.first));

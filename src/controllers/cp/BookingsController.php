@@ -480,13 +480,6 @@ class BookingsController extends Controller
     }
 
     /**
-     * Whether the slot still has room for this booking.
-     *
-     * Split out from the response above so the rule can be exercised without a
-     * session, and so the Control Panel measures a booking against the same
-     * per-day capacity the booking wizard does.
-     */
-    /**
      * The booking already held these days or this time, for the same service,
      * employee and location, and takes no more seats now. Then a save without
      * such a change needs no check. A cancelled booking that comes back is
@@ -510,7 +503,15 @@ class BookingsController extends Controller
             && $before['locationId'] === $reservation->locationId;
     }
 
-    /** @param array<string, mixed>|null $before The stored values of an edited booking */
+    /**
+     * Whether the slot still has room for this booking.
+     *
+     * Split out from the response above so the rule can be exercised without a
+     * session, and so the Control Panel measures a booking against the same
+     * per-day capacity the booking wizard does.
+     *
+     * @param array<string, mixed>|null $before The stored values of an edited booking
+     */
     private function slotHasRoomFor($reservation, ?int $id, ?array $before = null): bool
     {
         $normTime = static fn(?string $t): string => $t ? substr($t, 0, 5) : '';
@@ -523,6 +524,9 @@ class BookingsController extends Controller
         $conflictQuery = ReservationFactory::find()->bookingDate($reservation->bookingDate)->status(ReservationRecord::HOLDING_STATUSES);
         if ($reservation->employeeId) {
             $conflictQuery->employeeId($reservation->employeeId);
+        } elseif ($reservation->serviceId) {
+            // Without staff, the seats belong to the service, as in the wizard.
+            $conflictQuery->serviceId($reservation->serviceId);
         }
         if ($id) {
             $conflictQuery->andWhere(['!=', 'id', $id]);
