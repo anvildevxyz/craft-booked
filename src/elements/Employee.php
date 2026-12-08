@@ -228,8 +228,9 @@ class Employee extends Element
         if ($this->hardDelete) {
             EmployeeRecord::findOne($this->id)?->delete();
             \Craft::$app->db->createCommand()->delete('{{%booked_employee_managers}}', ['or', ['employeeId' => $this->id], ['managedEmployeeId' => $this->id]])->execute();
+            // The blackout scope rows cascade with it (#202).
+            \anvildev\booked\Booked::getInstance()?->getBlackoutDate()->deactivateLostScopes();
         }
-
         parent::afterDelete();
     }
 

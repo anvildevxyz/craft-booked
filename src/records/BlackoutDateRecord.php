@@ -10,6 +10,9 @@ use craft\db\ActiveRecord;
  * @property string $startDate
  * @property string $endDate
  * @property bool $isActive
+ * @property bool $locationScoped Whether it had locations; an empty scope then means none, not all (#202)
+ * @property bool $employeeScoped
+ * @property bool $resourceScoped
  * @property \DateTime $dateCreated
  * @property \DateTime $dateUpdated
  * @property string $uid

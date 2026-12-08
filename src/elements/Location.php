@@ -164,6 +164,8 @@ class Location extends Element
         // restore; Craft's garbage collection cascades it later (#197).
         if ($this->hardDelete) {
             LocationRecord::findOne($this->id)?->delete();
+            // The blackout scope rows cascade with it (#202).
+            \anvildev\booked\Booked::getInstance()?->getBlackoutDate()->deactivateLostScopes();
         }
         parent::afterDelete();
     }

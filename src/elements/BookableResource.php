@@ -205,4 +205,13 @@ class BookableResource extends Element
 
         parent::afterSave($isNew);
     }
+
+    public function afterDelete(): void
+    {
+        if ($this->hardDelete) {
+            // The blackout scope rows cascade with it (#202).
+            Booked::getInstance()?->getBlackoutDate()->deactivateLostScopes();
+        }
+        parent::afterDelete();
+    }
 }

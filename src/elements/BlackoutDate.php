@@ -221,6 +221,12 @@ class BlackoutDate extends Element
         $record->startDate = $this->startDate;
         $record->endDate = $this->endDate;
         $record->isActive = $this->isActive;
+        // Remember which scope it has, so a lost scope does not read as "all" (#202).
+        foreach (['locationIds' => 'locationScoped', 'employeeIds' => 'employeeScoped', 'resourceIds' => 'resourceScoped'] as $ids => $flag) {
+            if ($this->$ids !== null) {
+                $record->$flag = !empty($this->$ids);
+            }
+        }
 
         $db = Craft::$app->db;
         $now = date('Y-m-d H:i:s');

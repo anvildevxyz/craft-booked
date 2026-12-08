@@ -408,6 +408,10 @@ class Install extends Migration
                 'startDate' => $this->date()->notNull(),
                 'endDate' => $this->date()->notNull(),
                 'isActive' => $this->boolean()->notNull()->defaultValue(true),
+                // Which scope it has (#202). Keep in step with m261208_000000_add_blackout_scope_flags.
+                'locationScoped' => $this->boolean()->notNull()->defaultValue(false),
+                'employeeScoped' => $this->boolean()->notNull()->defaultValue(false),
+                'resourceScoped' => $this->boolean()->notNull()->defaultValue(false),
                 'dateCreated' => $this->dateTime()->notNull(),
                 'dateUpdated' => $this->dateTime()->notNull(),
                 'uid' => $this->uid(),

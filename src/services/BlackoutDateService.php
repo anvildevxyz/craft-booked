@@ -29,7 +29,7 @@ class BlackoutDateService extends Component
         }
 
         $rows = (new Query())
-            ->select(['b.id AS blackoutId', 'bl.locationId', 'be.employeeId', 'br.resourceId'])
+            ->select(['b.id AS blackoutId', 'b.locationScoped', 'b.employeeScoped', 'b.resourceScoped', 'bl.locationId', 'be.employeeId', 'br.resourceId'])
             ->from(['b' => BlackoutDateRecord::tableName()])
             // A trashed blackout keeps its row for a restore (#197), so skip it here.
             ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[b.id]] AND [[e.dateDeleted]] IS NULL')
@@ -53,7 +53,11 @@ class BlackoutDateService extends Component
         $blackouts = [];
         foreach ($rows as $row) {
             $id = (int) $row['blackoutId'];
-            $blackouts[$id] ??= ['id' => $id, 'locationIds' => [], 'employeeIds' => [], 'resourceIds' => []];
+            $blackouts[$id] ??= ['id' => $id, 'locationIds' => [], 'employeeIds' => [], 'resourceIds' => [], 'scoped' => [
+                'locationIds' => (bool)$row['locationScoped'],
+                'employeeIds' => (bool)$row['employeeScoped'],
+                'resourceIds' => (bool)$row['resourceScoped'],
+            ]];
 
             if ($row['locationId'] !== null) {
                 $blackouts[$id]['locationIds'][(int) $row['locationId']] = true;
@@ -66,12 +70,55 @@ class BlackoutDateService extends Component
             }
         }
 
+        // A scope whose every location, employee or resource was deleted for good
+        // applies to nothing. Read as empty, it would close everything (#202).
+        $blackouts = array_filter($blackouts, fn(array $b) => !array_filter(
+            $b['scoped'],
+            fn(bool $scoped, string $key) => $scoped && empty($b[$key]),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
         return array_values(array_map(fn($b) => [
             'id' => $b['id'],
             'locationIds' => array_keys($b['locationIds']),
             'employeeIds' => array_keys($b['employeeIds']),
             'resourceIds' => array_keys($b['resourceIds']),
         ], $blackouts));
+    }
+
+    /**
+     * Turn off the active blackouts that lost their whole scope: every location,
+     * employee or resource of one scope was deleted for good (#202). They already
+     * apply to nothing; this shows it in the control panel.
+     *
+     * @return int The number of blackouts turned off
+     */
+    public function deactivateLostScopes(): int
+    {
+        $lost = [];
+        foreach ([
+            'locationScoped' => '{{%booked_blackout_dates_locations}}',
+            'employeeScoped' => '{{%booked_blackout_dates_employees}}',
+            'resourceScoped' => '{{%booked_blackout_dates_resources}}',
+        ] as $flag => $table) {
+            $ids = (new Query())
+                ->select(['b.id'])
+                ->from(['b' => BlackoutDateRecord::tableName()])
+                ->leftJoin(['s' => $table], '[[s.blackoutDateId]] = [[b.id]]')
+                ->where(["b.$flag" => true, 'b.isActive' => true, 's.blackoutDateId' => null])
+                ->column();
+            array_push($lost, ...array_map('intval', $ids));
+        }
+
+        $lost = array_values(array_unique($lost));
+        if ($lost) {
+            Craft::$app->getDb()->createCommand()
+                ->update(BlackoutDateRecord::tableName(), ['isActive' => false], ['id' => $lost])
+                ->execute();
+            Craft::warning('Turned off blackout dates whose scope was deleted: ' . implode(', ', $lost), __METHOD__);
+        }
+
+        return count($lost);
     }
 
     public function isDateBlackedOut(string $date, ?int $employeeId = null, ?int $locationId = null): bool
