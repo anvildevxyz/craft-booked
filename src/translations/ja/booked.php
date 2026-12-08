@@ -52,6 +52,7 @@ return [
     'errors.scheduleNotFound' => 'スケジュールが見つかりません',
     'errors.noBookingsSelected' => '予約が選択されていません。',
     'errors.slotAlreadyBooked' => 'この時間枠（{date} {time}）はすでに予約済みです。別の時間をお選びください。',
+    'errors.daysUnavailable' => '選択した日は予約できなくなりました。',
     'errors.invalidTime' => '無効な時間です',
 
     // Common messages - save/delete

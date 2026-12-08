@@ -52,6 +52,7 @@ return [
     'errors.scheduleNotFound' => 'Horário não encontrado',
     'errors.noBookingsSelected' => 'Nenhuma reserva selecionada.',
     'errors.slotAlreadyBooked' => 'Este horário ({date} às {time}) já está reservado. Por favor, escolha outro horário.',
+    'errors.daysUnavailable' => 'Os dias selecionados já não estão disponíveis.',
     'errors.invalidTime' => 'Hora inválida',
 
     // Common messages - save/delete

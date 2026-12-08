@@ -52,6 +52,7 @@ return [
     'errors.scheduleNotFound' => 'Orario non trovato',
     'errors.noBookingsSelected' => 'Nessuna prenotazione selezionata.',
     'errors.slotAlreadyBooked' => 'Questa fascia oraria ({date} alle {time}) è già prenotata. Scelga un orario diverso.',
+    'errors.daysUnavailable' => 'I giorni selezionati non sono più disponibili.',
     'errors.invalidTime' => 'Orario non valido',
 
     // Common messages - save/delete

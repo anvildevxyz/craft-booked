@@ -160,6 +160,7 @@ class MultiDayAvailabilityService extends Component
         int $bufferAfter,
         BlackoutDateService $blackoutService,
         ScheduleResolverService $scheduleResolver,
+        ?int $excludeReservationId = null,
     ): bool {
         // Buffer values are stored as days for day-based services.
         $bufferedStart = $bufferBefore > 0
@@ -182,7 +183,7 @@ class MultiDayAvailabilityService extends Component
         }
 
         $existingByDate = $this->getExistingQuantitiesByDate(
-            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd,
+            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd, $excludeReservationId,
         );
 
         foreach ($allDates as $date) {
@@ -208,7 +209,10 @@ class MultiDayAvailabilityService extends Component
             }
         }
 
-        return Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
+        // A change to a saved booking checks its resource units when it is saved
+        // (ResourceService::claimUnits()), which leaves out its own units.
+        return $excludeReservationId !== null
+            || Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
     }
 
     /** @return array<string, int> Quantities keyed by YYYY-MM-DD. */
@@ -218,6 +222,7 @@ class MultiDayAvailabilityService extends Component
         ?int $locationId,
         string $rangeStart,
         string $rangeEnd,
+        ?int $excludeReservationId = null,
     ): array {
         $query = (new \craft\db\Query())
             ->select(['r.quantity', 'r.bookingDate', 'r.endDate'])
@@ -235,6 +240,9 @@ class MultiDayAvailabilityService extends Component
         }
         if ($locationId) {
             $query->andWhere(['r.locationId' => $locationId]);
+        }
+        if ($excludeReservationId) {
+            $query->andWhere(['!=', 'r.id', $excludeReservationId]);
         }
 
         $perDay = [];
