@@ -10,6 +10,7 @@ use anvildev\booked\elements\Schedule;
 use anvildev\booked\elements\Service;
 use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\helpers\ResourceOccupancy;
+use anvildev\booked\helpers\TrashedElements;
 use anvildev\booked\models\ResourceRequirement;
 use anvildev\booked\records\ReservationRecord;
 use anvildev\booked\records\ReservationResourceRecord;
@@ -20,7 +21,6 @@ use Craft;
 use craft\base\Component;
 use craft\db\Query;
 use craft\helpers\Db;
-use anvildev\booked\helpers\TrashedElements;
 use craft\helpers\StringHelper;
 use yii\db\Expression;
 

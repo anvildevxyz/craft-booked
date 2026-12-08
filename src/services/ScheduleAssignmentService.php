@@ -3,11 +3,11 @@
 namespace anvildev\booked\services;
 
 use anvildev\booked\elements\Schedule;
+use anvildev\booked\helpers\TrashedElements;
 use anvildev\booked\records\EmployeeScheduleAssignmentRecord;
 use anvildev\booked\records\ServiceScheduleAssignmentRecord;
 use Craft;
 use craft\base\Component;
-use anvildev\booked\helpers\TrashedElements;
 use craft\helpers\StringHelper;
 
 /**
