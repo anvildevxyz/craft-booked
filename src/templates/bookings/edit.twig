@@ -126,7 +126,7 @@
             id: 'endDate',
             name: 'endDate',
             value: reservation.endDate,
-            instructions: isNew ? 'form.endDateInstructions'|t('booked') : null,
+            instructions: isNew ? 'form.bookingEndDateInstructions'|t('booked') : null,
             errors: reservation.getErrors('endDate')
         }) }}
         </div>
@@ -163,6 +163,7 @@
                     document.getElementById('booked-times').classList.toggle('hidden', days);
                 };
                 select.addEventListener('change', toggle);
+                toggle(); // The browser can restore another service than the server rendered.
             })();
         {% endjs %}
         {% endif %}

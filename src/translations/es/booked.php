@@ -53,6 +53,8 @@ return [
     'errors.noBookingsSelected' => 'No se han seleccionado reservas.',
     'errors.slotAlreadyBooked' => 'Este horario ({date} a las {time}) ya está reservado. Por favor, elija otro horario.',
     'errors.daysUnavailable' => 'Los días seleccionados ya no están disponibles.',
+    'errors.fixedDayCount' => 'Este servicio reserva exactamente {days} días.',
+    'errors.flexibleDayCount' => 'Este servicio reserva de {min} a {max} días.',
     'errors.invalidTime' => 'Hora no válida',
 
     // Common messages - save/delete
@@ -194,7 +196,7 @@ return [
     'form.eventDate' => 'Fecha del evento',
     'form.endDateInstructions' => 'Dejar vacío para eventos del mismo día. Establecer para eventos nocturnos o de varios días.',
     'form.serviceInstructions' => 'Seleccione el servicio para esta reserva.',
-    'form.endDateInstructions' => 'Para un servicio con un número fijo de días, déjelo vacío para usar la duración del servicio.',
+    'form.bookingEndDateInstructions' => 'Para un servicio con un número fijo de días, déjelo vacío para usar la duración del servicio.',
     'form.eventDateInstructions' => 'Seleccione solo si se trata de una reserva basada en evento.',
     'form.quantityInstructions' => 'Número de plazas o asistentes.',
     'form.timezoneInstructions' => 'La zona horaria del cliente para las notificaciones de recordatorio.',

@@ -53,6 +53,8 @@ return [
     'errors.noBookingsSelected' => 'Aucune réservation sélectionnée.',
     'errors.slotAlreadyBooked' => 'Ce créneau horaire ({date} à {time}) est déjà réservé. Veuillez choisir un autre horaire.',
     'errors.daysUnavailable' => 'Les jours sélectionnés ne sont plus disponibles.',
+    'errors.fixedDayCount' => 'Ce service se réserve pour exactement {days} jours.',
+    'errors.flexibleDayCount' => 'Ce service se réserve pour {min} à {max} jours.',
     'errors.invalidTime' => 'Heure invalide',
 
     // Common messages - save/delete
@@ -194,7 +196,7 @@ return [
     'form.eventDate' => 'Date d\'événement',
     'form.endDateInstructions' => 'Laissez vide pour les événements d\'une journée. Définissez pour les événements de nuit ou sur plusieurs jours.',
     'form.serviceInstructions' => 'Sélectionnez le service pour cette réservation.',
-    'form.endDateInstructions' => 'Pour un service avec un nombre de jours fixe, laissez vide pour utiliser la durée du service.',
+    'form.bookingEndDateInstructions' => 'Pour un service avec un nombre de jours fixe, laissez vide pour utiliser la durée du service.',
     'form.eventDateInstructions' => 'À sélectionner uniquement s\'il s\'agit d\'une réservation d\'événement.',
     'form.quantityInstructions' => 'Nombre de places ou de participants.',
     'form.timezoneInstructions' => 'Le fuseau horaire du client pour les notifications de rappel.',

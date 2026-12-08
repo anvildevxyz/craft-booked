@@ -54,6 +54,8 @@ return [
     'errors.noBookingsSelected' => 'No bookings selected.',
     'errors.slotAlreadyBooked' => 'This time slot ({date} at {time}) is already booked. Please choose a different time.',
     'errors.daysUnavailable' => 'The selected days are no longer available.',
+    'errors.fixedDayCount' => 'This service books exactly {days} days.',
+    'errors.flexibleDayCount' => 'This service books from {min} to {max} days.',
     'errors.invalidTime' => 'Invalid time',
 
     // Common messages - save/delete
@@ -195,7 +197,7 @@ return [
     'form.eventDate' => 'Event Date',
     'form.endDateInstructions' => 'Leave empty for same-day events. Set for overnight or multi-day events.',
     'form.serviceInstructions' => 'Select the service for this booking.',
-    'form.endDateInstructions' => 'For a service with a fixed number of days, leave it empty to use the length of the service.',
+    'form.bookingEndDateInstructions' => 'For a service with a fixed number of days, leave it empty to use the length of the service.',
     'form.eventDateInstructions' => 'Only select if this is an event-based booking.',
     'form.quantityInstructions' => 'Number of spots or attendees.',
     'form.timezoneInstructions' => 'The customer\'s timezone for reminder notifications.',

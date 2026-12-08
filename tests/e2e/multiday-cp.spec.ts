@@ -153,5 +153,22 @@ test.describe('Multi-day booking in the CP', () => {
     // A fixed number of days fills in the end date.
     expect(await newBooking(page, 'E2E Multi-day Weekend', 'new-weekend', sample, 10)).toBe(302);
     expect(fixture('range-of', 'new-weekend')).toBe('2031-07-10 2031-07-11 none');
+
+    // ...and refuses another number of days.
+    expect(await newBooking(page, 'E2E Multi-day Weekend', 'new-weekend-long', sample, 14, 20)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/\b2\b/);
+    expect(fixture('range-of', 'new-weekend-long')).toBe('missing');
+
+    // Free days take from minDays to maxDays (1 to 7 here).
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-too-long', sample, 14, 25)).toBe(200);
+    await expect(page.locator('#notifications')).toContainText(/\b7\b/);
+    expect(fixture('range-of', 'new-too-long')).toBe('missing');
+
+    // A missing end date comes back with the service and its end date field.
+    expect(await newBooking(page, 'E2E Multi-day Stay', 'new-no-end', sample, 14)).toBe(200);
+    await expect(page.locator('#booked-end-date')).toBeVisible();
+    await expect(page.locator('#booked-times')).toBeHidden();
+    await expect(page.locator('#serviceId option:checked')).toHaveText(/E2E Multi-day Stay/);
+    expect(fixture('range-of', 'new-no-end')).toBe('missing');
   });
 });
