@@ -305,17 +305,20 @@ class BookingsController extends Controller
             : ReservationFactory::create();
 
         $oldStatus = $id ? $reservation->status : null;
+        $before = $id ? ['bookingDate' => $reservation->bookingDate, 'endDate' => $reservation->endDate, 'quantity' => (int)$reservation->quantity] : null;
+        // The form shows an end date and no times for a multi-day booking (#177).
+        $isMultiDay = $reservation->isMultiDay();
 
         $reservation->userName = strip_tags(trim($request->getRequiredBodyParam('userName')));
         $reservation->userEmail = strtolower(strip_tags(trim($request->getRequiredBodyParam('userEmail'))));
         $reservation->userPhone = ($phone = $request->getBodyParam('userPhone')) ? strip_tags(trim($phone)) : null;
         $reservation->bookingDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('bookingDate'));
-        // The form shows an end date and no times for a multi-day booking (#177).
-        if (($endDate = $request->getBodyParam('endDate')) !== null) {
-            $reservation->endDate = FormFieldHelper::extractDateValue($endDate) ?: null;
-            if ($reservation->endDate === null || $reservation->endDate < $reservation->bookingDate) {
-                $reservation->addError('endDate', Craft::t('booked', 'validation.endDateAfterStart'));
-                Craft::$app->getSession()->setError(Craft::t('booked', 'validation.endDateAfterStart'));
+        if ($isMultiDay) {
+            $reservation->endDate = FormFieldHelper::extractDateValue($request->getRequiredBodyParam('endDate'));
+            if ($reservation->endDate === null) {
+                $message = Craft::t('booked', 'booking.invalidDate');
+                $reservation->addError('endDate', $message);
+                Craft::$app->getSession()->setError($message);
                 return $this->renderEditForm($reservation);
             }
         } else {
@@ -366,7 +369,7 @@ class BookingsController extends Controller
 
         try {
             if (!$canSkipCheck && $reservation->status === 'confirmed') {
-                $conflictResponse = $this->checkForBookingConflicts($reservation, $id);
+                $conflictResponse = $this->checkForBookingConflicts($reservation, $id, $before);
                 if ($conflictResponse !== null) {
                     return $conflictResponse;
                 }
@@ -397,42 +400,45 @@ class BookingsController extends Controller
         return $this->redirect('booked/bookings');
     }
 
-    private function checkForBookingConflicts($reservation, ?int $id): ?\yii\web\Response
+    /**
+     * @param array{bookingDate: string, endDate: ?string, quantity: int}|null $before The stored range of an edited booking
+     */
+    private function checkForBookingConflicts($reservation, ?int $id, ?array $before = null): ?\yii\web\Response
     {
-        if ($reservation->endDate) {
-            if ($this->rangeHasRoomFor($reservation, $id)) {
-                return null;
-            }
-            Craft::$app->getSession()->setError(Craft::t('booked', 'errors.daysUnavailable'));
-            return $this->renderEditForm($reservation);
-        }
-        if ($this->slotHasRoomFor($reservation, $id)) {
+        if ($reservation->endDate
+            ? $this->rangeHasRoomFor($reservation, $id, $before)
+            : $this->slotHasRoomFor($reservation, $id)
+        ) {
             return null;
         }
 
-        Craft::$app->getSession()->setError(Craft::t('booked', 'errors.slotAlreadyBooked', [
-            'date' => $reservation->bookingDate,
-            'time' => $reservation->startTime,
-        ]));
+        Craft::$app->getSession()->setError($reservation->endDate
+            ? Craft::t('booked', 'errors.daysUnavailable')
+            : Craft::t('booked', 'errors.slotAlreadyBooked', [
+                'date' => $reservation->bookingDate,
+                'time' => $reservation->startTime,
+            ]));
 
         return $this->renderEditForm($reservation);
     }
 
     /**
      * Whether the days of a multi-day booking still have room for it, besides
-     * its own place. An unchanged range with no more people is always fine.
+     * its own place. An unchanged range with no more people is always fine, and
+     * a range in the wrong order is left to the element's validation.
+     *
+     * @param array{bookingDate: string, endDate: ?string, quantity: int}|null $before
      */
-    private function rangeHasRoomFor($reservation, ?int $id): bool
+    private function rangeHasRoomFor($reservation, ?int $id, ?array $before): bool
     {
-        $original = $id ? $this->findScopedReservation($id) : null;
-        if ($original
-            && $original->getBookingDate() === $reservation->bookingDate
-            && $original->endDate === $reservation->endDate
-            && (int)$original->quantity >= (int)$reservation->quantity
-        ) {
+        if (!$reservation->serviceId || $reservation->endDate < $reservation->bookingDate) {
             return true;
         }
-        if (!$reservation->serviceId) {
+        if ($before !== null
+            && $before['bookingDate'] === $reservation->bookingDate
+            && $before['endDate'] === $reservation->endDate
+            && $before['quantity'] >= (int)$reservation->quantity
+        ) {
             return true;
         }
 

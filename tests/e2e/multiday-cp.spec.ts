@@ -21,10 +21,10 @@ const FIXTURE = 'plugins/craft-booked/tests/integration-live/multiday-fixture.ph
 const fixture = (...args: string[]): string =>
   execFileSync('ddev', ['exec', 'php', FIXTURE, ...args], { cwd: PROJECT_ROOT, encoding: 'utf8' }).trim();
 
-const origin = (): string => new URL(process.env.BOOKED_E2E_URL ?? 'https://craft-plugin-dev.ddev.site').origin;
+const ORIGIN = new URL(process.env.BOOKED_E2E_URL ?? 'https://craft-plugin-dev.ddev.site').origin;
 
 async function login(page: Page): Promise<void> {
-  await page.goto(`${origin()}/admin/login`);
+  await page.goto(`${ORIGIN}/admin/login`);
   await page.fill('input[name=username]', CP_USER);
   await page.fill('input[name=password]', CP_PASSWORD);
   await page.click('button.submit.btn');
@@ -32,14 +32,14 @@ async function login(page: Page): Promise<void> {
 }
 
 /**
- * Set the end date in July 2031. The field uses the user's date format, so take
- * the shown value (2 July 2031) and replace only its day part.
+ * Change the day of the end date in July 2031. The field uses the user's date
+ * format, so replace only the day part of the shown value.
  */
-async function setEndDay(page: Page, day: number): Promise<void> {
-  await page.evaluate((target) => {
+async function setEndDay(page: Page, from: number, to: number): Promise<void> {
+  await page.evaluate(([oldDay, newDay]) => {
     const input = document.querySelector('[name="endDate[date]"]') as HTMLInputElement;
-    input.value = input.value.replace(/(^|\D)0?2(?=\D|$)/, (_m, lead) => `${lead}${target}`);
-  }, String(day));
+    input.value = input.value.replace(new RegExp(`(^|\\D)0?${oldDay}(?=\\D|$)`), (_m, lead) => `${lead}${newDay}`);
+  }, [from, to]);
 }
 
 async function save(page: Page): Promise<number> {
@@ -62,7 +62,7 @@ test.describe('Multi-day booking in the CP', () => {
 
   test('save, longer range, refused range, wrong order', async ({ page }) => {
     await login(page);
-    const edit = `${origin()}/admin/booked/bookings/${ids.first}`;
+    const edit = `${ORIGIN}/admin/booked/bookings/${ids.first}`;
 
     // A save without changes works (was: 400 missing body param "startTime").
     await page.goto(edit);
@@ -74,30 +74,24 @@ test.describe('Multi-day booking in the CP', () => {
 
     // A longer range on free days is saved.
     await page.goto(edit);
-    await setEndDay(page, 3);
+    await setEndDay(page, 2, 3);
     expect(await save(page)).toBeLessThan(400);
     await expect(page).toHaveURL(/\/admin\/booked\/bookings(\?|$)/);
     expect(fixture('range', String(ids.first))).toBe('2031-07-01 2031-07-03');
 
     // A range onto the full days of the second booking is refused with a message.
     await page.goto(edit);
-    await page.evaluate(() => {
-      const input = document.querySelector('[name="endDate[date]"]') as HTMLInputElement;
-      input.value = input.value.replace(/(^|\D)0?3(?=\D|$)/, (_m, lead) => `${lead}4`);
-    });
+    await setEndDay(page, 3, 4);
     expect(await save(page)).toBe(200);
     await expect(page).not.toHaveTitle(/Error/);
     await expect(page.locator('#notifications')).toContainText(/days|Tage/i);
     expect(fixture('range', String(ids.first))).toBe('2031-07-01 2031-07-03');
 
     // An end date before the start date is refused.
-    await page.goto(`${origin()}/admin/booked/bookings/${ids.second}`);
-    await page.evaluate(() => {
-      const input = document.querySelector('[name="endDate[date]"]') as HTMLInputElement;
-      input.value = input.value.replace(/(^|\D)0?5(?=\D|$)/, (_m, lead) => `${lead}3`);
-    });
+    await page.goto(`${ORIGIN}/admin/booked/bookings/${ids.second}`);
+    await setEndDay(page, 5, 3);
     expect(await save(page)).toBe(200);
-    await expect(page.locator('#notifications')).toContainText(/before|vor/i);
+    await expect(page.locator('#endDate-field, [id$="endDate-field"]').first()).toContainText(/before|vor/i);
     expect(fixture('range', String(ids.second))).toBe('2031-07-04 2031-07-05');
   });
 });

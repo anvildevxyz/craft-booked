@@ -531,6 +531,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
             [['userName', 'userEmail', 'bookingDate'], 'required'],
             [['startTime', 'endTime'], 'required', 'when' => fn($model) => !$model->isMultiDay()],
             [['endDate'], ValidationHelper::DATE_VALIDATOR, 'format' => ValidationHelper::DATE_FORMAT, 'when' => fn($model) => $model->endDate !== null && $model->endDate !== ''],
+            [['endDate'], 'validateEndDateAfterStart'],
             [['userEmail'], 'email'],
             [['userName', 'userEmail', 'userPhone'], 'string', 'max' => 255],
             [['userTimezone'], 'string', 'max' => 50],
@@ -737,6 +738,13 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         return (int)$record->eventDateId !== (int)$this->eventDateId
             || (int)$this->quantity > (int)$record->quantity
             || ($record->status === ReservationRecord::STATUS_CANCELLED && $this->status !== ReservationRecord::STATUS_CANCELLED);
+    }
+
+    public function validateEndDateAfterStart(string $attribute): void
+    {
+        if ($this->endDate && $this->bookingDate && $this->endDate < $this->bookingDate) {
+            $this->addError($attribute, Craft::t('booked', 'validation.endDateAfterStart'));
+        }
     }
 
     public function afterSave(bool $isNew): void
