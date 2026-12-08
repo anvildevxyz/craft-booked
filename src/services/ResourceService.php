@@ -42,7 +42,7 @@ class ResourceService extends Component
 
     /**
      * Ids of the bookings that hold units of any of these resources today or
-     * later. Trashed bookings and cancelled or no-show bookings do not hold units.
+     * later. Trashed and cancelled bookings do not hold units.
      *
      * @param int[] $resourceIds
      * @return int[]
@@ -545,7 +545,11 @@ class ResourceService extends Component
         }
 
         $wasHolding = $previous !== null && in_array($previous['status'], ReservationRecord::HOLDING_STATUSES, true);
-        $moved = !$wasHolding;
+        // Before 1.11.1 a no-show freed its units, so another booking may hold
+        // them now: check again when a no-show becomes pending or confirmed (#180).
+        $revived = $previous !== null && $previous['status'] === ReservationRecord::STATUS_NO_SHOW
+            && $reservation->status !== ReservationRecord::STATUS_NO_SHOW;
+        $moved = !$wasHolding || $revived;
         foreach (['serviceId', 'eventDateId', 'bookingDate', 'endDate', 'startTime', 'endTime'] as $attribute) {
             $value = fn($v) => str_ends_with($attribute, 'Time') ? substr((string)$v, 0, 5) : (string)$v;
             $moved = $moved || $value($previous[$attribute] ?? '') !== $value($reservation->$attribute);
