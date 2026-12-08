@@ -308,6 +308,8 @@ class BookingsController extends Controller
         $before = $id ? [
             'bookingDate' => $reservation->bookingDate,
             'endDate' => $reservation->endDate,
+            'startTime' => $reservation->startTime,
+            'endTime' => $reservation->endTime,
             'quantity' => (int)$reservation->quantity,
             'status' => $reservation->status,
             'serviceId' => $reservation->serviceId,
@@ -382,7 +384,8 @@ class BookingsController extends Controller
         }
 
         try {
-            if (!$canSkipCheck && $reservation->status === 'confirmed') {
+            // Every status that holds its time is checked, not only confirmed (#194).
+            if (!$canSkipCheck && in_array($reservation->status, ReservationRecord::HOLDING_STATUSES, true)) {
                 $conflictResponse = $this->checkForBookingConflicts($reservation, $id, $before);
                 if ($conflictResponse !== null) {
                     return $conflictResponse;
@@ -421,7 +424,7 @@ class BookingsController extends Controller
     {
         if ($reservation->endDate
             ? $this->rangeHasRoomFor($reservation, $id, $before)
-            : $this->slotHasRoomFor($reservation, $id)
+            : $this->slotHasRoomFor($reservation, $id, $before)
         ) {
             return null;
         }
@@ -451,15 +454,7 @@ class BookingsController extends Controller
         if (!$reservation->serviceId || $reservation->endDate < $reservation->bookingDate) {
             return true;
         }
-        if ($before !== null
-            && in_array($before['status'], ReservationRecord::HOLDING_STATUSES, true)
-            && $before['bookingDate'] === $reservation->bookingDate
-            && $before['endDate'] === $reservation->endDate
-            && $before['quantity'] >= (int)$reservation->quantity
-            && $before['serviceId'] === $reservation->serviceId
-            && $before['employeeId'] === $reservation->employeeId
-            && $before['locationId'] === $reservation->locationId
-        ) {
+        if ($this->keepsWhatItHeld($reservation, $before)) {
             return true;
         }
 
@@ -491,23 +486,41 @@ class BookingsController extends Controller
      * session, and so the Control Panel measures a booking against the same
      * per-day capacity the booking wizard does.
      */
-    private function slotHasRoomFor($reservation, ?int $id): bool
+    /**
+     * The booking already held these days or this time, for the same service,
+     * employee and location, and takes no more seats now. Then a save without
+     * such a change needs no check. A cancelled booking that comes back is
+     * checked again, as its time may be taken since.
+     *
+     * @param array<string, mixed>|null $before The stored values of an edited booking
+     */
+    private function keepsWhatItHeld($reservation, ?array $before): bool
+    {
+        $time = static fn(?string $t): string => $t ? substr($t, 0, 5) : '';
+
+        return $before !== null
+            && in_array($before['status'], ReservationRecord::HOLDING_STATUSES, true)
+            && $before['bookingDate'] === $reservation->bookingDate
+            && $before['endDate'] === $reservation->endDate
+            && $time($before['startTime']) === $time($reservation->startTime)
+            && $time($before['endTime']) === $time($reservation->endTime)
+            && $before['quantity'] >= (int)$reservation->quantity
+            && $before['serviceId'] === $reservation->serviceId
+            && $before['employeeId'] === $reservation->employeeId
+            && $before['locationId'] === $reservation->locationId;
+    }
+
+    /** @param array<string, mixed>|null $before The stored values of an edited booking */
+    private function slotHasRoomFor($reservation, ?int $id, ?array $before = null): bool
     {
         $normTime = static fn(?string $t): string => $t ? substr($t, 0, 5) : '';
 
-        if ($id) {
-            $original = $this->findScopedReservation($id);
-            if ($original &&
-                $original->getBookingDate() === $reservation->bookingDate &&
-                $normTime($original->getStartTime()) === $normTime($reservation->startTime) &&
-                $normTime($original->getEndTime()) === $normTime($reservation->endTime) &&
-                $original->getEmployeeId() === $reservation->employeeId
-            ) {
-                return true;
-            }
+        if ($this->keepsWhatItHeld($reservation, $before)) {
+            return true;
         }
 
-        $conflictQuery = ReservationFactory::find()->bookingDate($reservation->bookingDate)->status('confirmed');
+        // Every booking that holds its time takes seats (#194).
+        $conflictQuery = ReservationFactory::find()->bookingDate($reservation->bookingDate)->status(ReservationRecord::HOLDING_STATUSES);
         if ($reservation->employeeId) {
             $conflictQuery->employeeId($reservation->employeeId);
         }
