@@ -8,6 +8,7 @@ use anvildev\booked\elements\Service;
 use anvildev\booked\events\AfterAvailabilityCheckEvent;
 use anvildev\booked\events\BeforeAvailabilityCheckEvent;
 use anvildev\booked\factories\ReservationFactory;
+use anvildev\booked\helpers\DateHelper;
 use Craft;
 use craft\base\Component;
 use DateTime;
@@ -1109,13 +1110,8 @@ class AvailabilityService extends Component
             ->status(['not', \anvildev\booked\records\ReservationRecord::STATUS_CANCELLED])
             ->all();
 
-        $current = DateTime::createFromFormat('Y-m-d', $startDate);
-        $end = DateTime::createFromFormat('Y-m-d', $endDate);
-        if ($current && $end) {
-            while ($current <= $end) {
-                $this->reservationCache[$current->format('Y-m-d')] = [];
-                $current->modify('+1 day');
-            }
+        foreach (DateHelper::datesInRange($startDate, $endDate) as $date) {
+            $this->reservationCache[$date] = [];
         }
 
         foreach ($allReservations as $reservation) {
@@ -1333,21 +1329,17 @@ class AvailabilityService extends Component
         ?int $employeeId = null,
         ?int $locationId = null,
     ): array {
-        $start = DateTime::createFromFormat('Y-m-d', $startDate);
-        $end = DateTime::createFromFormat('Y-m-d', $endDate);
-
-        if (!$start || !$end) {
+        if (DateHelper::datesInRange($startDate, $startDate) === [] || DateHelper::datesInRange($endDate, $endDate) === []) {
             Craft::warning("Invalid date format in getAvailabilitySummary: {$startDate} to {$endDate}", __METHOD__);
             return [];
         }
 
         // Cap the date range to 366 days to prevent DoS via excessively large ranges
         $maxDays = 366;
-        $daysDiff = (int) $start->diff($end)->days;
-        if ($daysDiff > $maxDays) {
-            Craft::warning("getAvailabilitySummary range of {$daysDiff} days exceeds maximum of {$maxDays}, clamping end date", __METHOD__);
-            $end = (clone $start)->modify("+{$maxDays} days");
-            $endDate = $end->format('Y-m-d');
+        $dates = DateHelper::datesInRange($startDate, $endDate, $maxDays + 1);
+        if ($dates !== [] && end($dates) !== $endDate) {
+            Craft::warning("getAvailabilitySummary range exceeds maximum of {$maxDays} days, clamping end date", __METHOD__);
+            $endDate = end($dates);
         }
 
         $this->preloadReservationsForDateRange($startDate, $endDate);
@@ -1359,23 +1351,18 @@ class AvailabilityService extends Component
 
         try {
             $summary = [];
-            $current = clone $start;
-            $today = (new DateTime())->setTime(0, 0, 0);
+            $today = DateHelper::today();
 
-            while ($current <= $end) {
-                $dateStr = $current->format('Y-m-d');
-
-                if ($current < $today) {
+            foreach ($dates as $dateStr) {
+                if ($dateStr < $today) {
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => false, 'slotCount' => 0, 'isPast' => true];
-                } elseif (!empty($workingDays) && !isset($workingDays[(int) $current->format('N')])) {
+                } elseif (!empty($workingDays) && !isset($workingDays[DateHelper::dayOfWeek($dateStr)])) {
                     // No schedule has working hours for this day of week — skip slot calculation
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => false, 'slotCount' => 0, 'isPast' => false];
                 } else {
                     $slotCount = count($this->getAvailableSlots($dateStr, $employeeId, $locationId, $serviceId));
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => $slotCount > 0, 'slotCount' => $slotCount, 'isPast' => false];
                 }
-
-                $current->modify('+1 day');
             }
 
             return $summary;

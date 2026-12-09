@@ -323,4 +323,61 @@ class DateHelperTest extends TestCase
 
         $this->assertIsValidDate($result);
     }
+
+    // =========================================================================
+    // datesInRange() Tests (#204)
+    // =========================================================================
+
+    /**
+     * Every DST change of 2031, in zones that change at 02:00, at 00:00 and
+     * at other hours, and with any default time zone: a week around the
+     * change has all 7 dates. The old loops kept the time of day and lost the
+     * last date when "now" fell in the skipped hour.
+     */
+    public function testDatesInRangeKeepsEveryDateAcrossDstChanges(): void
+    {
+        $default = date_default_timezone_get();
+        try {
+            foreach (['America/Toronto', 'America/Santiago', 'America/Havana', 'Europe/Zurich', 'Australia/Sydney', 'Pacific/Auckland', 'Asia/Beirut'] as $zone) {
+                date_default_timezone_set($zone);
+                $transitions = (new \DateTimeZone($zone))->getTransitions(
+                    (new \DateTimeImmutable('2031-01-01'))->getTimestamp(),
+                    (new \DateTimeImmutable('2031-12-31'))->getTimestamp(),
+                );
+                foreach (array_slice($transitions, 1) as $transition) {
+                    $day = (new \DateTimeImmutable('@' . $transition['ts']))->setTimezone(new \DateTimeZone($zone));
+                    $start = $day->modify('-3 days')->format('Y-m-d');
+                    $end = $day->modify('+3 days')->format('Y-m-d');
+
+                    $dates = DateHelper::datesInRange($start, $end);
+
+                    $this->assertCount(7, $dates, "{$zone} around {$day->format('Y-m-d')}");
+                    $this->assertSame($start, $dates[0]);
+                    $this->assertSame($end, $dates[6]);
+                }
+            }
+        } finally {
+            date_default_timezone_set($default);
+        }
+    }
+
+    public function testDatesInRangeSingleDayAndLimit(): void
+    {
+        $this->assertSame(['2031-03-09'], DateHelper::datesInRange('2031-03-09', '2031-03-09'));
+        $this->assertSame(['2031-03-08', '2031-03-09'], DateHelper::datesInRange('2031-03-08', '2031-03-31', 2));
+    }
+
+    public function testDatesInRangeRejectsBadInput(): void
+    {
+        $this->assertSame([], DateHelper::datesInRange('2031-03-12', '2031-03-03'));
+        $this->assertSame([], DateHelper::datesInRange('not-a-date', '2031-03-03'));
+        $this->assertSame([], DateHelper::datesInRange('2031-02-30', '2031-03-03'));
+        $this->assertSame([], DateHelper::datesInRange('2031-3-3', '2031-03-05'));
+    }
+
+    public function testDayOfWeek(): void
+    {
+        $this->assertSame(7, DateHelper::dayOfWeek('2031-03-09'));
+        $this->assertSame(3, DateHelper::dayOfWeek('2031-03-12'));
+    }
 }

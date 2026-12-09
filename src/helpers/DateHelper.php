@@ -27,6 +27,40 @@ class DateHelper
         return $dt ? self::applyTimezone($dt, $timezone) : null;
     }
 
+    /**
+     * Every Y-m-d date from $startDate to $endDate, both included (#204).
+     *
+     * It counts in UTC at midnight. A loop with the local time of day loses
+     * the last date when it crosses the spring DST change in the hour that
+     * the change skips.
+     *
+     * @param int|null $maxDays Stop after this many dates
+     * @return string[] Empty when a date is not Y-m-d or the end is before the start
+     */
+    public static function datesInRange(string $startDate, string $endDate, ?int $maxDays = null): array
+    {
+        $utc = new \DateTimeZone('UTC');
+        $current = \DateTimeImmutable::createFromFormat('!Y-m-d', $startDate, $utc);
+        $end = \DateTimeImmutable::createFromFormat('!Y-m-d', $endDate, $utc);
+        if (!$current || !$end || $current->format('Y-m-d') !== $startDate || $end->format('Y-m-d') !== $endDate) {
+            return [];
+        }
+
+        $dates = [];
+        while ($current <= $end && ($maxDays === null || count($dates) < $maxDays)) {
+            $dates[] = $current->format('Y-m-d');
+            $current = $current->modify('+1 day');
+        }
+
+        return $dates;
+    }
+
+    /** ISO day of the week (1 = Monday ... 7 = Sunday) of a Y-m-d date. */
+    public static function dayOfWeek(string $date): int
+    {
+        return (int)(new \DateTimeImmutable($date . ' 12:00:00', new \DateTimeZone('UTC')))->format('N');
+    }
+
     public static function parseDateTime(string $date, string $time, ?string $timezone = null): ?\DateTime
     {
         if (empty($date) || empty($time)) {

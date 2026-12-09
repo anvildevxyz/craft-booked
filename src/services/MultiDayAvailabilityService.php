@@ -4,6 +4,7 @@ namespace anvildev\booked\services;
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Service;
+use anvildev\booked\helpers\DateHelper;
 use anvildev\booked\records\ReservationRecord;
 use craft\base\Component;
 
@@ -69,20 +70,7 @@ class MultiDayAvailabilityService extends Component
      */
     public static function collectCandidateStartDates(string $rangeStart, string $rangeEnd): array
     {
-        $current = \DateTime::createFromFormat('Y-m-d', $rangeStart);
-        $end = \DateTime::createFromFormat('Y-m-d', $rangeEnd);
-
-        if (!$current || !$end || $current > $end) {
-            return [];
-        }
-
-        $dates = [];
-        while ($current <= $end) {
-            $dates[] = $current->format('Y-m-d');
-            $current->modify('+1 day');
-        }
-
-        return $dates;
+        return DateHelper::datesInRange($rangeStart, $rangeEnd);
     }
 
     /**
@@ -276,15 +264,6 @@ class MultiDayAvailabilityService extends Component
      */
     public static function getDatesInRange(string $startDate, string $endDate): array
     {
-        $dates = [];
-        $current = new \DateTime($startDate);
-        $end = new \DateTime($endDate);
-
-        while ($current <= $end) {
-            $dates[] = $current->format('Y-m-d');
-            $current->modify('+1 day');
-        }
-
-        return $dates;
+        return DateHelper::datesInRange($startDate, $endDate);
     }
 }
