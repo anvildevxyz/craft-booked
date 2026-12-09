@@ -123,6 +123,7 @@ class Booked extends Plugin
         $this->registerCalendarSyncListeners();
         $this->registerVirtualMeetingListeners();
         $this->registerWebhookListeners();
+        $this->registerResourceMemoListeners();
         $this->registerTemplateRoots();
         $this->registerElementTypes();
         $this->registerPermissions();
@@ -1194,6 +1195,32 @@ class Booked extends Plugin
                 }
             }
         );
+    }
+
+    /**
+     * Forget the memoized resource requirements and employee-less answers
+     * (#181). They hold for one request; a long-running process (the MCP stdio
+     * server, a queue listener) calls this at each tool call or job.
+     */
+    public function clearResourceMemos(): void
+    {
+        $this->getResources()->clearRequirementsCache();
+        $this->getBooking()->clearEmployeeLessCache();
+    }
+
+    /** The memos depend on services, resources and the enabled employees of a service. */
+    private function registerResourceMemoListeners(): void
+    {
+        $clear = fn() => $this->clearResourceMemos();
+        foreach ([\anvildev\booked\elements\Employee::class, \anvildev\booked\elements\BookableResource::class, \anvildev\booked\elements\Service::class] as $class) {
+            foreach ([\craft\base\Element::EVENT_AFTER_SAVE, \craft\base\Element::EVENT_AFTER_DELETE, \craft\base\Element::EVENT_AFTER_RESTORE] as $name) {
+                Event::on($class, $name, $clear);
+            }
+        }
+        // GC hard-deletes elements with SQL, without their events.
+        Event::on(\craft\services\Gc::class, \craft\services\Gc::EVENT_RUN, $clear);
+        // A queue listener runs many jobs in one process.
+        Event::on(\yii\queue\Queue::class, \yii\queue\Queue::EVENT_BEFORE_EXEC, $clear);
     }
 
     private function registerWebhookListeners(): void

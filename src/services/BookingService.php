@@ -505,7 +505,8 @@ class BookingService extends Component
         }
 
         // A resource-only service books without staff, schedule or not (#161).
-        if (Booked::getInstance()->getResources()->isResourceOnlyService($serviceId)) {
+        // The booking path reads the saved state, not the request memo (#181).
+        if (Booked::getInstance()->getResources()->isResourceOnlyService($serviceId, true)) {
             return $this->employeeLessCache[$cacheKey] = true;
         }
 
