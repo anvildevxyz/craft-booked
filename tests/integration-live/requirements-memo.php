@@ -116,7 +116,7 @@ try {
         'dateCreated' => date('Y-m-d H:i:s'), 'dateUpdated' => date('Y-m-d H:i:s'), 'uid' => \craft\helpers\StringHelper::UUID(),
     ])->execute();
     $keys = $resources->acquireLocks((int)$plain->id);
-    $check('acquireLocks() locks the room that another request added', $keys !== [], $keys);
+    $check('acquireLocks() locks the room that another request added', in_array('booked-resource-' . $room->id, $keys, true), $keys);
     $resources->releaseLocks($keys);
     $check('the resource-only answer is fresh too', $resources->isResourceOnlyService($plain->id, true));
 
