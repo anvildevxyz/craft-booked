@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.1 - 2026-12-09
 
 ### Fixed
 - A move to the trash deleted the data of locations, employees, schedules, services, service extras, event dates and blackout dates. So a trashed element did not load, and a restore gave an element without its data. The delete also removed linked data. Schedules lost their assignments, and employees lost their managers. Services lost their booking form, and blackout dates lost their scope. Cancelled event bookings lost their event. Now only a permanent delete removes this data, and a save of a service or an employee keeps the links to trashed elements. A blackout date in the trash does not block dates ([#197](https://github.com/anvildevxyz/craft-booked/issues/197)).
