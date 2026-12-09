@@ -642,7 +642,12 @@ class ResourceService extends Component
             $last = (new \DateTime($last))->modify('+' . (int)$service->bufferAfter . ' days')->format('Y-m-d');
         }
 
-        foreach (MultiDayAvailabilityService::getDatesInRange($first, $last) as $date) {
+        $dates = MultiDayAvailabilityService::getDatesInRange($first, $last);
+        // No dates (unreadable, or the end before the start): nothing was checked.
+        if ($dates === []) {
+            return false;
+        }
+        foreach ($dates as $date) {
             $occupancy = $this->getOccupancy($ids, $date, $service, $excludeReservationId, $includeHolds, $excludeToken);
             $slot = $first === $last
                 ? $this->toInterval($row, $date, null, null)

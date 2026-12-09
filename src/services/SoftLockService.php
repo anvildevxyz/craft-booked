@@ -468,10 +468,7 @@ class SoftLockService extends Component
     private function peakDailyHeldQuantity(array $locks, string $startDate, string $endDate): int
     {
         $peak = 0;
-        $current = new DateTime($startDate);
-        $end = new DateTime($endDate);
-        while ($current <= $end) {
-            $day = $current->format('Y-m-d');
+        foreach (\anvildev\booked\helpers\DateHelper::datesInRange($startDate, $endDate) as $day) {
             $held = 0;
             foreach ($locks as $lock) {
                 if ($lock->date <= $day && ($lock->endDate ?? $lock->date) >= $day) {
@@ -479,7 +476,6 @@ class SoftLockService extends Component
                 }
             }
             $peak = max($peak, $held);
-            $current->modify('+1 day');
         }
 
         return $peak;

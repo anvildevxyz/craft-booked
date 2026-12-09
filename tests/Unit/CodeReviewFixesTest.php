@@ -603,10 +603,11 @@ class CodeReviewFixesTest extends TestCase
     {
         $source = $this->readSource('controllers/SlotController.php');
         $this->assertStringContainsString(
-            'P90D',
+            'MAX_CALENDAR_DAYS = 90',
             $source,
             'SlotController must cap date range to 90 days'
         );
+        $this->assertStringContainsString('datesInRange($startDate, $endDate, self::MAX_CALENDAR_DAYS + 1)', $source);
     }
 
     public function testSlotControllerThrowsOnInvalidDate(): void
@@ -822,7 +823,7 @@ class CodeReviewFixesTest extends TestCase
     public function testAvailabilityCalendarMaxRange90Days(): void
     {
         $source = $this->readSource('controllers/SlotController.php');
-        $this->assertStringContainsString('P90D', $source,
+        $this->assertStringContainsString('MAX_CALENDAR_DAYS = 90', $source,
             'Availability calendar max range should be 90 days, not 180');
         $this->assertStringNotContainsString('P180D', $source,
             'Availability calendar max range of 180 days is too permissive');

@@ -323,4 +323,73 @@ class DateHelperTest extends TestCase
 
         $this->assertIsValidDate($result);
     }
+
+    // =========================================================================
+    // datesInRange() Tests (#204)
+    // =========================================================================
+
+    /**
+     * #204: a loop that compares DateTime objects made from the date with the
+     * local time of day loses the last date across the spring DST change,
+     * when "now" falls in the skipped hour. A test cannot set the clock, so
+     * this fails when such a loop comes back into src/.
+     */
+    public function testNoDateLoopComparesDateTimeObjects(): void
+    {
+        $offenders = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 3) . '/src'));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php' && preg_match('/while \(\$\w+ <=? \$\w+\)/', (string)file_get_contents($file->getPathname()))) {
+                $offenders[] = $file->getFilename();
+            }
+        }
+
+        $this->assertSame([], $offenders, 'Loop over DateHelper::datesInRange() instead');
+    }
+
+    /** Every DST change of 2031 in 7 zones: a week around it has all 7 dates. */
+    public function testDatesInRangeKeepsEveryDateAcrossDstChanges(): void
+    {
+        foreach (['America/Toronto', 'America/Santiago', 'America/Havana', 'Europe/Zurich', 'Australia/Sydney', 'Pacific/Auckland', 'Asia/Beirut'] as $zone) {
+            $transitions = (new \DateTimeZone($zone))->getTransitions(
+                (new \DateTimeImmutable('2031-01-01'))->getTimestamp(),
+                (new \DateTimeImmutable('2031-12-31'))->getTimestamp(),
+            );
+            foreach (array_slice($transitions, 1) as $transition) {
+                $day = (new \DateTimeImmutable('@' . $transition['ts']))->setTimezone(new \DateTimeZone($zone));
+                $dates = DateHelper::datesInRange($day->modify('-3 days')->format('Y-m-d'), $day->modify('+3 days')->format('Y-m-d'));
+
+                $this->assertCount(7, $dates, "{$zone} around {$day->format('Y-m-d')}");
+            }
+        }
+    }
+
+    public function testDatesInRangeSingleDayAndLimit(): void
+    {
+        $this->assertSame(['2031-03-09'], DateHelper::datesInRange('2031-03-09', '2031-03-09'));
+        $this->assertSame(['2031-03-08', '2031-03-09'], DateHelper::datesInRange('2031-03-08', '2031-03-31', 2));
+    }
+
+    public function testDatesInRangeReadsDatesAsBefore(): void
+    {
+        $this->assertSame([], DateHelper::datesInRange('2031-03-12', '2031-03-03'));
+        $this->assertSame([], DateHelper::datesInRange('not-a-date', '2031-03-03'));
+        $this->assertSame([], DateHelper::datesInRange('', '2031-03-03'));
+        // Not zero-padded and with a time: read like new DateTime() did, not dropped.
+        $this->assertSame(['2031-03-03', '2031-03-04', '2031-03-05'], DateHelper::datesInRange('2031-3-3', '2031-03-05T00:00:00'));
+    }
+
+    public function testIsValidDate(): void
+    {
+        $this->assertTrue(DateHelper::isValidDate('2031-03-09'));
+        $this->assertFalse(DateHelper::isValidDate('2031-02-30'));
+        $this->assertFalse(DateHelper::isValidDate('2031-3-9'));
+        $this->assertFalse(DateHelper::isValidDate('not-a-date'));
+    }
+
+    public function testDayOfWeek(): void
+    {
+        $this->assertSame(7, DateHelper::dayOfWeek('2031-03-09'));
+        $this->assertSame(3, DateHelper::dayOfWeek('2031-03-12'));
+    }
 }

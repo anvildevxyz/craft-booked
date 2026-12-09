@@ -374,11 +374,8 @@ class ReportsService extends Component
 
         $days = [];
         $totalCapacity = $totalBooked = 0;
-        $current = new \DateTime($startDate);
-        $end = new \DateTime($endDate);
-
-        while ($current <= $end) {
-            $dateStr = $current->format('Y-m-d');
+        // At most a year: each day runs capacity queries.
+        foreach (\anvildev\booked\helpers\DateHelper::datesInRange($startDate, $endDate, 366) as $dateStr) {
             $capacity = $availability->getCapacitySlotCount($dateStr, $serviceId, $employeeId, $locationId);
             $booked = $bookedPerDay[$dateStr] ?? 0;
 
@@ -391,7 +388,6 @@ class ReportsService extends Component
 
             $totalCapacity += $capacity;
             $totalBooked += $booked;
-            $current->modify('+1 day');
         }
 
         return [
