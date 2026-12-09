@@ -805,6 +805,7 @@ return [
     'labels.dateCreated' => 'Date Created',
     'labels.untitled' => 'Untitled',
     'labels.allLocations' => 'All Locations',
+    'labels.scopeDeleted' => 'Deleted',
     'labels.allEmployees' => 'All Employees',
     'labels.working' => 'Working',
     'labels.start' => 'Start',

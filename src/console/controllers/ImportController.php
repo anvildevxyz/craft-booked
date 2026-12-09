@@ -86,6 +86,12 @@ class ImportController extends Controller
         ['blackout_dates_locations', ['blackoutDateId', 'locationId'], ['blackoutDateId' => 'blackoutDates', 'locationId' => 'locations']],
     ];
 
+    /** Blackout scope tables and the flag that says the blackout has that scope (#202). */
+    private const BLACKOUT_SCOPE_FLAGS = [
+        'blackout_dates_employees' => 'employeeScoped',
+        'blackout_dates_locations' => 'locationScoped',
+    ];
+
     private const RESERVATION_COLUMNS = [
         'userName', 'userEmail', 'userPhone', 'userId', 'userTimezone', 'bookingDate', 'startTime',
         'endTime', 'status', 'activeSlotKey', 'siteId', 'quantity', 'notes', 'sessionNotes',
@@ -305,6 +311,7 @@ class ImportController extends Controller
         $now = (new \DateTime())->format('Y-m-d H:i:s');
         $total = 0;
 
+        $scopedBlackouts = [];
         foreach (self::JOIN_MAP as [$table, $columns, $elementColumns]) {
             if (!$db->tableExists($this->sourceTable($table))) {
                 continue;
@@ -312,10 +319,18 @@ class ImportController extends Controller
 
             $rows = (new Query())->from($this->sourceTable($table))->all();
             $insert = [];
+            $scopeFlag = self::BLACKOUT_SCOPE_FLAGS[$table] ?? null;
 
             foreach ($rows as $row) {
                 $values = [];
                 $skip = false;
+
+                // A blackout with a scope keeps it, also when the scoped element
+                // was trashed in Slots: else it would close everything (#202).
+                $blackoutId = $scopeFlag ? ($this->idMap['blackoutDates'][(int)$row['blackoutDateId']] ?? null) : null;
+                if ($blackoutId !== null) {
+                    $scopedBlackouts[$scopeFlag][$blackoutId] = $blackoutId;
+                }
 
                 foreach ($columns as $col) {
                     if (isset($elementColumns[$col])) {
@@ -344,6 +359,10 @@ class ImportController extends Controller
                 )->execute();
                 $total += count($insert);
             }
+        }
+
+        foreach ($scopedBlackouts as $flag => $ids) {
+            $db->createCommand()->update('{{%booked_blackout_dates}}', [$flag => true], ['id' => array_values($ids)], [], false)->execute();
         }
 
         $this->stdout(sprintf("  %-18s %d\n", 'joins', $total));

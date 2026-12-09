@@ -14,6 +14,7 @@ use craft\elements\User;
 
 class Location extends Element
 {
+    use \anvildev\booked\elements\traits\ScopesBlackoutDates;
     use HasEnabledStatus;
     use HasElementPermissions;
 
@@ -158,15 +159,24 @@ class Location extends Element
         parent::afterSave($isNew);
     }
 
+    public function beforeDelete(): bool
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+        $this->rememberScopedBlackouts();
+
+        return true;
+    }
+
     public function afterDelete(): void
     {
         // Only a hard delete removes the data. A soft delete keeps it for a
         // restore; Craft's garbage collection cascades it later (#197).
         if ($this->hardDelete) {
             LocationRecord::findOne($this->id)?->delete();
-            // The blackout scope rows cascade with it (#202).
-            \anvildev\booked\Booked::getInstance()?->getBlackoutDate()->deactivateLostScopes();
         }
+        $this->deactivateLostBlackouts();
         parent::afterDelete();
     }
 }

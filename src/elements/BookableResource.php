@@ -27,6 +27,7 @@ use craft\elements\User;
  */
 class BookableResource extends Element
 {
+    use \anvildev\booked\elements\traits\ScopesBlackoutDates;
     use HasEnabledStatus;
     use HasElementPermissions;
 
@@ -188,6 +189,8 @@ class BookableResource extends Element
             return false;
         }
 
+        $this->rememberScopedBlackouts();
+
         return true;
     }
 
@@ -208,10 +211,7 @@ class BookableResource extends Element
 
     public function afterDelete(): void
     {
-        if ($this->hardDelete) {
-            // The blackout scope rows cascade with it (#202).
-            Booked::getInstance()?->getBlackoutDate()->deactivateLostScopes();
-        }
+        $this->deactivateLostBlackouts();
         parent::afterDelete();
     }
 }

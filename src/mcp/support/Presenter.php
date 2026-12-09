@@ -244,6 +244,9 @@ final class Presenter
             'locationIds' => $blackout->getLocationIds(),
             'employeeIds' => $blackout->getEmployeeIds(),
             'isActive' => $blackout->isActive,
+            // An empty list here means "all", unless its ids were deleted for good (#202).
+            'locationsDeleted' => $blackout->isScopeLost('locationIds'),
+            'employeesDeleted' => $blackout->isScopeLost('employeeIds'),
         ];
     }
 

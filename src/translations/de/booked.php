@@ -791,6 +791,7 @@ return [
     'labels.dateCreated' => 'Erstellt',
     'labels.untitled' => 'Unbenannt',
     'labels.allLocations' => 'Alle Standorte',
+    'labels.scopeDeleted' => 'Gelöscht',
     'labels.allEmployees' => 'Alle Mitarbeiter',
     'labels.working' => 'Arbeitstag',
     'labels.start' => 'Beginn',

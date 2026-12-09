@@ -790,6 +790,7 @@ return [
     'labels.dateCreated' => 'Fecha de creación',
     'labels.untitled' => 'Sin título',
     'labels.allLocations' => 'Todas las ubicaciones',
+    'labels.scopeDeleted' => 'Eliminado',
     'labels.allEmployees' => 'Todos los empleados',
     'labels.working' => 'Laborable',
     'labels.start' => 'Inicio',

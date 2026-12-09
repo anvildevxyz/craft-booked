@@ -35,6 +35,20 @@ class m261208_000000_add_blackout_scope_flags extends Migration
             }
         }
 
+        // A blackout that lost its scope before this fix is global now and
+        // cannot be told from one saved as global. List them for a check.
+        $unscoped = (new Query())
+            ->select(['id'])
+            ->from($table)
+            ->where(['isActive' => true, 'locationScoped' => false, 'employeeScoped' => false, 'resourceScoped' => false])
+            ->column();
+        if ($unscoped) {
+            $message = 'Active blackout dates with no location, employee or resource (they close everything): '
+                . implode(', ', $unscoped) . '. Check that they are meant to be global (#202).';
+            echo '    > ' . $message . "\n";
+            \Craft::warning($message, __METHOD__);
+        }
+
         return true;
     }
 

@@ -790,6 +790,7 @@ return [
     'labels.dateCreated' => '作成日',
     'labels.untitled' => '無題',
     'labels.allLocations' => 'すべての場所',
+    'labels.scopeDeleted' => '削除済み',
     'labels.allEmployees' => 'すべての従業員',
     'labels.working' => '勤務',
     'labels.start' => '開始',

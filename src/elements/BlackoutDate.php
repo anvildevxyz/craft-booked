@@ -170,13 +170,20 @@ class BlackoutDate extends Element
             'dateRange' => Html::encode($this->getFormattedDateRange()),
             'location' => ($locs = $this->getLocations())
                 ? implode(', ', array_map(fn($loc) => Html::encode($loc->title), $locs))
-                : Html::tag('span', Craft::t('booked', 'labels.allLocations'), ['class' => 'light']),
+                : $this->emptyScopeHtml('locationIds', 'labels.allLocations'),
             'employee' => ($emps = $this->getEmployees())
                 ? implode(', ', array_map(fn($emp) => Html::encode($emp->title), $emps))
-                : Html::tag('span', Craft::t('booked', 'labels.allEmployees'), ['class' => 'light']),
+                : $this->emptyScopeHtml('employeeIds', 'labels.allEmployees'),
             'duration' => Html::encode(($d = $this->getDurationDays()) . ' ' . ($d == 1 ? Craft::t('booked', 'labels.day') : Craft::t('booked', 'labels.days'))),
             default => parent::attributeHtml($attribute),
         };
+    }
+
+    private function emptyScopeHtml(string $scope, string $allLabel): string
+    {
+        return $this->isScopeLost($scope)
+            ? Html::tag('span', Craft::t('booked', 'labels.scopeDeleted'), ['class' => 'error'])
+            : Html::tag('span', Craft::t('booked', $allLabel), ['class' => 'light']);
     }
 
     protected function cpEditUrl(): ?string
@@ -221,10 +228,17 @@ class BlackoutDate extends Element
         $record->startDate = $this->startDate;
         $record->endDate = $this->endDate;
         $record->isActive = $this->isActive;
+        // A duplicate keeps the scope of its source; Craft does not copy it.
+        if ($isNew && $this->duplicateOf instanceof self) {
+            $this->locationIds ??= $this->duplicateOf->getLocationIds();
+            $this->employeeIds ??= $this->duplicateOf->getEmployeeIds();
+            $this->resourceIds ??= $this->duplicateOf->getResourceIds();
+        }
         // Remember which scope it has, so a lost scope does not read as "all" (#202).
-        foreach (['locationIds' => 'locationScoped', 'employeeIds' => 'employeeScoped', 'resourceIds' => 'resourceScoped'] as $ids => $flag) {
+        // The form cannot show a lost scope and posts it empty: that keeps it lost.
+        foreach (self::SCOPE_FLAGS as $ids => $flag) {
             if ($this->$ids !== null) {
-                $record->$flag = !empty($this->$ids);
+                $record->$flag = !empty($this->$ids) || (!$isNew && $this->isScopeLost($ids));
             }
         }
 
@@ -304,6 +318,42 @@ class BlackoutDate extends Element
         return (new \DateTime($this->startDate))->diff(new \DateTime($this->endDate))->days + 1;
     }
 
+    private const SCOPE_FLAGS = ['locationIds' => 'locationScoped', 'employeeIds' => 'employeeScoped', 'resourceIds' => 'resourceScoped'];
+
+    /**
+     * Whether this scope (locationIds, employeeIds or resourceIds) had ids that
+     * were all deleted for good (#202). Such a scope closes nothing, not "all".
+     */
+    public function isScopeLost(string $scope): bool
+    {
+        if (!$this->id || !isset(self::SCOPE_FLAGS[$scope])) {
+            return false;
+        }
+        $this->_scopeFlags ??= (new \craft\db\Query())
+            ->select(array_values(self::SCOPE_FLAGS))
+            ->from('{{%booked_blackout_dates}}')
+            ->where(['id' => $this->id])
+            ->one() ?: [];
+
+        $table = ['locationIds' => 'locations', 'employeeIds' => 'employees', 'resourceIds' => 'resources'][$scope];
+        $column = substr($scope, 0, -3) . 'Id';
+
+        return !empty($this->_scopeFlags[self::SCOPE_FLAGS[$scope]])
+            && $this->storedScopeIds("{{%booked_blackout_dates_{$table}}}", $column) === [];
+    }
+
+    /** @var array<string, mixed>|null */
+    private ?array $_scopeFlags = null;
+
+    /** @return int[] The resources of the scope: the ones set for the next save, else the stored ones. */
+    public function getResourceIds(): array
+    {
+        return match (true) {
+            $this->resourceIds !== null => array_map('intval', $this->resourceIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_resources}}', 'resourceId'),
+        };
+    }
+
     /** @return int[] The locations of the scope: the ones set for the next save, else the stored ones. */
     public function getLocationIds(): array
     {
@@ -357,9 +407,7 @@ class BlackoutDate extends Element
     /** @return BookableResource[] */
     public function getResources(): array
     {
-        $ids = $this->resourceIds ?? ($this->id
-            ? (new \craft\db\Query())->select(['resourceId'])->from('{{%booked_blackout_dates_resources}}')->where(['blackoutDateId' => $this->id])->column()
-            : []);
+        $ids = $this->getResourceIds();
 
         return $ids ? BookableResource::find()->siteId('*')->status(null)->id($ids)->all() : [];
     }
