@@ -32,6 +32,9 @@ class ResourceService extends Component
     /** @var array<string, true> Resource locks this request holds */
     private array $heldLocks = [];
 
+    /** @var array<int, true> Services whose resource locks acquireLocks() took in this request */
+    private array $lockedServices = [];
+
     /** @var array<int, ResourceRequirement[]> Requirements per service, for this request (#181) */
     private array $requirementsCache = [];
 
@@ -95,9 +98,8 @@ class ResourceService extends Component
      * request (#181): a month of availability asks for them on every day.
      *
      * @param bool $fresh Read the saved state and refresh the memo. The booking
-     *   path does this inside its locks, so a change that another request
-     *   committed before counts. A change saved at the same time is not locked
-     *   out: setRequirementsForService() takes no locks.
+     *   path does this inside its locks; claimUnits() reads them again with a
+     *   lock on the service row (#206).
      * @return ResourceRequirement[]
      */
     public function getRequirements(?int $serviceId, bool $fresh = false): array
@@ -161,6 +163,11 @@ class ResourceService extends Component
      * new units at once. Otherwise a room added to a service that already has
      * bookings would look free at those times.
      *
+     * It locks the service row, so a booking that is being saved commits first
+     * and gets its units too, and a new booking waits for the change (#206).
+     * Call it outside a transaction: a snapshot from before the wait would
+     * miss that booking.
+     *
      * @param array<array{resourceId: int|string, quantity?: int|string, perSeat?: bool|string}> $rows
      */
     public function setRequirementsForService(int $serviceId, array $rows): void
@@ -180,10 +187,21 @@ class ResourceService extends Component
         if ($requirements == $this->getRequirements($serviceId, true)) {
             return;
         }
+        if (Craft::$app->getDb()->getTransaction() !== null) {
+            Craft::warning("setRequirementsForService({$serviceId}) runs inside a transaction: its back-fill can miss a booking that commits meanwhile (#206)", __METHOD__);
+        }
         $this->clearRequirementsCache();
 
         $transaction = Craft::$app->getDb()->beginTransaction();
         try {
+            // First statement: wait for the bookings of this service that are
+            // being saved, so the reads below see them (#206).
+            $this->lockServiceRows([$serviceId], true);
+            if ($requirements == $this->getRequirements($serviceId, true)) {
+                $transaction->commit();
+                return;
+            }
+
             ServiceResourceRecord::deleteAll(['serviceId' => $serviceId]);
             foreach ($requirements as $sortOrder => $requirement) {
                 $record = new ServiceResourceRecord();
@@ -206,6 +224,8 @@ class ResourceService extends Component
                 $this->writeUnits((int)$row['id'], $requirements, (int)$row['quantity']);
             }
             $transaction->commit();
+            // The reads above filled the memo with the old requirements.
+            $this->clearRequirementsCache();
         } catch (\Throwable $e) {
             $transaction->rollBack();
             throw $e;
@@ -238,8 +258,69 @@ class ResourceService extends Component
             $this->heldLocks[$key] = true;
             $taken[] = $key;
         }
+        if ($serviceId) {
+            $this->lockedServices[$serviceId] = true;
+        }
 
         return $taken;
+    }
+
+    /**
+     * Lock the row of each service for the rest of the current transaction:
+     * shared for a booking, exclusive for a requirement change (#206).
+     * Bookings do not wait for each other; a requirement change waits for the
+     * bookings that are being saved, and they wait for it. The database frees
+     * the locks at the commit.
+     *
+     * @param int[] $serviceIds Locked in id order, so two callers cannot deadlock
+     */
+    private function lockServiceRows(array $serviceIds, bool $exclusive): void
+    {
+        $serviceIds = array_values(array_unique(array_filter(array_map('intval', $serviceIds))));
+        sort($serviceIds);
+        $db = Craft::$app->getDb();
+        foreach ($serviceIds as $serviceId) {
+            $db->createCommand('SELECT [[id]] FROM {{%booked_services}} WHERE [[id]] = :id ' . $this->lockClause($exclusive), [':id' => $serviceId])
+                ->queryScalar();
+        }
+    }
+
+    private function lockClause(bool $exclusive): string
+    {
+        if ($exclusive) {
+            return 'FOR UPDATE';
+        }
+
+        return Craft::$app->getDb()->getIsPgsql() ? 'FOR SHARE' : 'LOCK IN SHARE MODE';
+    }
+
+    /**
+     * The requirements as committed now, with a locking read. A plain read in
+     * a MySQL transaction can return the snapshot from its first read, from
+     * before a requirement change that committed meanwhile.
+     *
+     * @return ResourceRequirement[]
+     */
+    private function readRequirementsLocked(int $serviceId): array
+    {
+        $query = (new Query())
+            ->select(['resourceId', 'quantity', 'perSeat'])
+            ->from(ServiceResourceRecord::tableName())
+            ->where(['serviceId' => $serviceId])
+            ->orderBy(['sortOrder' => SORT_ASC, 'id' => SORT_ASC])
+            ->createCommand();
+        // setSql() drops the bound values, so build the locking command anew.
+        $rows = Craft::$app->getDb()
+            ->createCommand($query->getSql() . ' ' . $this->lockClause(false), $query->params)
+            ->queryAll();
+
+        $requirements = array_map(
+            fn(array $row) => new ResourceRequirement((int)$row['resourceId'], (int)$row['quantity'], (bool)$row['perSeat']),
+            $rows,
+        );
+        unset($this->resourceOnlyCache[$serviceId]);
+
+        return $this->requirementsCache[$serviceId] = $requirements;
     }
 
     /** @param string[] $keys */
@@ -248,6 +329,9 @@ class ResourceService extends Component
         foreach (array_reverse($keys) as $key) {
             Booked::getInstance()->mutex->get()->release($key);
             unset($this->heldLocks[$key]);
+        }
+        if ($this->heldLocks === []) {
+            $this->lockedServices = [];
         }
     }
 
@@ -599,12 +683,42 @@ class ResourceService extends Component
         }
 
         // Event dates do not use resources (#158).
-        $requirements = $reservation->eventDateId ? [] : $this->getRequirements($reservation->serviceId, true);
+        $requirements = $reservation->eventDateId || !$reservation->serviceId ? [] : $this->requirementsForClaim($reservation, $previous);
         if ($requirements && ($moved || $grown) && !$reservation->skipResourceCheck && !$this->canHold($reservation)) {
             throw new BookingConflictException(Craft::t('booked', 'booking.resourceUnavailable'));
         }
 
         $this->writeUnits((int)$reservation->id, $requirements, (int)$reservation->quantity);
+    }
+
+    /**
+     * The requirements to claim, read so that a requirement change cannot
+     * pass this booking (#206): its service row (and the old one, after a
+     * move) stays share-locked until the booking commits, and the read sees
+     * a change that committed before.
+     *
+     * @return ResourceRequirement[]
+     * @throws BookingConflictException When the requirements changed after acquireLocks() locked their resources
+     */
+    private function requirementsForClaim(Reservation $reservation, ?array $previous): array
+    {
+        $serviceId = (int)$reservation->serviceId;
+        if (Craft::$app->getDb()->getTransaction() === null) {
+            return $this->getRequirements($serviceId, true);
+        }
+
+        $this->lockServiceRows([$serviceId, (int)($previous['serviceId'] ?? 0)], false);
+        $requirements = $this->readRequirementsLocked($serviceId);
+
+        if (isset($this->lockedServices[$serviceId]) && array_diff(
+            self::lockKeysFor(array_map(fn(ResourceRequirement $r) => $r->resourceId, $requirements)),
+            array_keys($this->heldLocks),
+        )) {
+            // A room was added after acquireLocks(): its lock is not held here.
+            throw new BookingConflictException(Craft::t('booked', 'booking.systemBusy'));
+        }
+
+        return $requirements;
     }
 
     /** Whether the resources have room for a reservation, besides the units it already holds. */
