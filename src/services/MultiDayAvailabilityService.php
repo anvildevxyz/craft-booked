@@ -159,6 +159,10 @@ class MultiDayAvailabilityService extends Component
             : $endDate;
 
         $allDates = self::getDatesInRange($bufferedStart, $bufferedEnd);
+        // No dates (unreadable, or the end before the start): nothing was checked.
+        if ($allDates === []) {
+            return false;
+        }
 
         $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
         foreach ($allDates as $date) {

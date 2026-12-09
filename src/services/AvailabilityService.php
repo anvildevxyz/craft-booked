@@ -1329,7 +1329,7 @@ class AvailabilityService extends Component
         ?int $employeeId = null,
         ?int $locationId = null,
     ): array {
-        if (DateHelper::datesInRange($startDate, $startDate) === [] || DateHelper::datesInRange($endDate, $endDate) === []) {
+        if (!DateHelper::isValidDate($startDate) || !DateHelper::isValidDate($endDate)) {
             Craft::warning("Invalid date format in getAvailabilitySummary: {$startDate} to {$endDate}", __METHOD__);
             return [];
         }

@@ -34,15 +34,17 @@ class DateHelper
      * the last date when it crosses the spring DST change in the hour that
      * the change skips.
      *
+     * The dates are read as before (any form DateTime reads, such as
+     * 2026-3-5); use isValidDate() to accept only real Y-m-d dates.
+     *
      * @param int|null $maxDays Stop after this many dates
-     * @return string[] Empty when a date is not Y-m-d or the end is before the start
+     * @return string[] Empty when a date cannot be read or the end is before the start
      */
     public static function datesInRange(string $startDate, string $endDate, ?int $maxDays = null): array
     {
-        $utc = new \DateTimeZone('UTC');
-        $current = \DateTimeImmutable::createFromFormat('!Y-m-d', $startDate, $utc);
-        $end = \DateTimeImmutable::createFromFormat('!Y-m-d', $endDate, $utc);
-        if (!$current || !$end || $current->format('Y-m-d') !== $startDate || $end->format('Y-m-d') !== $endDate) {
+        $current = self::utcMidnight($startDate);
+        $end = self::utcMidnight($endDate);
+        if (!$current || !$end) {
             return [];
         }
 
@@ -53,6 +55,29 @@ class DateHelper
         }
 
         return $dates;
+    }
+
+    /** Whether $date is a real date written as Y-m-d (2031-02-30 is not). */
+    public static function isValidDate(string $date): bool
+    {
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
+    }
+
+    /** The calendar day of $date, at midnight UTC; null when DateTime cannot read it. */
+    private static function utcMidnight(string $date): ?\DateTimeImmutable
+    {
+        if (trim($date) === '') {
+            return null;
+        }
+        try {
+            $day = (new \DateTimeImmutable($date))->format('Y-m-d');
+        } catch (\Exception) {
+            return null;
+        }
+
+        return new \DateTimeImmutable($day, new \DateTimeZone('UTC'));
     }
 
     /** ISO day of the week (1 = Monday ... 7 = Sunday) of a Y-m-d date. */

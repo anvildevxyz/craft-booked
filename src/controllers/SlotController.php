@@ -340,7 +340,7 @@ class SlotController extends Controller
             throw new BadRequestHttpException(Craft::t('booked', 'booking.invalidDate'));
         }
 
-        if (DateHelper::datesInRange($startDate, $startDate) === [] || DateHelper::datesInRange($endDate, $endDate) === []) {
+        if (!DateHelper::isValidDate($startDate) || !DateHelper::isValidDate($endDate)) {
             throw new BadRequestHttpException(Craft::t('booked', 'booking.invalidDate'));
         }
 
