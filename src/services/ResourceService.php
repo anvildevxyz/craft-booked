@@ -95,9 +95,9 @@ class ResourceService extends Component
      * request (#181): a month of availability asks for them on every day.
      *
      * @param bool $fresh Read the saved state and refresh the memo. The booking
-     *   path does this inside its locks, so a change that another request
-     *   committed before counts. A change saved at the same time is not locked
-     *   out: setRequirementsForService() takes no locks.
+     *   path does this inside its locks. setRequirementsForService() takes the
+     *   same service lock, so the requirements stay the same until the
+     *   booking commits (#206).
      * @return ResourceRequirement[]
      */
     public function getRequirements(?int $serviceId, bool $fresh = false): array
@@ -161,6 +161,10 @@ class ResourceService extends Component
      * new units at once. Otherwise a room added to a service that already has
      * bookings would look free at those times.
      *
+     * It waits for the service lock, so a booking that is being saved commits
+     * first and gets its units too (#206). Call it outside a transaction: a
+     * snapshot from before the wait would miss that booking.
+     *
      * @param array<array{resourceId: int|string, quantity?: int|string, perSeat?: bool|string}> $rows
      */
     public function setRequirementsForService(int $serviceId, array $rows): void
@@ -177,11 +181,23 @@ class ResourceService extends Component
             }
         }
         $requirements = array_values($requirements);
-        if ($requirements == $this->getRequirements($serviceId, true)) {
-            return;
-        }
-        $this->clearRequirementsCache();
 
+        // Wait for the bookings of this service that are being saved: the
+        // back-fill below must see them (#206).
+        $locks = $this->takeLocks([self::serviceLockKey($serviceId)], []);
+        try {
+            if ($requirements != $this->getRequirements($serviceId, true)) {
+                $this->clearRequirementsCache();
+                $this->replaceRequirements($serviceId, $requirements);
+            }
+        } finally {
+            $this->releaseLocks($locks);
+        }
+    }
+
+    /** @param ResourceRequirement[] $requirements */
+    private function replaceRequirements(int $serviceId, array $requirements): void
+    {
         $transaction = Craft::$app->getDb()->beginTransaction();
         try {
             ServiceResourceRecord::deleteAll(['serviceId' => $serviceId]);
@@ -226,8 +242,32 @@ class ResourceService extends Component
      */
     public function acquireLocks(?int $serviceId): array
     {
-        $taken = [];
-        foreach (self::lockKeysFor(array_map(fn(ResourceRequirement $r) => $r->resourceId, $this->getRequirements($serviceId, true))) as $key) {
+        // The service lock first: setRequirementsForService() takes it too, so
+        // the requirements cannot change between this read and the commit (#206).
+        $taken = $serviceId ? $this->takeLocks([self::serviceLockKey($serviceId)], []) : [];
+
+        $resourceIds = array_map(fn(ResourceRequirement $r) => $r->resourceId, $this->getRequirements($serviceId, true));
+
+        return $this->takeLocks(self::lockKeysFor($resourceIds), $taken);
+    }
+
+    /** The lock that a booking and a requirement change of one service share (#206). */
+    public static function serviceLockKey(int $serviceId): string
+    {
+        return "booked-service-{$serviceId}";
+    }
+
+    /**
+     * Take each lock that this request does not hold yet.
+     *
+     * @param string[] $keys
+     * @param string[] $taken Locks this call already took; released with the rest on failure
+     * @return string[] $taken plus the keys taken now
+     * @throws BookingConflictException When a lock stays busy
+     */
+    private function takeLocks(array $keys, array $taken): array
+    {
+        foreach ($keys as $key) {
             if (isset($this->heldLocks[$key])) {
                 continue;
             }
