@@ -790,6 +790,7 @@ return [
     'labels.dateCreated' => 'Aangemaakt',
     'labels.untitled' => 'Naamloos',
     'labels.allLocations' => 'Alle locaties',
+    'labels.scopeDeleted' => 'Verwijderd',
     'labels.allEmployees' => 'Alle medewerkers',
     'labels.working' => 'Werkend',
     'labels.start' => 'Start',

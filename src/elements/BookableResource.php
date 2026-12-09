@@ -27,6 +27,7 @@ use craft\elements\User;
  */
 class BookableResource extends Element
 {
+    use \anvildev\booked\elements\traits\ScopesBlackoutDates;
     use HasEnabledStatus;
     use HasElementPermissions;
 
@@ -188,6 +189,8 @@ class BookableResource extends Element
             return false;
         }
 
+        $this->rememberScopedBlackouts();
+
         return true;
     }
 
@@ -204,5 +207,11 @@ class BookableResource extends Element
         $record->save(false);
 
         parent::afterSave($isNew);
+    }
+
+    public function afterDelete(): void
+    {
+        $this->deactivateLostBlackouts();
+        parent::afterDelete();
     }
 }

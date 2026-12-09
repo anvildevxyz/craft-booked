@@ -99,7 +99,7 @@ use yii\base\Event;
  */
 class Booked extends Plugin
 {
-    public string $schemaVersion = '1.7.0';
+    public string $schemaVersion = '1.7.1';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 
@@ -1283,6 +1283,8 @@ class Booked extends Plugin
                 /** @var \craft\services\Gc $gc */
                 $gc = $event->sender;
                 $gc->deleteOrphanedFieldLayouts(\anvildev\booked\elements\Reservation::class, '{{%booked_services}}', 'reservationFieldLayoutId');
+                // GC hard-deleted elements with SQL, so blackout scopes may be gone (#202).
+                $this->getBlackoutDate()->deactivateLostScopes();
 
                 $results = $this->getMaintenance()->runAll();
                 $total = array_sum(array_filter($results, 'is_int'));

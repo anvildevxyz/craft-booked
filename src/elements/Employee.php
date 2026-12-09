@@ -16,6 +16,7 @@ use craft\helpers\Html;
 
 class Employee extends Element
 {
+    use \anvildev\booked\elements\traits\ScopesBlackoutDates;
     use HasEnabledStatus;
     use HasWeeklySchedule;
 
@@ -221,6 +222,16 @@ class Employee extends Element
         parent::afterSave($isNew);
     }
 
+    public function beforeDelete(): bool
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+        $this->rememberScopedBlackouts();
+
+        return true;
+    }
+
     public function afterDelete(): void
     {
         // Only a hard delete removes the data. A soft delete keeps it for a
@@ -229,7 +240,7 @@ class Employee extends Element
             EmployeeRecord::findOne($this->id)?->delete();
             \Craft::$app->db->createCommand()->delete('{{%booked_employee_managers}}', ['or', ['employeeId' => $this->id], ['managedEmployeeId' => $this->id]])->execute();
         }
-
+        $this->deactivateLostBlackouts();
         parent::afterDelete();
     }
 
