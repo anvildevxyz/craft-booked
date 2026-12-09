@@ -30,6 +30,8 @@ trait ToolResponseTrait
      */
     private function guard(\Closure $fn): array
     {
+        // The stdio server runs every tool call in one process: start each one fresh (#181).
+        Booked::getInstance()?->clearResourceMemos();
         try {
             /** @var array<string, mixed> $result */
             $result = Presenter::jsonSafe($fn());

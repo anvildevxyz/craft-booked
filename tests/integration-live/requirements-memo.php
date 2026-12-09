@@ -108,8 +108,9 @@ try {
     ])->execute();
     $check('a fresh read sees it', count($resources->getRequirements($plain->id, true)) === 1);
     $db->createCommand()->delete('{{%booked_service_resources}}', ['serviceId' => $plain->id])->execute();
-    $keys = $resources->acquireLocks((int)$rental->id);
-    $resources->releaseLocks($keys);
+    $check('the memo now holds no requirement', $resources->getRequirements($plain->id, true) === [] && $resources->getRequirements($plain->id) === []);
+    // Fill the resource-only memo with the old answer (no requirements: false).
+    $resources->isResourceOnlyService($plain->id);
     $db->createCommand()->insert('{{%booked_service_resources}}', [
         'serviceId' => $plain->id, 'resourceId' => $room->id, 'quantity' => 1, 'perSeat' => false, 'sortOrder' => 0,
         'dateCreated' => date('Y-m-d H:i:s'), 'dateUpdated' => date('Y-m-d H:i:s'), 'uid' => \craft\helpers\StringHelper::UUID(),
@@ -117,6 +118,13 @@ try {
     $keys = $resources->acquireLocks((int)$plain->id);
     $check('acquireLocks() locks the room that another request added', $keys !== [], $keys);
     $resources->releaseLocks($keys);
+    $check('the resource-only answer is fresh too', $resources->isResourceOnlyService($plain->id, true));
+
+    echo "A long-running process starts each MCP call or job fresh\n";
+    $db->createCommand()->delete('{{%booked_service_resources}}', ['serviceId' => $plain->id])->execute();
+    $stale = count($resources->getRequirements($plain->id));
+    $plugin->clearResourceMemos();
+    $check('clearResourceMemos() drops the old answer', $stale === 1 && $resources->getRequirements($plain->id) === []);
 } catch (\Throwable $e) {
     $check('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
 } finally {

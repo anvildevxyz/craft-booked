@@ -40,7 +40,8 @@ class ResourceService extends Component
 
     /**
      * Forget the memoized requirements and resource-only answers. Call it when
-     * requirements, resources or the employees of a service change.
+     * requirements, resources or the employees of a service change, and at the
+     * start of each request in a long-running process (Booked::clearResourceMemos()).
      */
     public function clearRequirementsCache(): void
     {
@@ -94,7 +95,9 @@ class ResourceService extends Component
      * request (#181): a month of availability asks for them on every day.
      *
      * @param bool $fresh Read the saved state and refresh the memo. The booking
-     *   path does this inside its locks, so another request's change counts.
+     *   path does this inside its locks, so a change that another request
+     *   committed before counts. A change saved at the same time is not locked
+     *   out: setRequirementsForService() takes no locks.
      * @return ResourceRequirement[]
      */
     public function getRequirements(?int $serviceId, bool $fresh = false): array
@@ -105,6 +108,8 @@ class ResourceService extends Component
         if (!$fresh && isset($this->requirementsCache[$serviceId])) {
             return $this->requirementsCache[$serviceId];
         }
+        // The resource-only answer depends on the requirements.
+        unset($this->resourceOnlyCache[$serviceId]);
 
         return $this->requirementsCache[$serviceId] = array_map(
             fn(array $row) => new ResourceRequirement((int)$row['resourceId'], (int)$row['quantity'], (bool)$row['perSeat']),
@@ -130,10 +135,13 @@ class ResourceService extends Component
      * A service that requires resources and has no enabled employee. It books
      * without staff, so it is employee-less even without a service schedule.
      */
-    public function isResourceOnlyService(?int $serviceId): bool
+    public function isResourceOnlyService(?int $serviceId, bool $fresh = false): bool
     {
         if (!$serviceId) {
             return false;
+        }
+        if ($fresh) {
+            $this->getRequirements($serviceId, true);
         }
 
         return $this->resourceOnlyCache[$serviceId] ??= $this->hasRequirements($serviceId)
