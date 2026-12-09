@@ -1274,10 +1274,19 @@ class Booked extends Plugin
             }
         );
 
+        // The memoized requirements and resource-only answers (#181) depend on
+        // services, resources and the enabled employees of a service.
+        foreach ([\anvildev\booked\elements\Employee::class, \anvildev\booked\elements\BookableResource::class, \anvildev\booked\elements\Service::class] as $class) {
+            foreach ([\craft\base\Element::EVENT_AFTER_SAVE, \craft\base\Element::EVENT_AFTER_DELETE, \craft\base\Element::EVENT_AFTER_RESTORE] as $name) {
+                Event::on($class, $name, fn() => $this->getResources()->clearRequirementsCache());
+            }
+        }
+
         Event::on(
             \craft\services\Gc::class,
             \craft\services\Gc::EVENT_RUN,
             function(\yii\base\Event $event) {
+                $this->getResources()->clearRequirementsCache();
                 // GC hard-deletes trashed services with SQL, without afterDelete(),
                 // so their reservation field layouts would stay (#197).
                 /** @var \craft\services\Gc $gc */

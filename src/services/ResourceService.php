@@ -32,6 +32,22 @@ class ResourceService extends Component
     /** @var array<string, true> Resource locks this request holds */
     private array $heldLocks = [];
 
+    /** @var array<int, ResourceRequirement[]> Requirements per service, for this request (#181) */
+    private array $requirementsCache = [];
+
+    /** @var array<int, bool> Whether a service books without staff, for this request (#181) */
+    private array $resourceOnlyCache = [];
+
+    /**
+     * Forget the memoized requirements and resource-only answers. Call it when
+     * requirements, resources or the employees of a service change.
+     */
+    public function clearRequirementsCache(): void
+    {
+        $this->requirementsCache = [];
+        $this->resourceOnlyCache = [];
+    }
+
     /**
      * Count the bookings that hold units of a resource today or later.
      * A multi-day booking counts until its last day.
@@ -74,18 +90,23 @@ class ResourceService extends Component
     // =========================================================================
 
     /**
-     * The resources a service requires, in their CP order. Not memoized: the
-     * booking path reads it inside its mutex and must see the saved state.
+     * The resources a service requires, in their CP order. Memoized for the
+     * request (#181): a month of availability asks for them on every day.
      *
+     * @param bool $fresh Read the saved state and refresh the memo. The booking
+     *   path does this inside its locks, so another request's change counts.
      * @return ResourceRequirement[]
      */
-    public function getRequirements(?int $serviceId): array
+    public function getRequirements(?int $serviceId, bool $fresh = false): array
     {
         if (!$serviceId) {
             return [];
         }
+        if (!$fresh && isset($this->requirementsCache[$serviceId])) {
+            return $this->requirementsCache[$serviceId];
+        }
 
-        return array_map(
+        return $this->requirementsCache[$serviceId] = array_map(
             fn(array $row) => new ResourceRequirement((int)$row['resourceId'], (int)$row['quantity'], (bool)$row['perSeat']),
             (new Query())
                 ->select(['resourceId', 'quantity', 'perSeat'])
@@ -111,13 +132,17 @@ class ResourceService extends Component
      */
     public function isResourceOnlyService(?int $serviceId): bool
     {
-        return $this->hasRequirements($serviceId)
+        if (!$serviceId) {
+            return false;
+        }
+
+        return $this->resourceOnlyCache[$serviceId] ??= $this->hasRequirements($serviceId)
             && (int)Employee::find()->siteId('*')->serviceId($serviceId)->enabled()->count() === 0;
     }
 
     public function hasRequirements(?int $serviceId): bool
     {
-        return $serviceId !== null && ServiceResourceRecord::find()->where(['serviceId' => $serviceId])->exists();
+        return $serviceId !== null && $this->getRequirements($serviceId) !== [];
     }
 
     /**
@@ -144,9 +169,10 @@ class ResourceService extends Component
             }
         }
         $requirements = array_values($requirements);
-        if ($requirements == $this->getRequirements($serviceId)) {
+        if ($requirements == $this->getRequirements($serviceId, true)) {
             return;
         }
+        $this->clearRequirementsCache();
 
         $transaction = Craft::$app->getDb()->beginTransaction();
         try {
@@ -193,7 +219,7 @@ class ResourceService extends Component
     public function acquireLocks(?int $serviceId): array
     {
         $taken = [];
-        foreach (self::lockKeysFor(array_map(fn(ResourceRequirement $r) => $r->resourceId, $this->getRequirements($serviceId))) as $key) {
+        foreach (self::lockKeysFor(array_map(fn(ResourceRequirement $r) => $r->resourceId, $this->getRequirements($serviceId, true))) as $key) {
             if (isset($this->heldLocks[$key])) {
                 continue;
             }
@@ -565,7 +591,7 @@ class ResourceService extends Component
         }
 
         // Event dates do not use resources (#158).
-        $requirements = $reservation->eventDateId ? [] : $this->getRequirements($reservation->serviceId);
+        $requirements = $reservation->eventDateId ? [] : $this->getRequirements($reservation->serviceId, true);
         if ($requirements && ($moved || $grown) && !$reservation->skipResourceCheck && !$this->canHold($reservation)) {
             throw new BookingConflictException(Craft::t('booked', 'booking.resourceUnavailable'));
         }
@@ -576,7 +602,7 @@ class ResourceService extends Component
     /** Whether the resources have room for a reservation, besides the units it already holds. */
     public function canHold(Reservation $reservation): bool
     {
-        if ($reservation->eventDateId || empty($requirements = $this->getRequirements($reservation->serviceId))) {
+        if ($reservation->eventDateId || empty($requirements = $this->getRequirements($reservation->serviceId, true))) {
             return true;
         }
 
