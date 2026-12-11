@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.2 - 2026-12-11
 
 ### Security
 - Fixed an SQL injection that needed no login. The booking hold (`slot/create-lock`) and the waitlist form (`waitlist/join-waitlist`) gave the `serviceId` request value to `Service::findOne()` without a cast. An array value then set element-query properties such as `where` and `orderBy`, which go into the SQL as raw SQL. All versions up to 1.11.1 are affected, and an update of Craft does not fix it. Every ID that a front-end action reads from the request must now be one positive integer, or the action refuses it ([#210](https://github.com/anvildevxyz/craft-booked/issues/210)).
