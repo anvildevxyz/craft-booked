@@ -3,6 +3,7 @@
 namespace anvildev\booked\controllers;
 
 use anvildev\booked\Booked;
+use anvildev\booked\controllers\traits\BookingHelpersTrait;
 use anvildev\booked\controllers\traits\JsonResponseTrait;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Schedule;
@@ -18,6 +19,7 @@ use yii\web\NotFoundHttpException;
  */
 class EmployeeScheduleController extends Controller
 {
+    use BookingHelpersTrait;
     use JsonResponseTrait;
 
     public function beforeAction($action): bool
@@ -102,16 +104,15 @@ class EmployeeScheduleController extends Controller
     {
         $this->requireAcceptsJson();
 
-        $employeeId = Craft::$app->request->getParam('employeeId');
+        $rawEmployeeId = Craft::$app->request->getParam('employeeId');
 
-        if (!$employeeId) {
+        if ($rawEmployeeId === null || $rawEmployeeId === '') {
             $employee = $this->getEmployeeForCurrentUser();
             if (!$employee) {
                 return $this->jsonError(Craft::t('booked', 'employeeSchedule.notLinked'));
             }
-            $employeeId = $employee->id;
         } else {
-            $employee = Employee::find()->siteId('*')->id($employeeId)->status(null)->one();
+            $employee = $this->findEmployee($rawEmployeeId);
             if (!$employee) {
                 return $this->jsonError(Craft::t('booked', 'errors.employeeNotFound'));
             }
@@ -128,7 +129,7 @@ class EmployeeScheduleController extends Controller
                 'startDate' => $s->startDate,
                 'endDate' => $s->endDate,
                 'enabled' => $s->enabled,
-            ], Booked::getInstance()->getScheduleAssignment()->getSchedulesForEmployee((int)$employeeId)),
+            ], Booked::getInstance()->getScheduleAssignment()->getSchedulesForEmployee($employee->id)),
         ]);
     }
 
@@ -138,10 +139,8 @@ class EmployeeScheduleController extends Controller
         $this->requireAcceptsJson();
 
         $request = Craft::$app->request;
-        $scheduleId = $request->getBodyParam('id');
-        $employeeId = $request->getRequiredBodyParam('employeeId');
-
-        $employee = Employee::find()->siteId('*')->id($employeeId)->status(null)->one();
+        $rawScheduleId = $request->getBodyParam('id');
+        $employee = $this->findEmployee($request->getRequiredBodyParam('employeeId'));
         if (!$employee) {
             return $this->jsonError(Craft::t('booked', 'errors.employeeNotFound'));
         }
@@ -151,8 +150,9 @@ class EmployeeScheduleController extends Controller
 
         $scheduleAssignment = Booked::getInstance()->getScheduleAssignment();
 
-        if ($scheduleId) {
-            $schedule = Schedule::find()->siteId('*')->id($scheduleId)->status(null)->one();
+        $isNew = $rawScheduleId === null || $rawScheduleId === '' || $rawScheduleId === '0' || $rawScheduleId === 0;
+        if (!$isNew) {
+            $schedule = $this->findSchedule($rawScheduleId);
             if (!$schedule) {
                 return $this->jsonError(Craft::t('booked', 'employeeSchedule.scheduleNotFound'));
             }
@@ -189,10 +189,10 @@ class EmployeeScheduleController extends Controller
             return $this->jsonError(Craft::t('booked', 'employeeSchedule.saveFailed'), null, $schedule->getErrors());
         }
 
-        if (!$scheduleId) {
-            $currentScheduleIds = $scheduleAssignment->getScheduleIdsForEmployee((int)$employeeId);
+        if ($isNew) {
+            $currentScheduleIds = $scheduleAssignment->getScheduleIdsForEmployee($employee->id);
             $currentScheduleIds[] = $schedule->id;
-            $scheduleAssignment->setSchedulesForEmployee((int)$employeeId, $currentScheduleIds);
+            $scheduleAssignment->setSchedulesForEmployee($employee->id, $currentScheduleIds);
         }
 
         return $this->jsonSuccess('', [
@@ -210,22 +210,19 @@ class EmployeeScheduleController extends Controller
         $this->requireAcceptsJson();
 
         $request = Craft::$app->request;
-        $scheduleId = $request->getRequiredBodyParam('id');
-        $employeeId = $request->getBodyParam('employeeId');
-
-        $schedule = Schedule::find()->siteId('*')->id($scheduleId)->status(null)->one();
+        $schedule = $this->findSchedule($request->getRequiredBodyParam('id'));
         if (!$schedule) {
             return $this->jsonError(Craft::t('booked', 'employeeSchedule.scheduleNotFound'));
         }
 
-        if (!$employeeId) {
+        $rawEmployeeId = $request->getBodyParam('employeeId');
+        if ($rawEmployeeId === null || $rawEmployeeId === '') {
             $employee = $this->getEmployeeForCurrentUser();
             if (!$employee) {
                 return $this->jsonError(Craft::t('booked', 'employeeSchedule.notLinked'));
             }
-            $employeeId = $employee->id;
         } else {
-            $employee = Employee::find()->siteId('*')->id($employeeId)->status(null)->one();
+            $employee = $this->findEmployee($rawEmployeeId);
             if (!$employee) {
                 return $this->jsonError(Craft::t('booked', 'errors.employeeNotFound'));
             }
@@ -238,7 +235,7 @@ class EmployeeScheduleController extends Controller
         $scheduleAssignment = Booked::getInstance()->getScheduleAssignment();
 
         if (count($schedule->getAssignedEmployees()) > 1) {
-            $scheduleAssignment->unassignScheduleFromEmployee($scheduleId, $employeeId);
+            $scheduleAssignment->unassignScheduleFromEmployee($schedule->id, $employee->id);
             return $this->jsonSuccess(Craft::t('booked', 'employeeSchedule.unassigned'));
         }
 
@@ -253,10 +250,8 @@ class EmployeeScheduleController extends Controller
         $this->requireAcceptsJson();
 
         $request = Craft::$app->request;
-        $scheduleId = $request->getRequiredBodyParam('scheduleId');
-        $employeeId = $request->getRequiredBodyParam('employeeId');
-
-        $employee = Employee::find()->siteId('*')->id($employeeId)->status(null)->one();
+        $rawScheduleId = $request->getRequiredBodyParam('scheduleId');
+        $employee = $this->findEmployee($request->getRequiredBodyParam('employeeId'));
         if (!$employee) {
             return $this->jsonError(Craft::t('booked', 'errors.employeeNotFound'));
         }
@@ -264,18 +259,37 @@ class EmployeeScheduleController extends Controller
             throw new ForbiddenHttpException(Craft::t('booked', 'employeeSchedule.noPermissionManageSchedules'));
         }
 
-        if (!Schedule::find()->siteId('*')->id($scheduleId)->status(null)->one()) {
+        $schedule = $this->findSchedule($rawScheduleId);
+        if (!$schedule) {
             return $this->jsonError(Craft::t('booked', 'employeeSchedule.scheduleNotFound'));
         }
 
         $scheduleAssignment = Booked::getInstance()->getScheduleAssignment();
-        $currentScheduleIds = $scheduleAssignment->getScheduleIdsForEmployee((int)$employeeId);
-        if (!in_array($scheduleId, $currentScheduleIds)) {
-            $currentScheduleIds[] = $scheduleId;
-            $scheduleAssignment->setSchedulesForEmployee((int)$employeeId, $currentScheduleIds);
+        $currentScheduleIds = $scheduleAssignment->getScheduleIdsForEmployee($employee->id);
+        if (!in_array($schedule->id, $currentScheduleIds)) {
+            $currentScheduleIds[] = $schedule->id;
+            $scheduleAssignment->setSchedulesForEmployee($employee->id, $currentScheduleIds);
         }
 
         return $this->jsonSuccess(Craft::t('booked', 'employeeSchedule.assigned'));
+    }
+
+    /**
+     * The employee for a request ID. An ID that is not one positive integer finds nothing (#210).
+     */
+    private function findEmployee(mixed $rawId): ?Employee
+    {
+        $id = $this->normalizeId($rawId);
+        return $id ? Employee::find()->siteId('*')->id($id)->status(null)->one() : null;
+    }
+
+    /**
+     * The schedule for a request ID. An ID that is not one positive integer finds nothing (#210).
+     */
+    private function findSchedule(mixed $rawId): ?Schedule
+    {
+        $id = $this->normalizeId($rawId);
+        return $id ? Schedule::find()->siteId('*')->id($id)->status(null)->one() : null;
     }
 
     private function getEmployeeForCurrentUser(): ?Employee

@@ -361,9 +361,9 @@ class SlotController extends Controller
                 'quantity' => $quantity, 'extrasDuration' => $extrasDuration,
                 'excludeReservationId' => $excludeReservationId] = $manageContext;
         } else {
-            $employeeId = $request->getParam('employeeId') ?: $request->getParam('entryId');
-            $locationId = $request->getParam('locationId');
-            $serviceId = $request->getParam('serviceId');
+            $employeeId = $this->normalizeId($request->getParam('employeeId') ?: $request->getParam('entryId'));
+            $locationId = $this->normalizeId($request->getParam('locationId'));
+            $serviceId = $this->normalizeId($request->getParam('serviceId'));
             $quantity = $this->normalizeQuantity((int)($request->getParam('quantity') ?? 1));
             $extrasDuration = max(0, (int)($request->getParam('extrasDuration') ?? 0));
         }
@@ -422,7 +422,10 @@ class SlotController extends Controller
         $request = Craft::$app->request;
         $date = $request->getRequiredBodyParam('date');
         $startTime = $request->getRequiredBodyParam('startTime');
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            return $this->jsonError(Craft::t('booked', 'errors.serviceNotFound'));
+        }
 
         if (!$this->validateDate($date)) {
             return $this->jsonError(Craft::t('booked', 'booking.invalidDate'));
@@ -454,8 +457,8 @@ class SlotController extends Controller
         }
 
         $durationMinutes = Booked::getInstance()->getSettings()->softLockDurationMinutes ?? 5;
-        $employeeId = $request->getBodyParam('employeeId');
-        $locationId = $request->getBodyParam('locationId');
+        $employeeId = $this->normalizeId($request->getBodyParam('employeeId'));
+        $locationId = $this->normalizeId($request->getBodyParam('locationId'));
 
         $quantity = max(1, (int)($request->getBodyParam('quantity') ?? 1));
 
@@ -499,7 +502,10 @@ class SlotController extends Controller
         $request = Craft::$app->request;
         $date = $request->getRequiredBodyParam('date');
         $endDate = $request->getRequiredBodyParam('endDate');
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            return $this->jsonError(Craft::t('booked', 'errors.serviceNotFound'));
+        }
 
         if (!$this->validateDate($date) || !$this->validateDate($endDate)) {
             return $this->jsonError(Craft::t('booked', 'booking.invalidDate'));
@@ -557,8 +563,8 @@ class SlotController extends Controller
             return $this->jsonError(Craft::t('booked', 'booking.rateLimitIP'), statusCode: 429);
         }
 
-        $eventDateId = Craft::$app->request->getRequiredBodyParam('eventDateId');
-        $eventDate = EventDate::find()->id($eventDateId)->siteId('*')->one();
+        $eventDateId = $this->normalizeId(Craft::$app->request->getRequiredBodyParam('eventDateId'));
+        $eventDate = $eventDateId ? EventDate::find()->id($eventDateId)->siteId('*')->one() : null;
         if (!$eventDate) {
             return $this->jsonError(Craft::t('booked', 'errors.eventNotFound'));
         }

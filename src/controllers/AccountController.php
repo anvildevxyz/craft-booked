@@ -125,8 +125,8 @@ class AccountController extends Controller
     {
         $this->requirePostRequest();
 
-        $id = Craft::$app->getRequest()->getRequiredBodyParam('id');
-        $booking = ReservationFactory::find()->id($id)->forCurrentUser()->one();
+        $id = $this->normalizeId(Craft::$app->getRequest()->getRequiredBodyParam('id'));
+        $booking = $id ? ReservationFactory::find()->id($id)->forCurrentUser()->one() : null;
 
         if (!$booking) {
             throw new NotFoundHttpException(Craft::t('booked', 'messages.bookingNotFoundAccount'));
