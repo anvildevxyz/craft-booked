@@ -100,8 +100,10 @@ class BookingHelpersTraitTest extends TestCase
             'string number' => ['7', 7],
             'null returns null' => [null, null],
             'empty string returns null' => ['', null],
-            'zero returns 0' => [0, 0],
-            'string zero returns 0' => ['0', 0],
+            // #210: 0 is no ID, and an array never becomes one.
+            'zero returns null' => [0, null],
+            'string zero returns null' => ['0', null],
+            'array returns null' => [['where' => '1=1'], null],
         ];
     }
 }

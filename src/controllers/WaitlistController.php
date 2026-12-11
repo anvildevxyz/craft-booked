@@ -67,7 +67,15 @@ class WaitlistController extends Controller
             return $request->getAcceptsJson() ? $this->jsonError($msg, statusCode: $isRateLimit ? 429 : 200) : $this->redirectToPostedUrl();
         }
 
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            $msg = Craft::t('booked', 'errors.serviceNotFound');
+            if ($request->getAcceptsJson()) {
+                return $this->jsonError($msg);
+            }
+            Craft::$app->session->setError($msg);
+            return $this->redirectToPostedUrl();
+        }
         $service = Service::findOne($serviceId);
 
         $waitlistEnabled = Booked::getInstance()->getSettings()->enableWaitlist;
@@ -85,9 +93,9 @@ class WaitlistController extends Controller
         }
 
         $data = [
-            'serviceId' => (int) $serviceId,
-            'employeeId' => $request->getBodyParam('employeeId') ? (int) $request->getBodyParam('employeeId') : null,
-            'locationId' => $request->getBodyParam('locationId') ? (int) $request->getBodyParam('locationId') : null,
+            'serviceId' => $serviceId,
+            'employeeId' => $this->normalizeId($request->getBodyParam('employeeId')),
+            'locationId' => $this->normalizeId($request->getBodyParam('locationId')),
             'preferredDate' => $request->getBodyParam('preferredDate'),
             'preferredTimeStart' => $request->getBodyParam('preferredTimeStart'),
             'preferredTimeEnd' => $request->getBodyParam('preferredTimeEnd'),
