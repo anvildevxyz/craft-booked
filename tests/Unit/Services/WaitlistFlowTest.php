@@ -15,20 +15,12 @@ use PHPUnit\Framework\TestCase;
 class WaitlistFlowTest extends TestCase
 {
     private string $source;
-    private string $wizardSource;
-    private string $eventWizardSource;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->source = file_get_contents(
             dirname(__DIR__, 3) . '/src/services/WaitlistService.php'
-        );
-        $this->wizardSource = file_get_contents(
-            dirname(__DIR__, 3) . '/src/web/js/booking-wizard.js'
-        );
-        $this->eventWizardSource = file_get_contents(
-            dirname(__DIR__, 3) . '/src/web/js/event-wizard.js'
         );
     }
 
@@ -223,75 +215,6 @@ class WaitlistFlowTest extends TestCase
     }
 
     // =========================================================================
-    // Frontend CAPTCHA and honeypot integration
-    // =========================================================================
-
-    public function testBookingWizardWaitlistSendsCaptchaToken(): void
-    {
-        $this->assertStringContainsString(
-            'captchaToken',
-            $this->wizardSource,
-            'booking-wizard.js joinWaitlist must send captchaToken'
-        );
-    }
-
-    public function testBookingWizardWaitlistAppendsHoneypot(): void
-    {
-        // The joinWaitlist method should call appendHoneypotData
-        $this->assertStringContainsString(
-            'appendHoneypotData(data)',
-            $this->wizardSource,
-            'booking-wizard.js joinWaitlist must call appendHoneypotData'
-        );
-    }
-
-    public function testEventWizardWaitlistSendsCaptchaToken(): void
-    {
-        $this->assertStringContainsString(
-            'captchaToken',
-            $this->eventWizardSource,
-            'event-wizard.js joinEventWaitlist must send captchaToken'
-        );
-    }
-
-    public function testBookingWizardHandlesWaitlistConversionToken(): void
-    {
-        $this->assertStringContainsString(
-            "urlParams.has('waitlist')",
-            $this->wizardSource,
-            'booking-wizard.js must check for waitlist conversion token in URL'
-        );
-        $this->assertStringContainsString(
-            'handleWaitlistConversion',
-            $this->wizardSource,
-            'booking-wizard.js must have handleWaitlistConversion method'
-        );
-    }
-
-    public function testEventWizardHandlesWaitlistConversionToken(): void
-    {
-        $this->assertStringContainsString(
-            "urlParams.get('waitlist')",
-            $this->eventWizardSource,
-            'event-wizard.js must check for waitlist conversion token in URL'
-        );
-        $this->assertStringContainsString(
-            'handleWaitlistConversion',
-            $this->eventWizardSource,
-            'event-wizard.js must have handleWaitlistConversion method'
-        );
-    }
-
-    public function testConversionHandlerCallsConversionEndpoint(): void
-    {
-        $this->assertStringContainsString(
-            'waitlist-conversion/convert',
-            $this->wizardSource,
-            'booking-wizard conversion must call the waitlist-conversion/convert endpoint'
-        );
-    }
-
-    // =========================================================================
     // Stats
     // =========================================================================
 
@@ -316,10 +239,6 @@ class WaitlistFlowTest extends TestCase
             );
         }
     }
-
-    // =========================================================================
-    // PII protection
-    // =========================================================================
 
     // =========================================================================
     // Email template includes conversion link

@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Models;
 
 use anvildev\booked\models\forms\BookingForm;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * BookingForm Model Test
@@ -470,9 +471,7 @@ class BookingFormTest extends TestCase
         $this->assertEquals('+41 79 123 45 67', $form->userPhone);
     }
 
-    /**
-     * @dataProvider validPhoneNumbersProvider
-     */
+    #[DataProvider('validPhoneNumbersProvider')]
     public function testValidPhoneNumbersAcceptedWhenSmsEnabled(string $phone): void
     {
         $form = new BookingForm([
@@ -503,9 +502,7 @@ class BookingFormTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidPhoneNumbersProvider
-     */
+    #[DataProvider('invalidPhoneNumbersProvider')]
     public function testInvalidPhoneNumbersRejectedWhenSmsEnabled(string $phone): void
     {
         $form = new BookingForm([
@@ -579,15 +576,7 @@ class BookingFormTest extends TestCase
 
     public function testExtrasFromWrongServiceAreRejected(): void
     {
-        $form = new class([
-            'userName' => 'John Doe',
-            'userEmail' => 'john@example.com',
-            'bookingDate' => '2025-06-15',
-            'startTime' => '14:00',
-            'endTime' => '15:00',
-            'serviceId' => 1,
-            'extras' => [10 => 1, 99 => 2],
-        ]) extends BookingForm {
+        $form = new class([ 'userName' => 'John Doe', 'userEmail' => 'john@example.com', 'bookingDate' => '2025-06-15', 'startTime' => '14:00', 'endTime' => '15:00', 'serviceId' => 1, 'extras' => [10 => 1, 99 => 2], ]) extends BookingForm {
             protected function getValidExtraIdsForService(int $serviceId): array
             {
                 // Service 1 only has extras 10 and 20
@@ -601,15 +590,7 @@ class BookingFormTest extends TestCase
 
     public function testExtrasMatchingServicePassValidation(): void
     {
-        $form = new class([
-            'userName' => 'John Doe',
-            'userEmail' => 'john@example.com',
-            'bookingDate' => '2025-06-15',
-            'startTime' => '14:00',
-            'endTime' => '15:00',
-            'serviceId' => 1,
-            'extras' => [10 => 1, 20 => 2],
-        ]) extends BookingForm {
+        $form = new class([ 'userName' => 'John Doe', 'userEmail' => 'john@example.com', 'bookingDate' => '2025-06-15', 'startTime' => '14:00', 'endTime' => '15:00', 'serviceId' => 1, 'extras' => [10 => 1, 20 => 2], ]) extends BookingForm {
             protected function getValidExtraIdsForService(int $serviceId): array
             {
                 return [10, 20, 30];

@@ -4,12 +4,11 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\Service;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 class ServiceDurationTypeTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

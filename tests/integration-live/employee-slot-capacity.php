@@ -390,7 +390,6 @@ try {
     [$service, , $employeeIds] = $fixture('O', 3, 1, true);
 
     $conflictCheck = new ReflectionMethod(\anvildev\booked\controllers\cp\BookingsController::class, 'slotHasRoomFor');
-    $conflictCheck->setAccessible(true);
     $controller = new \anvildev\booked\controllers\cp\BookingsController('bookings', Craft::$app);
 
     $candidate = function() use ($service, $employeeIds, $date, $time) {

@@ -8,6 +8,7 @@ use anvildev\booked\services\ReminderService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * ReminderService Test
@@ -21,9 +22,7 @@ use Mockery\MockInterface;
  */
 class ReminderServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -80,7 +79,6 @@ class ReminderServiceTest extends TestCase
     private function callProcessReminders(MockInterface $service, MockInterface $reservation, Settings $settings): bool
     {
         $method = new \ReflectionMethod(ReminderService::class, 'processReservationReminders');
-        $method->setAccessible(true);
 
         return $method->invoke($service, $reservation, $settings);
     }

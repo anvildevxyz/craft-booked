@@ -6,6 +6,7 @@ use anvildev\booked\elements\Reservation;
 use anvildev\booked\elements\Service;
 use anvildev\booked\tests\Support\TestCase;
 use craft\models\FieldLayout;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Service Element Test
@@ -18,9 +19,7 @@ use craft\models\FieldLayout;
  */
 class ServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -155,7 +154,7 @@ class ServiceTest extends TestCase
 
     public function testRefHandleReturnsService(): void
     {
-        $this->assertEquals('service', Service::refHandle());
+        $this->assertEquals('bookedService', Service::refHandle());
     }
 
     // =========================================================================
@@ -169,6 +168,9 @@ class ServiceTest extends TestCase
      */
     public function testGetReservationFieldLayoutReturnsAnEmptyLayoutByDefault(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
 
         $layout = $service->getReservationFieldLayout();
@@ -184,6 +186,9 @@ class ServiceTest extends TestCase
      */
     public function testGetReservationFieldLayoutIsMemoized(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
 
         $this->assertSame($service->getReservationFieldLayout(), $service->getReservationFieldLayout());
@@ -196,6 +201,9 @@ class ServiceTest extends TestCase
      */
     public function testSetReservationFieldLayoutForcesTheReservationType(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
         $layout = new FieldLayout(['type' => Service::class]);
 

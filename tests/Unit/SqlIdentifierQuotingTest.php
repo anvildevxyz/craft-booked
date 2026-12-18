@@ -43,6 +43,12 @@ class SqlIdentifierQuotingTest extends TestCase
                 preg_match_all($pattern, $code, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
                 foreach ($matches as $match) {
                     $sql = $match[2][0];
+                    // Craft 6: on Laravel's builder the first argument of
+                    // where()/orWhere() is a column name, which the builder
+                    // quotes itself. Only a real SQL fragment needs [[...]].
+                    if (preg_match('/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)?$/', $sql)) {
+                        continue;
+                    }
                     // Remove what is already safe: quoted names, tables, string values, params, PHP variables.
                     $bare = preg_replace(['/\[\[.*?\]\]/', '/\{\{.*?\}\}/', "/'[^']*'/", '/:[A-Za-z_]+/', '/\$[A-Za-z_]+/'], '', $sql);
                     if (preg_match('/\b[a-z]+[A-Z][A-Za-z0-9]*\b/', $bare, $word)) {

@@ -2,8 +2,8 @@
 
 namespace anvildev\booked\elements\db;
 
+use anvildev\booked\validators\LegacyQueryParam;
 use craft\elements\db\ElementQuery;
-use craft\helpers\Db;
 
 /**
  * @method \anvildev\booked\elements\BookableResource[]|array all($db = null)
@@ -12,6 +12,12 @@ use craft\helpers\Db;
  */
 class BookableResourceQuery extends ElementQuery
 {
+    // Craft 6-only. See EmployeeQuery for the full explanation of this
+    // property and the elementQueryBeforeQuery() override below -
+    // replaces the Craft 5 beforePrepare()/joinElementTable() pattern,
+    // confirmed dead as of Craft 6.0.0 (MIGRATION_PLAN.md finding #10).
+    protected string $table = 'booked_resources';
+
     public mixed $locationId = null;
     public ?bool $enabled = null;
 
@@ -27,25 +33,19 @@ class BookableResourceQuery extends ElementQuery
         return $this;
     }
 
-    protected function beforePrepare(): bool
+    // Craft 6-only. See EmployeeQuery::elementQueryBeforeQuery() for why
+    // this uses $this->query (not the now-nonexistent $subQuery) and
+    // Laravel's own where() (not Db::parseParam() through andWhere()).
+    protected function elementQueryBeforeQuery(): void
     {
-        if (!parent::beforePrepare()) {
-            return false;
-        }
+        parent::elementQueryBeforeQuery();
 
-        $t = 'booked_resources';
-        $this->joinElementTable($t);
-
-        $this->query->addSelect(["$t.quantity", "$t.locationId"]);
+        $this->query->addSelect(['booked_resources.quantity', 'booked_resources.locationId']);
 
         if ($this->enabled !== null) {
-            $this->subQuery->andWhere(Db::parseParam('elements.enabled', (int)$this->enabled));
+            $this->query->where('elements.enabled', (bool)$this->enabled);
         }
 
-        if ($this->locationId !== null) {
-            $this->subQuery->andWhere(Db::parseNumericParam("$t.locationId", $this->locationId));
-        }
-
-        return true;
+        LegacyQueryParam::apply($this->query, 'booked_resources.locationId', $this->locationId);
     }
 }

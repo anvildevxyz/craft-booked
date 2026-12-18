@@ -14,6 +14,7 @@ use anvildev\booked\elements\Service;
 use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\factories\ReservationFactory;
 use anvildev\booked\helpers\CsvHelper;
+use anvildev\booked\helpers\ElementBatch;
 use anvildev\booked\helpers\FormFieldHelper;
 use anvildev\booked\records\PaymentRecord;
 use anvildev\booked\records\ReservationRecord;
@@ -322,7 +323,7 @@ class BookingsController extends Controller
                 [['value' => '', 'label' => Craft::t('booked', 'form.notEventBooking')]],
                 array_map(
                     static fn($e) => ['value' => $e->id, 'label' => "{$e->title} ({$e->eventDate})"],
-                    EventDate::find()->siteId('*')->unique()->where(['>=', 'eventDate', date('Y-m-d')])->orderBy('eventDate')->all()
+                    EventDate::find()->siteId('*')->unique()->where('eventDate', '>=', date('Y-m-d'))->orderBy('eventDate')->all()
                 )
             ),
             'timezoneOptions' => array_merge(
@@ -781,7 +782,7 @@ class BookingsController extends Controller
         fwrite($handle, "\xEF\xBB\xBF");
         fputcsv($handle, $header);
 
-        foreach ($query->each(100) as $r) {
+        foreach (ElementBatch::each($query, 100) as $r) {
             $service = $r->serviceId ? Service::find()->id($r->serviceId)->one() : null;
             $employee = $r->employeeId ? Employee::find()->siteId('*')->id($r->employeeId)->one() : null;
             $location = $r->locationId ? Location::find()->siteId('*')->id($r->locationId)->one() : null;

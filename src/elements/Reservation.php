@@ -13,6 +13,7 @@ use anvildev\booked\traits\HasCancellationPolicy;
 use anvildev\booked\traits\HasFormattedDateTime;
 use anvildev\booked\traits\HasMultiDaySupport;
 use anvildev\booked\traits\ValidatesTimeRange;
+use anvildev\booked\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
@@ -21,6 +22,7 @@ use craft\enums\Color;
 use craft\helpers\Html;
 use craft\helpers\UrlHelper;
 use craft\models\FieldLayout;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
 // Commerce is optional, so the interface Reservation implements is aliased to
 // the real PurchasableInterface when Commerce is installed and to a local shim
@@ -38,6 +40,7 @@ if (!interface_exists('anvildev\booked\elements\_ReservationPurchasable', false)
     }
 }
 
+#[Ruleset(LegacyElementRules::class)]
 class Reservation extends Element implements _ReservationPurchasable, ReservationInterface
 {
     use HasCancellationPolicy;
@@ -49,7 +52,15 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     public string $userEmail = '';
     public ?string $userPhone = null;
     public ?int $userId = null;
-    public ?string $userTimezone = null;
+    // Craft 6-only: a property hook replaces the Craft 5 init()-based
+    // default below - see Schedule::$workingHours for the full
+    // explanation (init() is never called at all under Craft 6;
+    // MIGRATION_PLAN.md finding #15).
+    public ?string $userTimezone = null {
+        set(?string $value) {
+            $this->userTimezone = $value ?: Craft::$app->getTimeZone();
+        }
+    }
     public string $bookingDate = '';
     public ?string $endDate = null;
     public ?string $startTime = '';
@@ -261,7 +272,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     }
     public static function refHandle(): ?string
     {
-        return 'reservation';
+        return 'bookedReservation';
     }
     public static function gqlTypeNameByContext(mixed $context): string
     {
@@ -318,7 +329,10 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
         return parent::eagerLoadingMap($sourceElements, $handle);
     }
 
-    public function setEagerLoadedElements(string $handle, array $elements, \craft\elements\db\EagerLoadPlan $plan): void
+    // $plan is intentionally untyped: its class moved namespaces in Craft 6,
+    // and an overriding method's parameter type can't narrow below the base
+    // class's own type, so no single type-hint satisfies both Craft 5 and 6.
+    public function setEagerLoadedElements(string $handle, array $elements, $plan): void
     {
         switch ($handle) {
             case 'service':
@@ -527,7 +541,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return [
             [['userName', 'userEmail', 'bookingDate'], 'required'],
             [['startTime', 'endTime'], 'required', 'when' => fn($model) => !$model->isMultiDay()],
             [['endDate'], ValidationHelper::DATE_VALIDATOR, 'format' => ValidationHelper::DATE_FORMAT, 'when' => fn($model) => $model->endDate !== null && $model->endDate !== ''],
@@ -553,7 +567,7 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
             [['userId'], 'integer'],
             // Custom validation: Employee-Location consistency
             ['locationId', 'validateEmployeeAndLocationExist'],
-        ]);
+        ];
     }
 
     protected function validateBookingDate(): void
@@ -604,14 +618,6 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     public function getStatus(): ?string
     {
         return $this->status;
-    }
-
-    public function init(): void
-    {
-        parent::init();
-        if (empty($this->userTimezone)) {
-            $this->userTimezone = Craft::$app->getTimeZone();
-        }
     }
 
     public function __toString(): string
@@ -1115,6 +1121,31 @@ class Reservation extends Element implements _ReservationPurchasable, Reservatio
     public function delete(): bool
     {
         return Craft::$app->elements->deleteElement($this);
+    }
+
+    // Craft 6-only: getErrors()/hasErrors()/addError() are no longer real
+    // declared methods on the base Element/Component — the adapter only
+    // backfills them as dynamic runtime macros (__call()-based), which
+    // satisfy a call site but never satisfy a PHP `implements` contract
+    // check at class-declaration time. ReservationInterface requires them
+    // as real methods (so callers can use either Reservation
+    // implementation polymorphically), so they're reimplemented here
+    // against the new errors(): MessageBag API, mirroring exactly what
+    // the adapter's own CraftCms\Yii2Adapter\Mixins\ValidateMixin macros do
+    // internally. Not dual-compatible: errors() doesn't exist on Craft 5.
+    public function getErrors(?string $attribute = null): array
+    {
+        return $attribute === null ? $this->errors()->getMessages() : $this->errors()->get($attribute);
+    }
+
+    public function hasErrors(?string $attribute = null): bool
+    {
+        return $attribute === null ? $this->errors()->isNotEmpty() : $this->errors()->has($attribute);
+    }
+
+    public function addError(string $attribute, string $error = ''): void
+    {
+        $this->errors()->add($attribute, $error);
     }
 
     // PurchasableInterface (only called when Commerce is installed)

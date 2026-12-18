@@ -582,7 +582,6 @@ class AvailabilityServiceTest extends TestCase
     private function invokeLockFilter(string $method, array $args): mixed
     {
         $ref = new \ReflectionMethod($this->service, $method);
-        $ref->setAccessible(true);
 
         return $ref->invoke($this->service, ...$args);
     }

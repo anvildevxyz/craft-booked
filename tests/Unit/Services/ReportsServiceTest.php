@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace anvildev\booked\tests\Unit\Services;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,22 +31,20 @@ class ReportsServiceTest extends TestCase
         $this->assertSame(0.0, $rate);
     }
 
-    /**
-     * @dataProvider cancellationRateProvider
-     */
+    #[DataProvider('cancellationRateProvider')]
     public function testCancellationRate(int $total, int $cancelled, float $expected): void
     {
         $this->assertSame($expected, self::cancellationRate($total, $cancelled));
     }
 
-    public function cancellationRateProvider(): array
+    public static function cancellationRateProvider(): array
     {
         return [
-            'no bookings'        => [0, 0, 0.0],
-            '2 of 10 cancelled'  => [10, 2, 20.0],
+            'no bookings' => [0, 0, 0.0],
+            '2 of 10 cancelled' => [10, 2, 20.0],
             '0 of 100 cancelled' => [100, 0, 0.0],
-            '1 of 4 cancelled'   => [4, 1, 25.0],
-            'all cancelled'      => [5, 5, 100.0],
+            '1 of 4 cancelled' => [4, 1, 25.0],
+            'all cancelled' => [5, 5, 100.0],
         ];
     }
 
@@ -58,22 +57,20 @@ class ReportsServiceTest extends TestCase
         $this->assertSame(0.0, self::percentageOfTotal(0, 0));
     }
 
-    /**
-     * @dataProvider percentageOfTotalProvider
-     */
+    #[DataProvider('percentageOfTotalProvider')]
     public function testPercentageOfTotal(int $part, int $total, float $expected): void
     {
         $this->assertSame($expected, self::percentageOfTotal($part, $total));
     }
 
-    public function percentageOfTotalProvider(): array
+    public static function percentageOfTotalProvider(): array
     {
         return [
-            '5 of 20'  => [5, 20, 25.0],
-            '0 of 20'  => [0, 20, 0.0],
+            '5 of 20' => [5, 20, 25.0],
+            '0 of 20' => [0, 20, 0.0],
             '20 of 20' => [20, 20, 100.0],
-            '1 of 3'   => [1, 3, 33.33],
-            '0 of 0'   => [0, 0, 0.0],
+            '1 of 3' => [1, 3, 33.33],
+            '0 of 0' => [0, 0, 0.0],
         ];
     }
 
@@ -110,22 +107,20 @@ class ReportsServiceTest extends TestCase
     // Utilization (clamped to 0-100)
     // -------------------------------------------------------------------------
 
-    /**
-     * @dataProvider utilizationProvider
-     */
+    #[DataProvider('utilizationProvider')]
     public function testUtilization(int $available, int $booked, float $expected): void
     {
         $this->assertSame($expected, self::utilization($available, $booked));
     }
 
-    public function utilizationProvider(): array
+    public static function utilizationProvider(): array
     {
         return [
-            'partial fill'       => [5, 3, 60.0],
-            'exactly full'       => [5, 5, 100.0],
+            'partial fill' => [5, 3, 60.0],
+            'exactly full' => [5, 5, 100.0],
             'overbooking capped' => [5, 7, 100.0],
-            'nothing available'  => [0, 0, 0.0],
-            'empty slots'        => [10, 0, 0.0],
+            'nothing available' => [0, 0, 0.0],
+            'empty slots' => [10, 0, 0.0],
         ];
     }
 
@@ -164,22 +159,20 @@ class ReportsServiceTest extends TestCase
     // Peak Hours Bucketing
     // -------------------------------------------------------------------------
 
-    /**
-     * @dataProvider peakHoursBucketProvider
-     */
+    #[DataProvider('peakHoursBucketProvider')]
     public function testPeakHoursBucket(string $startTime, int $expectedHour): void
     {
         $this->assertSame($expectedHour, self::hourBucket($startTime));
     }
 
-    public function peakHoursBucketProvider(): array
+    public static function peakHoursBucketProvider(): array
     {
         return [
             'morning half-hour' => ['09:30', 9],
-            'afternoon exact'   => ['14:00', 14],
-            'midnight quarter'  => ['00:15', 0],
-            'end of day'        => ['23:45', 23],
-            'noon'              => ['12:00', 12],
+            'afternoon exact' => ['14:00', 14],
+            'midnight quarter' => ['00:15', 0],
+            'end of day' => ['23:45', 23],
+            'noon' => ['12:00', 12],
         ];
     }
 

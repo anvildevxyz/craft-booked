@@ -8,6 +8,9 @@ use anvildev\booked\services\CaptchaService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * CaptchaService Test
@@ -20,9 +23,7 @@ use Mockery\MockInterface;
  */
 class CaptchaServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -57,10 +58,8 @@ class CaptchaServiceTest extends TestCase
     // verify() - Empty token (after enableCaptcha check)
     // =========================================================================
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsFalseForEmptyToken(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => true]);
@@ -72,10 +71,8 @@ class CaptchaServiceTest extends TestCase
         $this->assertFalse($service->verify(''));
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsTrueWhenCaptchaDisabled(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => false]);
@@ -97,7 +94,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => '']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -112,7 +108,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($service, 'test-token', null, $settings));
     }
@@ -127,7 +122,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -142,7 +136,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -157,7 +150,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -172,7 +164,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         // Default score is 0 when missing, which is < 0.5
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
@@ -185,7 +176,7 @@ class CaptchaServiceTest extends TestCase
             ->once()
             ->with(
                 'https://www.google.com/recaptcha/api/siteverify',
-                Mockery::on(function ($data) {
+                Mockery::on(function($data) {
                     return $data['secret'] === 'secret-key'
                         && $data['response'] === 'test-token'
                         && $data['remoteip'] === '1.2.3.4';
@@ -196,7 +187,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['recaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyRecaptcha');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($service, 'test-token', '1.2.3.4', $settings));
     }
@@ -211,7 +201,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['hcaptchaSecretKey' => '']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyHcaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -226,7 +215,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['hcaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyHcaptcha');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($service, 'test-token', null, $settings));
     }
@@ -241,7 +229,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['hcaptchaSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyHcaptcha');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -256,7 +243,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['turnstileSecretKey' => '']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyTurnstile');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }
@@ -271,7 +257,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['turnstileSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyTurnstile');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($service, 'test-token', null, $settings));
     }
@@ -286,7 +271,6 @@ class CaptchaServiceTest extends TestCase
         $settings = $this->makeSettings(['turnstileSecretKey' => 'secret-key']);
 
         $method = new \ReflectionMethod(CaptchaService::class, 'verifyTurnstile');
-        $method->setAccessible(true);
 
         $this->assertFalse($method->invoke($service, 'test-token', null, $settings));
     }

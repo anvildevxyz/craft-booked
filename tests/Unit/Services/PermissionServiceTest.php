@@ -25,7 +25,6 @@ class PermissionServiceTest extends TestCase
         $this->assertTrue($method->isPublic(), 'clearCache() must be public');
 
         $property = $reflection->getProperty('employeesCache');
-        $property->setAccessible(true);
 
         $service = new \anvildev\booked\services\PermissionService();
         // Manually set cache via reflection

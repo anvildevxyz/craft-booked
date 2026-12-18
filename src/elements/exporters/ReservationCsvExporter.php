@@ -7,7 +7,6 @@ use anvildev\booked\helpers\CsvHelper;
 use Craft;
 use craft\base\ElementExporter;
 use craft\elements\db\ElementQueryInterface;
-use craft\helpers\Db;
 
 class ReservationCsvExporter extends ElementExporter
 {
@@ -34,7 +33,15 @@ class ReservationCsvExporter extends ElementExporter
         ]);
 
         assert($query instanceof \anvildev\booked\elements\db\ReservationQuery);
-        foreach (Db::each($query->withRelations()) as $r) {
+        // Craft 6: Db::each()/Db::batch() call createCommand() on the query, a
+        // real Yii method that doesn't exist on Craft 6's native, Laravel-backed
+        // ElementQuery (confirmed broken even for core elements like User, not
+        // just Booked's own query classes). Its own each() exists but takes a
+        // callback, not a generator, unlike Yii's - a different enough shape
+        // that plain all() is simpler and dual-compatible without branching.
+        // Element exports run on an already-filtered/selected set, not the
+        // whole table, so the memory tradeoff is fine here.
+        foreach ($query->withRelations()->all() as $r) {
             /** @var \anvildev\booked\elements\Reservation $r */
             fputcsv($handle, [
                 (string) $r->id,
@@ -50,7 +57,7 @@ class ReservationCsvExporter extends ElementExporter
                 (string) $r->getDurationMinutes(),
                 (string) $r->getStatusLabel(),
                 (string) $r->quantity,
-                number_format($r->totalPrice, 2, '.', ''),
+                number_format($r->getTotalPrice(), 2, '.', ''),
                 CsvHelper::sanitizeValue($r->notes ?? ''),
                 $r->dateCreated ? $r->dateCreated->format('Y-m-d H:i:s') : '',
                 CsvHelper::sanitizeValue(Booked::getInstance()->getResources()->getReservedResourceNames($r->id)),

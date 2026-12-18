@@ -6,14 +6,16 @@ use anvildev\booked\elements\db\EmployeeQuery;
 use anvildev\booked\elements\traits\HasWeeklySchedule;
 use anvildev\booked\records\EmployeeRecord;
 use anvildev\booked\traits\HasEnabledStatus;
+use anvildev\booked\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
-use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Employee extends Element
 {
     use \anvildev\booked\elements\traits\ScopesBlackoutDates;
@@ -23,8 +25,21 @@ class Employee extends Element
     public ?int $userId = null;
     public ?int $locationId = null;
     public ?string $email = null;
-    public array|string|null $workingHours = null;
-    public array|string|null $serviceIds = null;
+    // Craft 6-only: property hooks replace the Craft 5 init()-based
+    // normalization below - see Schedule::$workingHours for the full
+    // explanation (init() is never called at all under Craft 6;
+    // MIGRATION_PLAN.md finding #15).
+    public array $workingHours = [] {
+        set(array | string | null $value) {
+            $this->workingHours = $this->normalizeWorkingHours($value);
+        }
+    }
+
+    public array $serviceIds = [] {
+        set(array | string | null $value) {
+            $this->serviceIds = is_string($value) ? (json_decode($value, true) ?? []) : ($value ?? []);
+        }
+    }
 
     private ?User $_user = null;
     private ?Location $_location = null;
@@ -39,7 +54,7 @@ class Employee extends Element
     }
     public static function refHandle(): ?string
     {
-        return 'employee';
+        return 'bookedEmployee';
     }
     public static function gqlTypeNameByContext(mixed $context): string
     {
@@ -129,7 +144,10 @@ class Employee extends Element
         return parent::eagerLoadingMap($sourceElements, $handle);
     }
 
-    public function setEagerLoadedElements(string $handle, array $elements, EagerLoadPlan $plan): void
+    // $plan is intentionally untyped: its class moved namespaces in Craft 6,
+    // and an overriding method's parameter type can't narrow below the base
+    // class's own type, so no single type-hint satisfies both Craft 5 and 6.
+    public function setEagerLoadedElements(string $handle, array $elements, $plan): void
     {
         switch ($handle) {
             case 'user':
@@ -147,12 +165,12 @@ class Employee extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return [
             [['userId', 'locationId'], 'integer'],
             [['email'], 'email', 'skipOnEmpty' => true],
             [['email'], 'string', 'max' => 255],
             [['email'], 'safe'],
-        ]);
+        ];
     }
 
     protected function attributeHtml(string $attribute): string
@@ -175,15 +193,6 @@ class Employee extends Element
     public function canDuplicate(User $user): bool
     {
         return true;
-    }
-
-    public function init(): void
-    {
-        parent::init();
-        $this->workingHours = $this->normalizeWorkingHours($this->workingHours);
-        $this->serviceIds = is_string($this->serviceIds)
-            ? (json_decode($this->serviceIds, true) ?? [])
-            : ($this->serviceIds ?? []);
     }
 
     public function canView(User $user): bool
@@ -304,5 +313,31 @@ class Employee extends Element
     public function getEnabledSchedules(): array
     {
         return $this->id ? Schedule::find()->employeeId($this->id)->siteId('*')->enabled()->all() : [];
+    }
+
+    // Craft 6-only: getErrors()/hasErrors()/addError() are no longer real
+    // declared methods on the base Element/Component — the adapter only
+    // backfills them as dynamic runtime macros (__call()-based). The legacy
+    // defineRules() validation bridge
+    // (anvildev\booked\validators\LegacyElementRules) checks method_exists()
+    // before forwarding a validator's errors, which is blind to
+    // __call()-based macros — so without a real override here, every
+    // defineRules() validation error on this element is silently swallowed.
+    // Mirrors Reservation's own override, added for an unrelated reason
+    // (ReservationInterface's `implements` check) in an earlier fix.
+    // Not dual-compatible: errors() doesn't exist on Craft 5.
+    public function getErrors(?string $attribute = null): array
+    {
+        return $attribute === null ? $this->errors()->getMessages() : $this->errors()->get($attribute);
+    }
+
+    public function hasErrors(?string $attribute = null): bool
+    {
+        return $attribute === null ? $this->errors()->isNotEmpty() : $this->errors()->has($attribute);
+    }
+
+    public function addError(string $attribute, string $error = ''): void
+    {
+        $this->errors()->add($attribute, $error);
     }
 }

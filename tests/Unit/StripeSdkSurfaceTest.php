@@ -3,6 +3,7 @@
 namespace anvildev\booked\tests\Unit;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\PaymentIntent;
 use Stripe\StripeClient;
@@ -32,9 +33,7 @@ class StripeSdkSurfaceTest extends TestCase
         $this->assertInstanceOf(StripeClient::class, $client);
     }
 
-    /**
-     * @dataProvider serviceMethodProvider
-     */
+    #[DataProvider('serviceMethodProvider')]
     public function testClientExposesTheServicesTheGatewayCalls(string $service, string $method): void
     {
         $client = new StripeClient('sk_test_surface');
@@ -61,8 +60,8 @@ class StripeSdkSurfaceTest extends TestCase
      * Both service calls pass an options array second (the idempotency key), so
      * a one-argument signature would break the adapter without failing above.
      *
-     * @dataProvider serviceMethodProvider
      */
+    #[DataProvider('serviceMethodProvider')]
     public function testTheServiceMethodsTakeAnOptionsArgument(string $service, string $method): void
     {
         $client = new StripeClient('sk_test_surface');

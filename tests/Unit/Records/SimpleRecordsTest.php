@@ -17,6 +17,7 @@ use anvildev\booked\records\ServiceScheduleAssignmentRecord;
 use anvildev\booked\records\SettingsRecord;
 use anvildev\booked\records\SoftLockRecord;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Tests for records with minimal pure logic (tableName only).
@@ -24,9 +25,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class SimpleRecordsTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

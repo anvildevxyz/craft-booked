@@ -1,3 +1,6 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: 5
     paths:
@@ -9,10 +12,26 @@ parameters:
         - src/translations/*
     tmpDir: .phpstan
     treatPhpDocTypesAsCertain: false
+    # Craft 6: the craftcms/phpstan config names Craft 5 paths, so the
+    # adapter paths are set here.
     bootstrapFiles:
         - vendor/autoload.php
-        - vendor/craftcms/cms/bootstrap/console.php
         - stubs/phpstan-bootstrap.php
+    scanFiles:
+        - vendor/craftcms/yii2-adapter/legacy/Craft.php
+        - vendor/yiisoft/yii2/Yii.php
+        - vendor/twig/twig/src/Extension/CoreExtension.php
+    stubFiles:
+        - vendor/craftcms/phpstan/stubs/BaseYii.stub
+        - vendor/craftcms/phpstan/stubs/console/Application.stub
+        - vendor/craftcms/phpstan/stubs/web/Application.stub
+    earlyTerminatingMethodCalls:
+        Craft:
+            - dd
+        yii\base\Application:
+            - end
+        yii\base\ErrorHandler:
+            - convertExceptionToError
     # Craft Commerce and stimmt/craft-mcp are optional at runtime and cannot be
     # dev dependencies either: craft-mcp requires PHP ^8.3, and installing
     # Commerce drags craftcms/cms to a release whose transitive zipstream needs
@@ -101,6 +120,3 @@ parameters:
     reportMagicMethods: true
     reportMagicProperties: true
     checkExplicitMixed: true
-
-includes:
-    - vendor/craftcms/phpstan/phpstan.neon

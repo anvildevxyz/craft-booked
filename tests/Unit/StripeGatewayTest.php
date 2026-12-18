@@ -5,6 +5,7 @@ namespace anvildev\booked\tests\Unit;
 use anvildev\booked\gateways\StripeGateway;
 use anvildev\booked\records\PaymentRecord;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pure unit tests for the Stripe adapter's identity + status mapping. The
@@ -21,9 +22,7 @@ class StripeGatewayTest extends TestCase
         $this->assertTrue($gateway->supportsPartialRefunds());
     }
 
-    /**
-     * @dataProvider statusProvider
-     */
+    #[DataProvider('statusProvider')]
     public function testMapStatus(string $stripeStatus, string $expected): void
     {
         $this->assertSame($expected, StripeGateway::mapStatus($stripeStatus));

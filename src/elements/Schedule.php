@@ -8,20 +8,39 @@ use anvildev\booked\elements\traits\HasWeeklySchedule;
 use anvildev\booked\records\ScheduleRecord;
 use anvildev\booked\traits\HasElementPermissions;
 use anvildev\booked\traits\HasEnabledStatus;
+use anvildev\booked\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\User;
 use craft\helpers\Html;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
+#[Ruleset(LegacyElementRules::class)]
 class Schedule extends Element
 {
     use HasEnabledStatus;
     use HasElementPermissions;
     use HasWeeklySchedule;
 
-    public array|string|null $workingHours = null;
+    // Craft 6-only: a property hook replaces the Craft 5 init()-based
+    // normalization below. init() is never called at all under Craft 6
+    // (Component::__construct() just assigns config values; it never calls
+    // a subclass's init(), and calling it manually confirms why - this
+    // class's own override opens with parent::init(), which hits the same
+    // "no real method, only a mixin, no mixin for this one either"
+    // BadMethodCallException as beforePrepare()/defineRules() before it.
+    // The set hook runs on every assignment - including Craft 6 hydrating
+    // this property from a database row, which is exactly where the bug
+    // showed up: workingHours stayed a raw JSON string, so
+    // getScheduleForDay() found nothing and the public booking wizard
+    // showed zero availability on every date (MIGRATION_PLAN.md finding #15).
+    public array $workingHours = [] {
+        set(array | string | null $value) {
+            $this->workingHours = $this->normalizeWorkingHours($value);
+        }
+    }
     public ?string $startDate = null;
     public ?string $endDate = null;
     /** Sort order from assignment (set during query, not persisted on element) */
@@ -37,7 +56,7 @@ class Schedule extends Element
     }
     public static function refHandle(): ?string
     {
-        return 'schedule';
+        return 'bookedSchedule';
     }
     public static function gqlTypeNameByContext(mixed $context): string
     {
@@ -112,10 +131,10 @@ class Schedule extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        return [
             [['startDate', 'endDate'], 'date', 'format' => 'php:Y-m-d', 'skipOnEmpty' => true],
             [['workingHours'], 'safe'],
-        ]);
+        ];
     }
 
     protected function attributeHtml(string $attribute): string
@@ -145,12 +164,6 @@ class Schedule extends Element
     public function canDuplicate(User $user): bool
     {
         return true;
-    }
-
-    public function init(): void
-    {
-        parent::init();
-        $this->workingHours = $this->normalizeWorkingHours($this->workingHours);
     }
 
     protected function permissionKey(): string
@@ -234,5 +247,31 @@ class Schedule extends Element
             return [];
         }
         return Employee::find()->siteId('*')->id(array_map(fn($r) => $r->employeeId, $records))->status(null)->all();
+    }
+
+    // Craft 6-only: getErrors()/hasErrors()/addError() are no longer real
+    // declared methods on the base Element/Component — the adapter only
+    // backfills them as dynamic runtime macros (__call()-based). The legacy
+    // defineRules() validation bridge
+    // (anvildev\booked\validators\LegacyElementRules) checks method_exists()
+    // before forwarding a validator's errors, which is blind to
+    // __call()-based macros — so without a real override here, every
+    // defineRules() validation error on this element is silently swallowed.
+    // Mirrors Reservation's own override, added for an unrelated reason
+    // (ReservationInterface's `implements` check) in an earlier fix.
+    // Not dual-compatible: errors() doesn't exist on Craft 5.
+    public function getErrors(?string $attribute = null): array
+    {
+        return $attribute === null ? $this->errors()->getMessages() : $this->errors()->get($attribute);
+    }
+
+    public function hasErrors(?string $attribute = null): bool
+    {
+        return $attribute === null ? $this->errors()->isNotEmpty() : $this->errors()->has($attribute);
+    }
+
+    public function addError(string $attribute, string $error = ''): void
+    {
+        $this->errors()->add($attribute, $error);
     }
 }

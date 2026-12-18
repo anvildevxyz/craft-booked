@@ -6,12 +6,11 @@ use anvildev\booked\records\WebhookRecord;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 class WebhookRecordTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -27,7 +26,6 @@ class WebhookRecordTest extends TestCase
     {
         $mock = Mockery::mock(WebhookRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }

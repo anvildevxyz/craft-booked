@@ -7,12 +7,14 @@ use anvildev\booked\elements\db\BookableResourceQuery;
 use anvildev\booked\records\ResourceRecord;
 use anvildev\booked\traits\HasElementPermissions;
 use anvildev\booked\traits\HasEnabledStatus;
+use anvildev\booked\validators\LegacyElementRules;
 use Craft;
 use craft\base\Element;
 use craft\elements\actions\Delete;
 use craft\elements\actions\SetStatus;
 use craft\elements\ElementCollection;
 use craft\elements\User;
+use CraftCms\RulesetValidation\Attributes\Ruleset;
 
 /**
  * A bookable resource: a room, a station or a piece of equipment (#147).
@@ -25,6 +27,7 @@ use craft\elements\User;
  *
  * Not localized: services must query it with `siteId('*')`.
  */
+#[Ruleset(LegacyElementRules::class)]
 class BookableResource extends Element
 {
     use \anvildev\booked\elements\traits\ScopesBlackoutDates;
@@ -46,7 +49,7 @@ class BookableResource extends Element
 
     public static function refHandle(): ?string
     {
-        return 'resource';
+        return 'bookedResource';
     }
 
     public static function gqlTypeNameByContext(mixed $context): string
@@ -137,16 +140,25 @@ class BookableResource extends Element
 
     protected function defineRules(): array
     {
-        return array_merge(parent::defineRules(), [
+        // No parent::defineRules(): Craft 6's Element has none. The legacy
+        // bridge (LegacyElementRules) adds the base element rules itself.
+        return [
             [['quantity'], 'required'],
             [['quantity'], 'integer', 'min' => 1],
             [['locationId'], 'integer'],
-        ]);
+        ];
     }
 
     protected function cpEditUrl(): ?string
     {
         return 'booked/resources/' . $this->id;
+    }
+
+    // Craft 6-only: see Location::getErrors(). Without this override the
+    // legacy defineRules() bridge silently drops every validation error.
+    public function getErrors(?string $attribute = null): array
+    {
+        return $attribute === null ? $this->errors()->getMessages() : $this->errors()->get($attribute);
     }
 
     public function getLocation(): ?Location

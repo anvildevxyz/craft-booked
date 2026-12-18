@@ -479,7 +479,7 @@ class BookingService extends Component
         // any value is applied; method_exists guards against a
         // ReservationInterface implementation that predates field layouts.
         if (!empty($data['fieldValues']) && method_exists($reservation, 'setFieldValues')) {
-            $reservation->setFieldValues($data['fieldValues']);
+            $reservation->setFieldValues($this->normalizeFieldValues($reservation, $data['fieldValues']));
         }
 
         // Capture the originating site for email language and management URLs.
@@ -602,6 +602,37 @@ class BookingService extends Component
     /**
      * @throws BookingValidationException|BookingException
      */
+    /**
+     * Wraps a single related element ID in an array for relation fields.
+     *
+     * The wizard sends one uploaded asset as `fields[handle]=123`. Craft 6's
+     * relation fields read only an array of IDs and silently drop a plain
+     * string, so the answer was lost.
+     *
+     * @param array<string, mixed> $fieldValues
+     * @return array<string, mixed>
+     */
+    private function normalizeFieldValues(ReservationInterface $reservation, array $fieldValues): array
+    {
+        if (!method_exists($reservation, 'getFieldLayout')) {
+            return $fieldValues;
+        }
+
+        $layout = $reservation->getFieldLayout();
+        if ($layout === null) {
+            return $fieldValues;
+        }
+
+        foreach ($layout->getCustomFields() as $field) {
+            $value = $fieldValues[$field->handle] ?? null;
+            if ($field instanceof \CraftCms\Cms\Field\BaseRelationField && (is_int($value) || (is_string($value) && ctype_digit($value)))) {
+                $fieldValues[$field->handle] = [(int)$value];
+            }
+        }
+
+        return $fieldValues;
+    }
+
     private function saveReservationWithExtras(ReservationInterface $reservation, array $data): void
     {
         // Validate required extras BEFORE saving the reservation
@@ -827,7 +858,7 @@ class BookingService extends Component
 
                 // Answers to the booked service's custom questions (#146).
                 if (!empty($data['fieldValues']) && method_exists($reservation, 'setFieldValues')) {
-                    $reservation->setFieldValues($data['fieldValues']);
+                    $reservation->setFieldValues($this->normalizeFieldValues($reservation, $data['fieldValues']));
                 }
 
                 if (!$reservation->save()) {

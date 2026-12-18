@@ -23,11 +23,11 @@ require __DIR__ . '/support/reservations.php';
 use anvildev\booked\Booked;
 use anvildev\booked\elements\BookableResource;
 use anvildev\booked\elements\Location;
-use craft\elements\actions\Delete;
-use craft\elements\ElementCollection;
 use anvildev\booked\elements\Service;
 use anvildev\booked\records\ReservationRecord;
 use anvildev\booked\records\ReservationResourceRecord;
+use craft\elements\actions\Delete;
+use craft\elements\ElementCollection;
 
 const PREFIX = 'RES160';
 

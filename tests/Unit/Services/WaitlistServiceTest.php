@@ -5,8 +5,7 @@ namespace anvildev\booked\tests\Unit\Services;
 use anvildev\booked\records\WaitlistRecord;
 use anvildev\booked\services\WaitlistService;
 use anvildev\booked\tests\Support\TestCase;
-use Mockery;
-use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * WaitlistService Test
@@ -17,9 +16,7 @@ use Mockery\MockInterface;
  */
 class WaitlistServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -34,7 +31,6 @@ class WaitlistServiceTest extends TestCase
     {
         $service = new WaitlistService();
         $method = new \ReflectionMethod(WaitlistService::class, 'calculatePriority');
-        $method->setAccessible(true);
 
         return $method->invoke($service, $data);
     }

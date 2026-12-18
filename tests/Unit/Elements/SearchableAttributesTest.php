@@ -9,6 +9,7 @@ use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Reservation;
 use anvildev\booked\elements\Service;
 use anvildev\booked\elements\ServiceExtra;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -17,9 +18,7 @@ use ReflectionMethod;
  */
 class SearchableAttributesTest extends TestCase
 {
-    /**
-     * @dataProvider elementProvider
-     */
+    #[DataProvider('elementProvider')]
     public function testDefineSearchableAttributes(string $elementClass, array $expected): void
     {
         $method = new ReflectionMethod($elementClass, 'defineSearchableAttributes');

@@ -13,6 +13,7 @@ use anvildev\booked\mcp\ServiceExtraTools;
 use anvildev\booked\mcp\ToolResponseTrait;
 use anvildev\booked\mcp\WaitlistTools;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -147,9 +148,9 @@ class McpToolsTest extends TestCase
     ];
 
     /**
-     * @dataProvider toolClassProvider
      * @param class-string $class
      */
+    #[DataProvider('toolClassNameProvider')]
     public function testToolClassUsesResponseTrait(string $class): void
     {
         $this->assertContains(
@@ -160,10 +161,10 @@ class McpToolsTest extends TestCase
     }
 
     /**
-     * @dataProvider toolClassProvider
      * @param class-string $class
      * @param list<string> $expectedNames
      */
+    #[DataProvider('toolClassProvider')]
     public function testToolClassDeclaresExpectedTools(string $class, array $expectedNames): void
     {
         $declared = $this->declaredToolNames($class);
@@ -571,6 +572,18 @@ class McpToolsTest extends TestCase
         $cases = [];
         foreach (self::EXPECTED_TOOLS as $class => $names) {
             $cases[$class] = [$class, $names];
+        }
+        return $cases;
+    }
+
+    /**
+     * @return array<string, array{class-string}>
+     */
+    public static function toolClassNameProvider(): array
+    {
+        $cases = [];
+        foreach (array_keys(self::EXPECTED_TOOLS) as $class) {
+            $cases[$class] = [$class];
         }
         return $cases;
     }

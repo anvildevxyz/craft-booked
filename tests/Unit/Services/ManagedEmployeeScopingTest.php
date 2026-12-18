@@ -101,7 +101,6 @@ class ManagedEmployeeScopingTest extends TestCase
 
         $reflection = new \ReflectionClass($service);
         $cacheProperty = $reflection->getProperty('employeesCache');
-        $cacheProperty->setAccessible(true);
 
         $service->getEmployeesForUser(111);
         $service->getEmployeesForUser(222);

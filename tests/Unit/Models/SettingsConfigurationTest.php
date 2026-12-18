@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Models;
 
 use anvildev\booked\models\Settings;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class SettingsConfigurationTest extends TestCase
 {
@@ -220,9 +221,7 @@ class SettingsConfigurationTest extends TestCase
         $this->assertFalse($s->isZoomConfigured());
     }
 
-    /**
-     * @dataProvider zoomMissingCredentialProvider
-     */
+    #[DataProvider('zoomMissingCredentialProvider')]
     public function testZoomNotConfiguredWithMissingCredentials(?string $accountId, ?string $clientId, ?string $clientSecret): void
     {
         $s = new Settings();
@@ -290,9 +289,7 @@ class SettingsConfigurationTest extends TestCase
         $this->assertFalse($s->isSmsConfigured());
     }
 
-    /**
-     * @dataProvider smsMissingCredentialProvider
-     */
+    #[DataProvider('smsMissingCredentialProvider')]
     public function testSmsNotConfiguredWithMissingCredentials(?string $sid, ?string $token, ?string $phone): void
     {
         $s = new Settings();

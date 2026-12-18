@@ -81,6 +81,17 @@ class SendBookingEmailJob extends BaseJob
             $this->setProgress($queue, 1, 'Complete');
         } catch (\Throwable $e) {
             Craft::error("Failed to send {$this->emailType} email to " . PiiRedactor::redactEmail($recipientEmail) . " (Attempt {$this->attempt}): " . $e->getMessage(), __METHOD__);
+
+            // Release the idempotency claim, or every retry of this job would
+            // see notificationSent = true and skip, and the email is lost.
+            if ($this->emailType === 'confirmation') {
+                Craft::$app->db->createCommand()->update(
+                    '{{%booked_reservations}}',
+                    ['notificationSent' => false],
+                    ['id' => $this->reservationId],
+                )->execute();
+            }
+
             throw $e;
         }
     }

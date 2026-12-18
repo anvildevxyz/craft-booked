@@ -86,7 +86,6 @@ try {
 
     $bookingService = Booked::getInstance()->booking;
     $ref = new ReflectionMethod($bookingService, 'populateReservation');
-    $ref->setAccessible(true);
 
     $reservation = new Reservation();
     $ref->invoke(

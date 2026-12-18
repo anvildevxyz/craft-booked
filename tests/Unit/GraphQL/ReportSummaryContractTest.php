@@ -6,10 +6,11 @@ namespace anvildev\booked\tests\Unit\GraphQL;
 
 use anvildev\booked\gql\queries\ReportSummaryQuery;
 use anvildev\booked\gql\types\ReportSummaryType;
+use anvildev\booked\tests\Support\TestCase;
 use GraphQL\Type\Definition\FloatType;
 use GraphQL\Type\Definition\IntType;
 use GraphQL\Type\Definition\StringType;
-use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Contract tests for the ReportSummary GraphQL layer.
@@ -37,9 +38,7 @@ class ReportSummaryContractTest extends TestCase
         $this->assertNotEmpty($fields);
     }
 
-    /**
-     * @dataProvider expectedFieldProvider
-     */
+    #[DataProvider('expectedFieldProvider')]
     public function testExpectedFieldExists(string $fieldName): void
     {
         $fields = ReportSummaryType::getType()->getFields();
@@ -51,19 +50,19 @@ class ReportSummaryContractTest extends TestCase
         );
     }
 
-    public function expectedFieldProvider(): array
+    public static function expectedFieldProvider(): array
     {
         return [
-            'totalBookings'       => ['totalBookings'],
-            'confirmedBookings'   => ['confirmedBookings'],
-            'cancelledBookings'   => ['cancelledBookings'],
-            'cancellationRate'    => ['cancellationRate'],
-            'totalRevenue'        => ['totalRevenue'],
+            'totalBookings' => ['totalBookings'],
+            'confirmedBookings' => ['confirmedBookings'],
+            'cancelledBookings' => ['cancelledBookings'],
+            'cancellationRate' => ['cancellationRate'],
+            'totalRevenue' => ['totalRevenue'],
             'averageBookingValue' => ['averageBookingValue'],
-            'newCustomers'        => ['newCustomers'],
-            'returningCustomers'  => ['returningCustomers'],
-            'startDate'           => ['startDate'],
-            'endDate'             => ['endDate'],
+            'newCustomers' => ['newCustomers'],
+            'returningCustomers' => ['returningCustomers'],
+            'startDate' => ['startDate'],
+            'endDate' => ['endDate'],
         ];
     }
 
@@ -96,9 +95,7 @@ class ReportSummaryContractTest extends TestCase
     // Field type correctness
     // -------------------------------------------------------------------------
 
-    /**
-     * @dataProvider intFieldProvider
-     */
+    #[DataProvider('intFieldProvider')]
     public function testIntegerFields(string $fieldName): void
     {
         $field = ReportSummaryType::getType()->getField($fieldName);
@@ -110,20 +107,18 @@ class ReportSummaryContractTest extends TestCase
         );
     }
 
-    public function intFieldProvider(): array
+    public static function intFieldProvider(): array
     {
         return [
-            'totalBookings'     => ['totalBookings'],
+            'totalBookings' => ['totalBookings'],
             'confirmedBookings' => ['confirmedBookings'],
             'cancelledBookings' => ['cancelledBookings'],
-            'newCustomers'      => ['newCustomers'],
+            'newCustomers' => ['newCustomers'],
             'returningCustomers' => ['returningCustomers'],
         ];
     }
 
-    /**
-     * @dataProvider floatFieldProvider
-     */
+    #[DataProvider('floatFieldProvider')]
     public function testFloatFields(string $fieldName): void
     {
         $field = ReportSummaryType::getType()->getField($fieldName);
@@ -135,18 +130,16 @@ class ReportSummaryContractTest extends TestCase
         );
     }
 
-    public function floatFieldProvider(): array
+    public static function floatFieldProvider(): array
     {
         return [
-            'cancellationRate'    => ['cancellationRate'],
-            'totalRevenue'        => ['totalRevenue'],
+            'cancellationRate' => ['cancellationRate'],
+            'totalRevenue' => ['totalRevenue'],
             'averageBookingValue' => ['averageBookingValue'],
         ];
     }
 
-    /**
-     * @dataProvider stringFieldProvider
-     */
+    #[DataProvider('stringFieldProvider')]
     public function testStringFields(string $fieldName): void
     {
         $field = ReportSummaryType::getType()->getField($fieldName);
@@ -158,11 +151,11 @@ class ReportSummaryContractTest extends TestCase
         );
     }
 
-    public function stringFieldProvider(): array
+    public static function stringFieldProvider(): array
     {
         return [
             'startDate' => ['startDate'],
-            'endDate'   => ['endDate'],
+            'endDate' => ['endDate'],
         ];
     }
 

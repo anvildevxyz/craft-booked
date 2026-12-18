@@ -6,6 +6,7 @@ use anvildev\booked\queue\jobs\SendSmsJob;
 use anvildev\booked\queue\jobs\SendWebhookJob;
 use anvildev\booked\queue\jobs\SyncToCalendarJob;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Queue Jobs Structure Test
@@ -15,9 +16,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class QueueJobsStructureTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0-beta.1 - 2026-12-18
+
+> [!IMPORTANT]
+> This is a beta for Craft CMS 6. It requires Craft 6.0.0-beta.1 or later and PHP 8.5. Use Booked 1.x on Craft 5.
+
+### Changed
+- Booked now requires Craft CMS 6 (`craftcms/cms` and `craftcms/yii2-adapter` `^6.0.0-beta.1`) and PHP 8.5.
+- The element reference handles now have a `booked` prefix: `bookedService`, `bookedServiceExtra`, `bookedEmployee`, `bookedLocation`, `bookedSchedule`, `bookedEventDate`, `bookedBlackoutDate`, `bookedReservation` and `bookedResource`. Craft 6 requires unique handles across all plugins, and Slots uses the same names. Update reference tags such as `{service:12}` to `{bookedService:12}`.
+- The Alpine.js booking wizard and the `legacyWizard` setting are removed. The vanilla wizard has had the same features since 1.3.0, and `{% include 'booked/frontend/wizard' %}` works as before.
+
+### Fixed
+- Services, bookings, employees, locations, schedules, resources and the other elements are validated again on Craft 6.
+- Element queries filter, sort and eager-load correctly on Craft 6.
+- The capacity check counted overlapping bookings on every day, so a free slot could fail with "not enough capacity".
+- Booking emails failed on Craft 6, because the sender address was empty. Booked now uses Laravel's `mail.from` address when no other sender is set. A failed confirmation email is now sent again on the next try.
+- File uploads for booking questions failed on Craft 6, and a one-file answer was not saved with the booking.
+- The resource migrations failed on MySQL with "There is no active transaction".
+- The new webhook page and the notification settings returned an error on Craft 6.
+- The booking `.ics` download is now served as `text/calendar`.
+- The public wizard, the native MCP tools, the CSV export and the revenue report work on Craft 6.
+
 ## 1.11.2 - 2026-12-11
 
 ### Security

@@ -3,6 +3,7 @@
 namespace anvildev\booked\tests\Unit\Console;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Guards the Slots → Booked import contract.
@@ -80,9 +81,7 @@ class ImportFromSlotsTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider tableProvider
-     */
+    #[DataProvider('tableProvider')]
     public function testBookedStillDeclaresEveryColumnTheImporterCopies(string $table, array $columns): void
     {
         $source = self::installSource();

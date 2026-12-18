@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\migrations;
 
+use anvildev\booked\traits\RunsWithoutTransaction;
 use craft\db\Migration;
 
 /**
@@ -9,6 +10,8 @@ use craft\db\Migration;
  */
 class m261203_000000_add_resource_requirements extends Migration
 {
+    use RunsWithoutTransaction;
+
     public function safeUp(): bool
     {
         if (!$this->db->tableExists('{{%booked_service_resources}}')) {

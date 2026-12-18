@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Contracts;
 
 use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * ReservationQueryInterface Test
@@ -17,9 +18,7 @@ class ReservationQueryInterfaceTest extends TestCase
         $this->assertTrue(interface_exists(ReservationQueryInterface::class));
     }
 
-    /**
-     * @dataProvider requiredMethodsProvider
-     */
+    #[DataProvider('requiredMethodsProvider')]
     public function testInterfaceDefinesMethod(string $method): void
     {
         $ref = new \ReflectionClass(ReservationQueryInterface::class);
@@ -33,8 +32,8 @@ class ReservationQueryInterfaceTest extends TestCase
      * actually applied; this only surfaced by exercising the filter live,
      * not by reading the condition rule's source.
      *
-     * @dataProvider arrayAcceptingMethodsProvider
      */
+    #[DataProvider('arrayAcceptingMethodsProvider')]
     public function testMethodAcceptsAnArrayOfIds(string $method): void
     {
         $ref = new \ReflectionMethod(ReservationQueryInterface::class, $method);
@@ -90,7 +89,6 @@ class ReservationQueryInterfaceTest extends TestCase
             ['exists'],
             ['ids'],
             ['where'],
-            ['andWhere'],
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace anvildev\booked\tests\Unit\Models;
 use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\models\db\ReservationModelQuery;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * ReservationModelQuery Test
@@ -38,9 +39,7 @@ class ReservationModelQueryTest extends TestCase
     // Method Existence
     // =========================================================================
 
-    /**
-     * @dataProvider filterMethodsProvider
-     */
+    #[DataProvider('filterMethodsProvider')]
     public function testHasFilterMethod(string $methodName): void
     {
         $this->assertTrue(
@@ -70,9 +69,7 @@ class ReservationModelQueryTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider eagerLoadingMethodsProvider
-     */
+    #[DataProvider('eagerLoadingMethodsProvider')]
     public function testHasEagerLoadingMethod(string $methodName): void
     {
         $this->assertTrue(
@@ -91,9 +88,7 @@ class ReservationModelQueryTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider queryMethodsProvider
-     */
+    #[DataProvider('queryMethodsProvider')]
     public function testHasQueryMethod(string $methodName): void
     {
         $this->assertTrue(

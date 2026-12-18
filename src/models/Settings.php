@@ -57,12 +57,6 @@ class Settings extends Model
     public int $minimumSubmissionTime = 3;
     public bool $enableAuditLog = false;
 
-    // Frontend wizard
-    /**
-     * Restore the legacy Alpine.js booking wizard instead of the framework-free
-     * vanilla wizard. Deprecated as of 1.3 — this escape hatch is removed in Booked 2.0.
-     */
-    public bool $legacyWizard = false;
     /**
      * The volume (by UID) that files uploaded for an Assets-type reservation
      * question (#146) are stored in. Uploads for those questions are rejected
@@ -180,7 +174,10 @@ class Settings extends Model
             return $this->ownerEmail;
         }
         $email = Craft::$app->getProjectConfig()->get('email.fromEmail');
-        return $email ? App::parseEnv($email) : (Craft::$app->getMailer()->fromEmail ?? null);
+        if ($email) {
+            return App::parseEnv($email);
+        }
+        return Craft::$app->getMailer()->fromEmail ?? self::laravelMailFrom('address');
     }
 
     public function getEffectiveName(): ?string
@@ -189,7 +186,24 @@ class Settings extends Model
             return $this->ownerName;
         }
         $name = Craft::$app->getProjectConfig()->get('email.fromName');
-        return $name ? App::parseEnv($name) : (Craft::$app->getMailer()->fromName ?? null);
+        if ($name) {
+            return App::parseEnv($name);
+        }
+        return Craft::$app->getMailer()->fromName ?? self::laravelMailFrom('name');
+    }
+
+    /**
+     * Craft 6 keeps the system sender in Laravel's `mail.from` config, not in
+     * project config or on the legacy mailer, so both lookups above return
+     * null there and every email would go out with an empty From address.
+     */
+    private static function laravelMailFrom(string $key): ?string
+    {
+        if (!function_exists('config')) {
+            return null;
+        }
+        $value = config('mail.from.' . $key);
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     public function getEffectiveOwnerNotificationSubject(): string

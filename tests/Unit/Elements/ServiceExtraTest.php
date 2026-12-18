@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\ServiceExtra;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * ServiceExtra Element Test
@@ -13,9 +14,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class ServiceExtraTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -203,7 +202,7 @@ class ServiceExtraTest extends TestCase
 
     public function testRefHandleReturnsServiceExtra(): void
     {
-        $this->assertEquals('serviceExtra', ServiceExtra::refHandle());
+        $this->assertEquals('bookedServiceExtra', ServiceExtra::refHandle());
     }
 
     public function testStatusesContainsEnabledAndDisabled(): void

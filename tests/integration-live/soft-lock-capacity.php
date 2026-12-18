@@ -65,7 +65,6 @@ try {
         ['time' => '10:00', 'endTime' => '10:30', 'employeeId' => null, 'locationId' => null, 'availableCapacity' => null, 'capacity' => 1],
     ];
     $ref = new ReflectionMethod($svc, 'filterSoftLockedSlots');
-    $ref->setAccessible(true);
     $result = $ref->invoke($svc, $slots, $date, $serviceId, null, null);
 
     $groupCap = null;

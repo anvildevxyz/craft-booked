@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\migrations;
 
+use anvildev\booked\traits\RunsWithoutTransaction;
 use craft\db\Migration;
 use craft\db\Query;
 
@@ -14,6 +15,8 @@ use craft\db\Query;
  */
 class m261208_000000_add_blackout_scope_flags extends Migration
 {
+    use RunsWithoutTransaction;
+
     private const SCOPES = [
         'locationScoped' => ['{{%booked_blackout_dates_locations}}', 'locationId'],
         'employeeScoped' => ['{{%booked_blackout_dates_employees}}', 'employeeId'],

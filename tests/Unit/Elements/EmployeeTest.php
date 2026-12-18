@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\Employee;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Employee Element Test
@@ -16,9 +17,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class EmployeeTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -135,7 +134,7 @@ class EmployeeTest extends TestCase
 
     public function testGetWorkingHoursForDayReturnsNullWhenNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getWorkingHoursForDay(1));
     }
 
@@ -218,13 +217,13 @@ class EmployeeTest extends TestCase
 
     public function testGetEarliestStartTimeReturnsNullWithNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getEarliestStartTime());
     }
 
     public function testGetLatestEndTimeReturnsNullWithNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getLatestEndTime());
     }
 
@@ -270,7 +269,7 @@ class EmployeeTest extends TestCase
 
     public function testRefHandleReturnsEmployee(): void
     {
-        $this->assertEquals('employee', Employee::refHandle());
+        $this->assertEquals('bookedEmployee', Employee::refHandle());
     }
 
     // =========================================================================

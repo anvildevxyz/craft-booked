@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\BlackoutDate;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * BlackoutDate Element Test
@@ -15,9 +16,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class BlackoutDateTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -163,7 +162,7 @@ class BlackoutDateTest extends TestCase
 
     public function testRefHandleReturnsBlackoutDate(): void
     {
-        $this->assertEquals('blackoutDate', BlackoutDate::refHandle());
+        $this->assertEquals('bookedBlackoutDate', BlackoutDate::refHandle());
     }
 
     public function testStatusesContainsActiveAndInactive(): void

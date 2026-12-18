@@ -5,14 +5,13 @@ namespace anvildev\booked\tests\Unit\Fields;
 use anvildev\booked\elements\Service;
 use anvildev\booked\fields\BookedServices;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 class BookedServicesTest extends TestCase
 {
     private BookedServices $field;
 
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function loadFieldClass(): void
     {
         if (!class_exists('Craft', false)) {

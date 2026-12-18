@@ -6,6 +6,8 @@ use anvildev\booked\queue\jobs\SendBookingEmailJob;
 use anvildev\booked\services\BookingNotificationService;
 use anvildev\booked\services\EmailRenderService;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -13,9 +15,7 @@ use ReflectionMethod;
  */
 class BookingNotificationQuantityTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -104,9 +104,7 @@ class BookingNotificationQuantityTest extends TestCase
         $this->assertSame(0.0, $params[4]->getDefaultValue());
     }
 
-    /**
-     * @dataProvider translationFileProvider
-     */
+    #[DataProvider('translationFileProvider')]
     public function testTranslationFilesContainQuantityChangedKeys(string $locale): void
     {
         $file = dirname(__DIR__, 2) . "/../src/translations/{$locale}/booked.php";
@@ -120,9 +118,7 @@ class BookingNotificationQuantityTest extends TestCase
         $this->assertNotEmpty($translations['emails.quantityChanged.body']);
     }
 
-    /**
-     * @dataProvider translationFileProvider
-     */
+    #[DataProvider('translationFileProvider')]
     public function testTranslationBodyContainsPlaceholders(string $locale): void
     {
         $file = dirname(__DIR__, 2) . "/../src/translations/{$locale}/booked.php";

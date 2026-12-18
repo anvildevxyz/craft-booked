@@ -5,6 +5,7 @@ namespace anvildev\booked\tests\Unit\Mcp;
 use anvildev\booked\mcp\ReservationTools;
 use anvildev\booked\mcp\support\Presenter;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -18,9 +19,7 @@ use ReflectionMethod;
  */
 class ReservationToolsFieldValuesTest extends TestCase
 {
-    /**
-     * @dataProvider methodsWithFieldValuesProvider
-     */
+    #[DataProvider('methodsWithFieldValuesProvider')]
     public function testMethodAcceptsFieldValuesAsAGenericObjectParam(string $method): void
     {
         $parameters = (new ReflectionMethod(ReservationTools::class, $method))->getParameters();

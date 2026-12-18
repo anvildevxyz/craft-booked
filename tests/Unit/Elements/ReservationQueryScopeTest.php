@@ -30,16 +30,16 @@ class ReservationQueryScopeTest extends TestCase
     }
 
     /**
-     * Applying it after beforePrepare() has returned would mean it never
-     * reaches the query at all.
+     * Applying it after elementQueryBeforeQuery() has returned would mean it
+     * never reaches the query at all.
      */
     public function testTheScopeIsAppliedWhilePreparingTheQuery(): void
     {
-        $source = $this->sourceOfMethod(ReservationQuery::class, 'beforePrepare');
+        $source = $this->sourceOfMethod(ReservationQuery::class, 'elementQueryBeforeQuery');
         $this->assertStringContainsString(
             '$this->_applyStaffScope(',
             $source,
-            'beforePrepare() should apply the staff scope',
+            'elementQueryBeforeQuery() should apply the staff scope',
         );
     }
 
@@ -53,7 +53,7 @@ class ReservationQueryScopeTest extends TestCase
     public function testAnEmptyManagedListMatchesNothing(): void
     {
         $this->assertStringContainsString(
-            "'0=1'",
+            "whereRaw('0 = 1')",
             $this->sourceOfMethod(PermissionService::class, 'scopeReservationQuery'),
         );
     }
@@ -82,7 +82,7 @@ class ReservationQueryScopeTest extends TestCase
     {
         $source = $this->scopeMethodSource();
         $this->assertStringContainsString("can('booked-viewBookings')", $source);
-        $this->assertStringContainsString("'0=1'", $source);
+        $this->assertStringContainsString("whereRaw('0 = 1')", $source);
     }
 
     /**

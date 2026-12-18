@@ -5,6 +5,7 @@ namespace anvildev\booked\tests\Unit;
 use anvildev\booked\records\PaymentRecord;
 use anvildev\booked\services\PaymentService;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use RuntimeException;
 
@@ -43,9 +44,7 @@ class PaymentServiceTest extends TestCase
         $this->assertSame(1500.0, PaymentService::fromMinorUnits(1500, 'VND'));
     }
 
-    /**
-     * @dataProvider finalizedProvider
-     */
+    #[DataProvider('finalizedProvider')]
     public function testIsFinalized(string $status, bool $expected): void
     {
         $this->assertSame($expected, PaymentService::isFinalized($status));
@@ -65,9 +64,7 @@ class PaymentServiceTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider resolveStatusProvider
-     */
+    #[DataProvider('resolveStatusProvider')]
     public function testResolveStatus(string $mode, float $total, ?string $rec, ?bool $orderPaid, string $expected): void
     {
         $this->assertSame($expected, PaymentService::resolveStatus($mode, $total, $rec, $orderPaid));
