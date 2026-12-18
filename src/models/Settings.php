@@ -174,7 +174,10 @@ class Settings extends Model
             return $this->ownerEmail;
         }
         $email = Craft::$app->getProjectConfig()->get('email.fromEmail');
-        return $email ? App::parseEnv($email) : (Craft::$app->getMailer()->fromEmail ?? null);
+        if ($email) {
+            return App::parseEnv($email);
+        }
+        return Craft::$app->getMailer()->fromEmail ?? self::laravelMailFrom('address');
     }
 
     public function getEffectiveName(): ?string
@@ -183,7 +186,24 @@ class Settings extends Model
             return $this->ownerName;
         }
         $name = Craft::$app->getProjectConfig()->get('email.fromName');
-        return $name ? App::parseEnv($name) : (Craft::$app->getMailer()->fromName ?? null);
+        if ($name) {
+            return App::parseEnv($name);
+        }
+        return Craft::$app->getMailer()->fromName ?? self::laravelMailFrom('name');
+    }
+
+    /**
+     * Craft 6 keeps the system sender in Laravel's `mail.from` config, not in
+     * project config or on the legacy mailer, so both lookups above return
+     * null there and every email would go out with an empty From address.
+     */
+    private static function laravelMailFrom(string $key): ?string
+    {
+        if (!function_exists('config')) {
+            return null;
+        }
+        $value = config('mail.from.' . $key);
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     public function getEffectiveOwnerNotificationSubject(): string
