@@ -276,6 +276,8 @@ class BookingManagementController extends Controller
         }
 
         $response = Craft::$app->getResponse();
+        // Raw format, or the HTML formatter replaces the text/calendar type.
+        $response->format = \yii\web\Response::FORMAT_RAW;
         $response->content = IcsHelper::generate($reservation);
         $response->setDownloadHeaders('booking-' . $reservation->getId() . '.ics', 'text/calendar; charset=utf-8');
         return $response;
