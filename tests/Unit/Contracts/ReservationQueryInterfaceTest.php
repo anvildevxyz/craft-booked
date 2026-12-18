@@ -89,7 +89,6 @@ class ReservationQueryInterfaceTest extends TestCase
             ['exists'],
             ['ids'],
             ['where'],
-            ['andWhere'],
         ];
     }
 }

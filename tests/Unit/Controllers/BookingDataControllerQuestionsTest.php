@@ -7,9 +7,9 @@ use anvildev\booked\tests\Support\TestCase;
 use craft\fields\Assets;
 use craft\fields\Checkboxes;
 use craft\fields\Dropdown;
+use craft\fields\Email;
 use craft\fields\Lightswitch;
 use craft\fields\PlainText;
-use craft\fields\Email;
 use craft\fields\RadioButtons;
 use ReflectionMethod;
 
@@ -27,7 +27,6 @@ class BookingDataControllerQuestionsTest extends TestCase
     {
         $controller = (new \ReflectionClass(BookingDataController::class))->newInstanceWithoutConstructor();
         $method = new ReflectionMethod(BookingDataController::class, 'wizardFieldType');
-        $method->setAccessible(true);
 
         return $method->invoke($controller, $field);
     }
@@ -68,6 +67,9 @@ class BookingDataControllerQuestionsTest extends TestCase
 
     public function testAssetsMapsToAssets(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (an Assets field needs the Laravel container).');
+        }
         $this->assertSame('assets', $this->wizardFieldType(new Assets()));
     }
 

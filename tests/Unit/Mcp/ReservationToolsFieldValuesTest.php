@@ -5,8 +5,8 @@ namespace anvildev\booked\tests\Unit\Mcp;
 use anvildev\booked\mcp\ReservationTools;
 use anvildev\booked\mcp\support\Presenter;
 use anvildev\booked\tests\Support\TestCase;
-use ReflectionMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 
 /**
  * booked_create_booking/booked_update_reservation accept answers to the

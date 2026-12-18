@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace anvildev\booked\tests\Unit\Console;
 
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Structural tests for all console commands.

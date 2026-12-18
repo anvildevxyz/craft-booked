@@ -79,7 +79,6 @@ class ReminderServiceTest extends TestCase
     private function callProcessReminders(MockInterface $service, MockInterface $reservation, Settings $settings): bool
     {
         $method = new \ReflectionMethod(ReminderService::class, 'processReservationReminders');
-        $method->setAccessible(true);
 
         return $method->invoke($service, $reservation, $settings);
     }

@@ -81,7 +81,6 @@ class WaitlistConversionTest extends TestCase
     {
         $controller = new \ReflectionClass(\anvildev\booked\controllers\WaitlistConversionController::class);
         $property = $controller->getProperty('allowAnonymous');
-        $property->setAccessible(true);
 
         $instance = $controller->newInstanceWithoutConstructor();
         $value = $property->getValue($instance);

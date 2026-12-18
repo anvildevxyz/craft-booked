@@ -45,7 +45,6 @@ class CapacityServiceTest extends TestCase
 
         // Inject TimeWindowService via reflection since init() isn't called on mocks
         $ref = new \ReflectionProperty(CapacityService::class, 'timeWindowService');
-        $ref->setAccessible(true);
         $ref->setValue($service, new TimeWindowService());
 
         return $service;
@@ -344,7 +343,6 @@ class CapacityServiceTest extends TestCase
 
         // Inject TimeWindowService via reflection since init() isn't called on mocks
         $ref = new \ReflectionProperty(CapacityService::class, 'timeWindowService');
-        $ref->setAccessible(true);
         $ref->setValue($service, new TimeWindowService());
 
         // Create a mock Schedule that returns the given capacity for any day
@@ -510,7 +508,6 @@ class CapacityServiceTest extends TestCase
         // Use employee-based slot; mock loadBatchCapacityData with employee schedule
         $service = Mockery::mock(CapacityService::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $ref = new \ReflectionProperty(CapacityService::class, 'timeWindowService');
-        $ref->setAccessible(true);
         $ref->setValue($service, new TimeWindowService());
 
         $employeeSchedule = Mockery::mock(\anvildev\booked\elements\Schedule::class);

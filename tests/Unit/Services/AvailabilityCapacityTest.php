@@ -39,7 +39,6 @@ class AvailabilityCapacityTest extends TestCase
     private function invoke(string $method, array $args): mixed
     {
         $ref = new \ReflectionMethod(AvailabilityService::class, $method);
-        $ref->setAccessible(true);
         return $ref->invokeArgs($this->service, $args);
     }
 

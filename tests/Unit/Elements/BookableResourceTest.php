@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\BookableResource;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Resource element (#147, #160): static metadata, validation rules, the
@@ -14,9 +15,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class BookableResourceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

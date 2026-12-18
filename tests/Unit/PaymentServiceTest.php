@@ -5,9 +5,9 @@ namespace anvildev\booked\tests\Unit;
 use anvildev\booked\records\PaymentRecord;
 use anvildev\booked\services\PaymentService;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class PaymentServiceTest extends TestCase
 {

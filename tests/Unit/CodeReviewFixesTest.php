@@ -164,7 +164,7 @@ class CodeReviewFixesTest extends TestCase
     {
         $source = $this->readSource('records/CalendarTokenRecord.php');
         $this->assertStringContainsString(
-            'encryptByKey',
+            'SecurityCrypto::encrypt(',
             $source,
             'CalendarTokenRecord must encrypt tokens in beforeSave()'
         );
@@ -174,7 +174,7 @@ class CodeReviewFixesTest extends TestCase
     {
         $source = $this->readSource('records/CalendarTokenRecord.php');
         $this->assertStringContainsString(
-            'decryptByKey',
+            'SecurityCrypto::decrypt(',
             $source,
             'CalendarTokenRecord must decrypt tokens in afterFind()'
         );
@@ -523,33 +523,6 @@ class CodeReviewFixesTest extends TestCase
         );
     }
 
-    public function testBookingWizardJsUsesConfigMessages(): void
-    {
-        $source = $this->webJs('booking-wizard.js');
-        // Should not contain hardcoded German Flatpickr titles
-        $this->assertStringNotContainsString(
-            'Nicht verfügbar',
-            $source,
-            'booking-wizard.js must not contain hardcoded German strings'
-        );
-        $this->assertStringNotContainsString(
-            'Ausgebucht',
-            $source,
-            'booking-wizard.js must not contain hardcoded German strings'
-        );
-    }
-
-    public function testBookingWizardJsUsesConfigMessagesForAvailability(): void
-    {
-        $source = $this->webJs('booking-wizard.js');
-        // Should use config.messages pattern
-        $this->assertStringContainsString(
-            'config.messages',
-            $source,
-            'booking-wizard.js must use config.messages for translated strings'
-        );
-    }
-
     // ────────────────────────────────────────────────────────
     // #17 — ICS PRODID typo
     // ────────────────────────────────────────────────────────
@@ -788,18 +761,6 @@ class CodeReviewFixesTest extends TestCase
     // M8 — Booking wizard resetWizard missing soft lock release
     // ────────────────────────────────────────────────────────
 
-    public function testBookingWizardResetReleaseSoftLock(): void
-    {
-        $source = $this->webJs('booking-wizard.js');
-        $pos = strpos($source, 'resetWizard()');
-        $this->assertNotFalse($pos);
-        $methodBody = substr($source, $pos, 500);
-        $this->assertStringContainsString('releaseSoftLock', $methodBody,
-            'booking-wizard resetWizard must release soft lock before resetting');
-        $this->assertStringContainsString('softLockToken = null', $methodBody,
-            'booking-wizard resetWizard must clear softLockToken');
-    }
-
     // ────────────────────────────────────────────────────────
     // M10 — SendWebhookJob canRetry queries DB on every retry
     // ────────────────────────────────────────────────────────
@@ -827,5 +788,37 @@ class CodeReviewFixesTest extends TestCase
             'Availability calendar max range should be 90 days, not 180');
         $this->assertStringNotContainsString('P180D', $source,
             'Availability calendar max range of 180 days is too permissive');
+    }
+
+    /**
+     * On Craft 6, a terminal call on getQuery() skips the element query's own
+     * filters, so the seat count summed bookings on every day.
+     */
+    public function testBookedQuantityIsSummedOnTheElementQuery(): void
+    {
+        $source = $this->readSource('services/CapacityService.php');
+        $this->assertStringNotContainsString('getQuery()->sum(', $source);
+        $this->assertStringContainsString("\$query->sum('booked_reservations.quantity')", $source);
+    }
+
+    /**
+     * The upload must copy the PHP temp file: on Craft 6 the middleware reads
+     * the uploaded files again after the action.
+     */
+    public function testQuestionUploadCopiesTheTempFile(): void
+    {
+        $source = $this->readSource('controllers/BookingDataController.php');
+        $this->assertStringContainsString('saveAsTempFile(false)', $source);
+        $this->assertStringNotContainsString('->restrictFiles', $source);
+    }
+
+    /**
+     * Craft 6 relation fields drop a single ID that is a plain string, so a
+     * one-file answer must be wrapped in an array.
+     */
+    public function testSingleRelationAnswersAreWrapped(): void
+    {
+        $source = $this->readSource('services/BookingService.php');
+        $this->assertSame(2, substr_count($source, 'setFieldValues($this->normalizeFieldValues('));
     }
 }

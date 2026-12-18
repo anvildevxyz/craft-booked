@@ -22,7 +22,6 @@ class ReservationMutationsFieldValuesTest extends TestCase
     private function decodeFieldValues(?string $json): array
     {
         $method = new ReflectionMethod(ReservationMutations::class, 'decodeFieldValues');
-        $method->setAccessible(true);
 
         return $method->invoke(null, $json);
     }

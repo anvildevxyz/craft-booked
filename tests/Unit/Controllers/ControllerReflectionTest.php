@@ -3,8 +3,8 @@
 namespace anvildev\booked\tests\Unit\Controllers;
 
 use anvildev\booked\tests\Support\TestCase;
-use ReflectionClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 
 class ControllerReflectionTest extends TestCase
 {

@@ -9,8 +9,8 @@ use anvildev\booked\exceptions\BookingNotFoundException;
 use anvildev\booked\exceptions\BookingRateLimitException;
 use anvildev\booked\exceptions\BookingValidationException;
 use anvildev\booked\tests\Support\TestCase;
-use ReflectionClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 
 class HandlesExceptionsTraitTest extends TestCase
 {
@@ -93,7 +93,7 @@ class HandlesExceptionsTraitTest extends TestCase
 
     public function testHandleExceptionMethodSignature(): void
     {
-        $ref = new ReflectionClass(new class {
+        $ref = new ReflectionClass(new class() {
             use HandlesExceptionsTrait;
 
             // Stubs for required methods

@@ -8,8 +8,8 @@ use anvildev\booked\exceptions\BookingNotFoundException;
 use anvildev\booked\exceptions\BookingRateLimitException;
 use anvildev\booked\exceptions\BookingValidationException;
 use anvildev\booked\tests\Support\TestCase;
-use ReflectionClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 
 class ExceptionHierarchyTest extends TestCase
 {

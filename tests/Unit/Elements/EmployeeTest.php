@@ -134,7 +134,7 @@ class EmployeeTest extends TestCase
 
     public function testGetWorkingHoursForDayReturnsNullWhenNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getWorkingHoursForDay(1));
     }
 
@@ -217,13 +217,13 @@ class EmployeeTest extends TestCase
 
     public function testGetEarliestStartTimeReturnsNullWithNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getEarliestStartTime());
     }
 
     public function testGetLatestEndTimeReturnsNullWithNoSchedule(): void
     {
-        $employee = $this->makeEmployee(['workingHours' => null]);
+        $employee = $this->makeEmployee(['workingHours' => []]);
         $this->assertNull($employee->getLatestEndTime());
     }
 

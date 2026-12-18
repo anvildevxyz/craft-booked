@@ -110,7 +110,6 @@ try {
 
     $bookingService = Booked::getInstance()->booking;
     $populate = new ReflectionMethod($bookingService, 'populateReservation');
-    $populate->setAccessible(true);
 
     $data = [
         'serviceId' => $service->id,

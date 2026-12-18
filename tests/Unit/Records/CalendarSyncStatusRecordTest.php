@@ -22,7 +22,6 @@ class CalendarSyncStatusRecordTest extends TestCase
     {
         $mock = Mockery::mock(CalendarSyncStatusRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }
@@ -43,5 +42,4 @@ class CalendarSyncStatusRecordTest extends TestCase
         $this->assertEquals('syncing', CalendarSyncStatusRecord::STATUS_SYNCING);
         $this->assertEquals('error', CalendarSyncStatusRecord::STATUS_ERROR);
     }
-
 }

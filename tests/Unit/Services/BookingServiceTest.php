@@ -576,7 +576,7 @@ class BookingServiceTest extends TestCase
         $methodStart = strpos($source, 'function updateReservation');
         $this->assertNotFalse($methodStart, 'updateReservation method must exist');
 
-        $methodSource = substr($source, $methodStart, 5000);
+        $methodSource = substr($source, $methodStart, 6000);
         foreach (["'isReschedule' => \$isReschedule", "'previousBookingDate' => \$previousBookingDate", "'previousStartTime' => \$previousStartTime"] as $needle) {
             $this->assertStringContainsString(
                 $needle,
@@ -646,7 +646,7 @@ class BookingServiceTest extends TestCase
         $source = $this->sourceOfMethod(BookingService::class, 'populateReservation');
 
         $serviceIdPos = strpos($source, '$reservation->serviceId = $serviceId;');
-        $fieldValuesPos = strpos($source, "setFieldValues(\$data['fieldValues']");
+        $fieldValuesPos = strpos($source, "setFieldValues(\$this->normalizeFieldValues(\$reservation, \$data['fieldValues'])");
 
         $this->assertNotFalse($serviceIdPos);
         $this->assertNotFalse($fieldValuesPos, 'populateReservation() must apply fieldValues');
@@ -656,6 +656,6 @@ class BookingServiceTest extends TestCase
     public function testUpdateReservationAppliesFieldValues(): void
     {
         $source = $this->sourceOfMethod(BookingService::class, 'updateReservation');
-        $this->assertStringContainsString("setFieldValues(\$data['fieldValues']", $source);
+        $this->assertStringContainsString("setFieldValues(\$this->normalizeFieldValues(\$reservation, \$data['fieldValues'])", $source);
     }
 }

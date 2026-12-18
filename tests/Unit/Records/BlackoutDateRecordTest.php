@@ -22,7 +22,6 @@ class BlackoutDateRecordTest extends TestCase
     {
         $mock = Mockery::mock(BlackoutDateRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }
@@ -35,5 +34,4 @@ class BlackoutDateRecordTest extends TestCase
     {
         $this->assertEquals('{{%booked_blackout_dates}}', BlackoutDateRecord::tableName());
     }
-
 }

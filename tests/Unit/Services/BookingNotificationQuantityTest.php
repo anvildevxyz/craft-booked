@@ -6,9 +6,9 @@ use anvildev\booked\queue\jobs\SendBookingEmailJob;
 use anvildev\booked\services\BookingNotificationService;
 use anvildev\booked\services\EmailRenderService;
 use anvildev\booked\tests\Support\TestCase;
-use ReflectionMethod;
 use PHPUnit\Framework\Attributes\BeforeClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 
 /**
  * Tests for quantity-changed email notification feature.

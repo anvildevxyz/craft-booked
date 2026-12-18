@@ -61,9 +61,7 @@ if ($service === null) {
 $originalLayoutId = $service->reservationFieldLayoutId;
 
 $resolveCreate = new ReflectionMethod(ReservationMutations::class, 'resolveCreate');
-$resolveCreate->setAccessible(true);
 $resolveUpdate = new ReflectionMethod(ReservationMutations::class, 'resolveUpdate');
-$resolveUpdate->setAccessible(true);
 
 try {
     $layout = new FieldLayout(['type' => Reservation::class]);

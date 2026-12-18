@@ -3,11 +3,11 @@
 namespace anvildev\booked\tests\Unit;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\PaymentIntent;
 use Stripe\StripeClient;
 use Stripe\Webhook;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The Stripe SDK surface {@see \anvildev\booked\gateways\StripeGateway} stands on.

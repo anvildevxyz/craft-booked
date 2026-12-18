@@ -58,7 +58,7 @@ if (class_exists(\CraftCms\Yii2Adapter\ClassAliases::class)) {
 // Laravel being present.
 if (class_exists(\Illuminate\Container\Container::class) && class_exists(\Illuminate\Support\Facades\Facade::class)) {
     $container = new \Illuminate\Container\Container();
-    $container->instance(\CraftCms\Cms\Translation\I18N::class, new class {
+    $container->instance(\CraftCms\Cms\Translation\I18N::class, new class() {
         public function translate(\Stringable|string|null $message, array $parameters = [], ?string $category = null, ?string $locale = null): string
         {
             $message = (string) $message;

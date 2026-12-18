@@ -94,7 +94,6 @@ try {
 
     $controllerRef = (new ReflectionClass(\anvildev\booked\controllers\BookingDataController::class))->newInstanceWithoutConstructor();
     $wizardFieldType = new ReflectionMethod($controllerRef, 'wizardFieldType');
-    $wizardFieldType->setAccessible(true);
 
     $byHandle = [];
     foreach ($service->getReservationFieldLayout()->getCustomFieldElements() as $layoutElement) {

@@ -17,7 +17,6 @@ class IcsHelperTest extends TestCase
     {
         $reflection = new \ReflectionClass(IcsHelper::class);
         $method = $reflection->getMethod('escape');
-        $method->setAccessible(true);
 
         $result = $method->invoke(null, 'Test; with, special\\ characters');
         $this->assertEquals('Test\\; with\\, special\\\\ characters', $result);
@@ -27,7 +26,6 @@ class IcsHelperTest extends TestCase
     {
         $reflection = new \ReflectionClass(IcsHelper::class);
         $method = $reflection->getMethod('escape');
-        $method->setAccessible(true);
 
         $result = $method->invoke(null, "Line 1\nLine 2\r\nLine 3");
         $this->assertEquals('Line 1\\nLine 2\\nLine 3', $result);

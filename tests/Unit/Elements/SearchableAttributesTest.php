@@ -9,9 +9,9 @@ use anvildev\booked\elements\Location;
 use anvildev\booked\elements\Reservation;
 use anvildev\booked\elements\Service;
 use anvildev\booked\elements\ServiceExtra;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Verifies that all elements define searchable attributes for CP search indexing.

@@ -82,7 +82,6 @@ class ReportSummaryResolverTest extends TestCase
     public function testEmptyResultContainsAllExpectedKeys(): void
     {
         $reflection = new \ReflectionMethod(ReportSummaryResolver::class, 'emptyResult');
-        $reflection->setAccessible(true);
 
         $result = $reflection->invoke(null, '2025-01-01', '2025-01-31');
 
@@ -107,7 +106,6 @@ class ReportSummaryResolverTest extends TestCase
     public function testEmptyResultReturnsZeroValues(): void
     {
         $reflection = new \ReflectionMethod(ReportSummaryResolver::class, 'emptyResult');
-        $reflection->setAccessible(true);
 
         $result = $reflection->invoke(null, '2025-01-01', '2025-01-31');
 
@@ -124,7 +122,6 @@ class ReportSummaryResolverTest extends TestCase
     public function testEmptyResultPreservesDateRange(): void
     {
         $reflection = new \ReflectionMethod(ReportSummaryResolver::class, 'emptyResult');
-        $reflection->setAccessible(true);
 
         $result = $reflection->invoke(null, '2025-03-01', '2025-03-31');
 

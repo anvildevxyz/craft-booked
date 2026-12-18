@@ -5,9 +5,9 @@ namespace anvildev\booked\tests\Unit;
 use anvildev\booked\helpers\DateHelper;
 use anvildev\booked\helpers\IcsHelper;
 use anvildev\booked\models\ReservationModel;
-use anvildev\booked\services\CalendarSyncService;
 use anvildev\booked\services\calendar\GoogleCalendarProvider;
 use anvildev\booked\services\calendar\OutlookCalendarProvider;
+use anvildev\booked\services\CalendarSyncService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\BeforeClass;
@@ -280,7 +280,6 @@ class TimezoneTest extends TestCase
 
         $reflection = new \ReflectionClass(GoogleCalendarProvider::class);
         $method = $reflection->getMethod('eventDateTime');
-        $method->setAccessible(true);
 
         $result = $method->invoke($provider, '2025-06-15', '14:00', 'America/Chicago');
 
@@ -294,7 +293,6 @@ class TimezoneTest extends TestCase
 
         $reflection = new \ReflectionClass(GoogleCalendarProvider::class);
         $method = $reflection->getMethod('eventDateTime');
-        $method->setAccessible(true);
 
         $result = $method->invoke($provider, '2025-06-15', '09:00', 'UTC');
 
@@ -307,7 +305,6 @@ class TimezoneTest extends TestCase
 
         $reflection = new \ReflectionClass(GoogleCalendarProvider::class);
         $method = $reflection->getMethod('eventDateTime');
-        $method->setAccessible(true);
 
         $timezones = [
             'Asia/Tokyo',

@@ -22,7 +22,6 @@ class WebhookLogRecordTest extends TestCase
     {
         $mock = Mockery::mock(WebhookLogRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }
@@ -91,5 +90,4 @@ class WebhookLogRecordTest extends TestCase
         $record = $this->makeRecord(['success' => false, 'responseCode' => null]);
         $this->assertEquals('Failed', $record->getStatusLabel());
     }
-
 }

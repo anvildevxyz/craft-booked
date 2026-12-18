@@ -22,7 +22,6 @@ class ReservationRecordTest extends TestCase
     {
         $mock = Mockery::mock(ReservationRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }
@@ -70,9 +69,7 @@ class ReservationRecordTest extends TestCase
     {
         $record = $this->makeRecord(['sessionNotes' => 'Patient reported improvement']);
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $attrs = $ref->getValue($record);
         $this->assertEquals('Patient reported improvement', $attrs['sessionNotes']);
     }
-
 }

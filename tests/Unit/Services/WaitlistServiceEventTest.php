@@ -22,7 +22,6 @@ class WaitlistServiceEventTest extends TestCase
     {
         $mock = Mockery::mock(WaitlistRecord::class)->makePartial();
         $ref = new \ReflectionProperty(\yii\db\BaseActiveRecord::class, '_attributes');
-        $ref->setAccessible(true);
         $ref->setValue($mock, $props);
         return $mock;
     }

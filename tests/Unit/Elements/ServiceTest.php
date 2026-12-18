@@ -168,6 +168,9 @@ class ServiceTest extends TestCase
      */
     public function testGetReservationFieldLayoutReturnsAnEmptyLayoutByDefault(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
 
         $layout = $service->getReservationFieldLayout();
@@ -183,6 +186,9 @@ class ServiceTest extends TestCase
      */
     public function testGetReservationFieldLayoutIsMemoized(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
 
         $this->assertSame($service->getReservationFieldLayout(), $service->getReservationFieldLayout());
@@ -195,6 +201,9 @@ class ServiceTest extends TestCase
      */
     public function testSetReservationFieldLayoutForcesTheReservationType(): void
     {
+        if (!\Illuminate\Container\Container::getInstance()->bound('events')) {
+            $this->markTestSkipped('Requires a booted Craft 6 app (the field layout needs the Laravel container).');
+        }
         $service = $this->makeService();
         $layout = new FieldLayout(['type' => Service::class]);
 
