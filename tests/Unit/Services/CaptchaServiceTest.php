@@ -8,6 +8,9 @@ use anvildev\booked\services\CaptchaService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * CaptchaService Test
@@ -20,9 +23,7 @@ use Mockery\MockInterface;
  */
 class CaptchaServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {
@@ -57,10 +58,8 @@ class CaptchaServiceTest extends TestCase
     // verify() - Empty token (after enableCaptcha check)
     // =========================================================================
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsFalseForEmptyToken(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => true]);
@@ -72,10 +71,8 @@ class CaptchaServiceTest extends TestCase
         $this->assertFalse($service->verify(''));
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testVerifyReturnsTrueWhenCaptchaDisabled(): void
     {
         $settings = $this->makeSettings(['enableCaptcha' => false]);

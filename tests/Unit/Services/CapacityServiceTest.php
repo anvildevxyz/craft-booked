@@ -6,6 +6,7 @@ use anvildev\booked\services\CapacityService;
 use anvildev\booked\services\TimeWindowService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * CapacityService Test
@@ -18,9 +19,7 @@ use Mockery;
  */
 class CapacityServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         // Define a minimal Craft stub so Craft::info() calls don't fatal.

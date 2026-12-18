@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\Reservation;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ReservationTest extends TestCase
 {
@@ -46,9 +47,7 @@ class ReservationTest extends TestCase
     // what the hand-rolled bookings table used to do itself.
     // =========================================================================
 
-    /**
-     * @dataProvider sortOptionAttributeProvider
-     */
+    #[DataProvider('sortOptionAttributeProvider')]
     public function testDefineSortOptionsIncludesAttribute(string $attribute): void
     {
         $source = $this->sourceOfMethod(Reservation::class, 'defineSortOptions');

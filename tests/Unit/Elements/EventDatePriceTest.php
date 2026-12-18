@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\EventDate;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * EventDate Price & Commerce Integration Tests
@@ -13,9 +14,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class EventDatePriceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

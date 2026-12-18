@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Services;
 
 use anvildev\booked\services\TwilioSmsService;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * TwilioSmsService Test
@@ -14,9 +15,7 @@ class TwilioSmsServiceTest extends TestCase
 {
     private TwilioSmsService $service;
 
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

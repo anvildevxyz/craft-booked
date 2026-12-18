@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Controllers;
 
 use anvildev\booked\controllers\traits\BookingHelpersTrait;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class BookingHelpersTraitTest extends TestCase
 {
@@ -32,9 +33,7 @@ class BookingHelpersTraitTest extends TestCase
         };
     }
 
-    /**
-     * @dataProvider validateDateProvider
-     */
+    #[DataProvider('validateDateProvider')]
     public function testValidateDate(string $date, bool $expected): void
     {
         $this->assertSame($expected, $this->helper->testValidateDate($date));
@@ -64,9 +63,7 @@ class BookingHelpersTraitTest extends TestCase
             'validateDate must use checkdate() to reject overflow dates');
     }
 
-    /**
-     * @dataProvider normalizeQuantityProvider
-     */
+    #[DataProvider('normalizeQuantityProvider')]
     public function testNormalizeQuantity($input, int $expected): void
     {
         $this->assertSame($expected, $this->helper->testNormalizeQuantity($input));
@@ -85,9 +82,7 @@ class BookingHelpersTraitTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider normalizeIdProvider
-     */
+    #[DataProvider('normalizeIdProvider')]
     public function testNormalizeId($input, ?int $expected): void
     {
         $this->assertSame($expected, $this->helper->testNormalizeId($input));

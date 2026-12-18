@@ -3,6 +3,7 @@
 namespace anvildev\booked\tests\Unit\Controllers;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * API Response Contract Test
@@ -30,9 +31,7 @@ class ApiResponseContractTest extends TestCase
     // BookingDataController — GET /services
     // =========================================================================
 
-    /**
-     * @dataProvider serviceResponseKeyProvider
-     */
+    #[DataProvider('serviceResponseKeyProvider')]
     public function testGetServicesResponseKeys(string $key): void
     {
         $source = $this->source('BookingDataController.php');
@@ -62,9 +61,7 @@ class ApiResponseContractTest extends TestCase
     // BookingDataController — GET /service-extras
     // =========================================================================
 
-    /**
-     * @dataProvider extraResponseKeyProvider
-     */
+    #[DataProvider('extraResponseKeyProvider')]
     public function testGetServiceExtrasResponseKeys(string $key): void
     {
         $source = $this->source('BookingDataController.php');
@@ -92,9 +89,7 @@ class ApiResponseContractTest extends TestCase
     // BookingDataController — GET /employees
     // =========================================================================
 
-    /**
-     * @dataProvider employeeResponseKeyProvider
-     */
+    #[DataProvider('employeeResponseKeyProvider')]
     public function testGetEmployeesResponseKeys(string $key): void
     {
         $source = $this->source('BookingDataController.php');
@@ -152,9 +147,7 @@ class ApiResponseContractTest extends TestCase
     // BookingDataController — GET /commerce-settings
     // =========================================================================
 
-    /**
-     * @dataProvider commerceSettingsKeyProvider
-     */
+    #[DataProvider('commerceSettingsKeyProvider')]
     public function testGetCommerceSettingsResponseKeys(string $key): void
     {
         $source = $this->source('BookingDataController.php');
@@ -180,9 +173,7 @@ class ApiResponseContractTest extends TestCase
     // SlotController — GET /event-dates
     // =========================================================================
 
-    /**
-     * @dataProvider eventDateResponseKeyProvider
-     */
+    #[DataProvider('eventDateResponseKeyProvider')]
     public function testGetEventDatesResponseKeys(string $key): void
     {
         $source = $this->source('SlotController.php');
@@ -218,9 +209,7 @@ class ApiResponseContractTest extends TestCase
     // SlotController — GET /availability-calendar
     // =========================================================================
 
-    /**
-     * @dataProvider calendarStateKeyProvider
-     */
+    #[DataProvider('calendarStateKeyProvider')]
     public function testGetAvailabilityCalendarResponseKeys(string $key): void
     {
         $source = $this->source('SlotController.php');
@@ -283,9 +272,7 @@ class ApiResponseContractTest extends TestCase
     // BookingController — POST /create-booking
     // =========================================================================
 
-    /**
-     * @dataProvider bookingResponseKeyProvider
-     */
+    #[DataProvider('bookingResponseKeyProvider')]
     public function testCreateBookingResponseKeys(string $key): void
     {
         $source = $this->source('BookingController.php');
@@ -343,9 +330,7 @@ class ApiResponseContractTest extends TestCase
     // AccountController — GET /current-user
     // =========================================================================
 
-    /**
-     * @dataProvider currentUserResponseKeyProvider
-     */
+    #[DataProvider('currentUserResponseKeyProvider')]
     public function testCurrentUserResponseKeys(string $key): void
     {
         $source = $this->source('AccountController.php');

@@ -3,6 +3,7 @@
 namespace anvildev\booked\tests\Unit\Controllers;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ControllerSourceTest extends TestCase
 {
@@ -21,9 +22,7 @@ class ControllerSourceTest extends TestCase
         return file_get_contents($this->srcDir . '/controllers/' . $relativePath);
     }
 
-    /**
-     * @dataProvider siteRouteProvider
-     */
+    #[DataProvider('siteRouteProvider')]
     public function testSiteRouteExists(string $route, string $action): void
     {
         $this->assertStringContainsString(
@@ -59,9 +58,7 @@ class ControllerSourceTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider cpRouteProvider
-     */
+    #[DataProvider('cpRouteProvider')]
     public function testCpRouteExists(string $route, string $action): void
     {
         $this->assertStringContainsString(
@@ -125,9 +122,7 @@ class ControllerSourceTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider allowAnonymousProvider
-     */
+    #[DataProvider('allowAnonymousProvider')]
     public function testAllowAnonymousActions(string $controllerFile, array $expectedActions): void
     {
         $source = $this->controllerSource($controllerFile);
@@ -188,9 +183,7 @@ class ControllerSourceTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider cpPermissionProvider
-     */
+    #[DataProvider('cpPermissionProvider')]
     public function testCpControllerRequiresPermission(string $controllerFile, string $permission): void
     {
         $source = $this->controllerSource('cp/' . $controllerFile);
@@ -255,9 +248,7 @@ class ControllerSourceTest extends TestCase
             'WebhooksController must enforce https:// scheme on webhook URLs');
     }
 
-    /**
-     * @dataProvider loginRequiredProvider
-     */
+    #[DataProvider('loginRequiredProvider')]
     public function testControllerRequiresLogin(string $controllerFile): void
     {
         $source = $this->controllerSource($controllerFile);

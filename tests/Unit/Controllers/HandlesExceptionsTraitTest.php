@@ -10,6 +10,7 @@ use anvildev\booked\exceptions\BookingRateLimitException;
 use anvildev\booked\exceptions\BookingValidationException;
 use anvildev\booked\tests\Support\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class HandlesExceptionsTraitTest extends TestCase
 {
@@ -23,9 +24,7 @@ class HandlesExceptionsTraitTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider exceptionTypeProvider
-     */
+    #[DataProvider('exceptionTypeProvider')]
     public function testExceptionTypeIsHandled(string $exceptionClass): void
     {
         $shortName = (new ReflectionClass($exceptionClass))->getShortName();
@@ -47,9 +46,7 @@ class HandlesExceptionsTraitTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider errorTypeStringProvider
-     */
+    #[DataProvider('errorTypeStringProvider')]
     public function testErrorTypeStringExists(string $errorType): void
     {
         $this->assertStringContainsString(

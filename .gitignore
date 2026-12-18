@@ -35,3 +35,4 @@ playwright-report/
 
 # Runtime logs — never commit these.
 /storage/logs/
+.phpunit.cache/

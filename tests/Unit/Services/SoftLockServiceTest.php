@@ -6,6 +6,7 @@ use anvildev\booked\services\SoftLockService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * SoftLockService Test
@@ -19,9 +20,7 @@ use Mockery\MockInterface;
  */
 class SoftLockServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

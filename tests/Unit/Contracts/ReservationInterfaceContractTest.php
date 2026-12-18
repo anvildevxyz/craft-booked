@@ -7,6 +7,7 @@ use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\models\db\ReservationModelQuery;
 use anvildev\booked\models\ReservationModel;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Reservation Interface Contract Test
@@ -60,9 +61,7 @@ class ReservationInterfaceContractTest extends TestCase
     // Interface Method Coverage - ReservationInterface on Model
     // =========================================================================
 
-    /**
-     * @dataProvider reservationInterfaceMethodsProvider
-     */
+    #[DataProvider('reservationInterfaceMethodsProvider')]
     public function testReservationModelHasAllInterfaceMethods(string $methodName): void
     {
         $this->assertTrue(
@@ -171,9 +170,7 @@ class ReservationInterfaceContractTest extends TestCase
     // Interface Method Coverage - ReservationQueryInterface on Model Query
     // =========================================================================
 
-    /**
-     * @dataProvider reservationQueryInterfaceMethodsProvider
-     */
+    #[DataProvider('reservationQueryInterfaceMethodsProvider')]
     public function testReservationModelQueryHasAllInterfaceMethods(string $methodName): void
     {
         $this->assertTrue(

@@ -9,6 +9,7 @@ use anvildev\booked\exceptions\BookingRateLimitException;
 use anvildev\booked\exceptions\BookingValidationException;
 use anvildev\booked\tests\Support\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ExceptionHierarchyTest extends TestCase
 {
@@ -22,9 +23,7 @@ class ExceptionHierarchyTest extends TestCase
         $this->assertTrue($ref->isSubclassOf(\yii\base\Exception::class));
     }
 
-    /**
-     * @dataProvider subclassProvider
-     */
+    #[DataProvider('subclassProvider')]
     public function testSubclassExtendsBookingException(string $className): void
     {
         $ref = new ReflectionClass($className);
@@ -44,18 +43,14 @@ class ExceptionHierarchyTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider subclassProvider
-     */
+    #[DataProvider('subclassProvider')]
     public function testSubclassIsAlsoYiiException(string $className): void
     {
         $ref = new ReflectionClass($className);
         $this->assertTrue($ref->isSubclassOf(\yii\base\Exception::class));
     }
 
-    /**
-     * @dataProvider subclassProvider
-     */
+    #[DataProvider('subclassProvider')]
     public function testSubclassIsAlsoThrowable(string $className): void
     {
         $ref = new ReflectionClass($className);
@@ -66,9 +61,7 @@ class ExceptionHierarchyTest extends TestCase
     // Instantiation
     // =========================================================================
 
-    /**
-     * @dataProvider allExceptionProvider
-     */
+    #[DataProvider('allExceptionProvider')]
     public function testExceptionCanBeConstructedWithMessage(string $className): void
     {
         $e = new $className('test message');
@@ -77,18 +70,14 @@ class ExceptionHierarchyTest extends TestCase
         $this->assertNull($e->getPrevious());
     }
 
-    /**
-     * @dataProvider allExceptionProvider
-     */
+    #[DataProvider('allExceptionProvider')]
     public function testExceptionCanBeThrown(string $className): void
     {
         $this->expectException($className);
         throw new $className('thrown');
     }
 
-    /**
-     * @dataProvider allExceptionProvider
-     */
+    #[DataProvider('allExceptionProvider')]
     public function testExceptionCanBeCaughtAsBookingException(string $className): void
     {
         try {
@@ -162,9 +151,7 @@ class ExceptionHierarchyTest extends TestCase
     // getName() exists on all
     // =========================================================================
 
-    /**
-     * @dataProvider allExceptionProvider
-     */
+    #[DataProvider('allExceptionProvider')]
     public function testGetNameMethodExists(string $className): void
     {
         $ref = new ReflectionClass($className);

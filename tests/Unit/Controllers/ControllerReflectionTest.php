@@ -4,12 +4,11 @@ namespace anvildev\booked\tests\Unit\Controllers;
 
 use anvildev\booked\tests\Support\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ControllerReflectionTest extends TestCase
 {
-    /**
-     * @dataProvider allControllerProvider
-     */
+    #[DataProvider('allControllerProvider')]
     public function testControllerExtendsCraftController(string $className): void
     {
         $ref = new ReflectionClass($className);
@@ -19,9 +18,7 @@ class ControllerReflectionTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider allControllerProvider
-     */
+    #[DataProvider('allControllerProvider')]
     public function testActionMethodsReturnCorrectType(string $className): void
     {
         $ref = new ReflectionClass($className);
@@ -49,9 +46,7 @@ class ControllerReflectionTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider controllerTraitProvider
-     */
+    #[DataProvider('controllerTraitProvider')]
     public function testControllerUsesExpectedTraits(string $className, array $expectedTraits): void
     {
         $ref = new ReflectionClass($className);
@@ -75,9 +70,7 @@ class ControllerReflectionTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider actionCountProvider
-     */
+    #[DataProvider('actionCountProvider')]
     public function testControllerActionCount(string $className, int $expectedCount): void
     {
         $ref = new ReflectionClass($className);

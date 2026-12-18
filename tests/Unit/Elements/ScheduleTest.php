@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Elements;
 
 use anvildev\booked\elements\Schedule;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Schedule Element Test
@@ -15,9 +16,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class ScheduleTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

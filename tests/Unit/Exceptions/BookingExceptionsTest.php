@@ -8,6 +8,7 @@ use anvildev\booked\exceptions\BookingNotFoundException;
 use anvildev\booked\exceptions\BookingRateLimitException;
 use anvildev\booked\exceptions\BookingValidationException;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * Booking Exceptions Test
@@ -16,9 +17,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class BookingExceptionsTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

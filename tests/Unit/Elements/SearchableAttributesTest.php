@@ -11,15 +11,14 @@ use anvildev\booked\elements\Service;
 use anvildev\booked\elements\ServiceExtra;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Verifies that all elements define searchable attributes for CP search indexing.
  */
 class SearchableAttributesTest extends TestCase
 {
-    /**
-     * @dataProvider elementProvider
-     */
+    #[DataProvider('elementProvider')]
     public function testDefineSearchableAttributes(string $elementClass, array $expected): void
     {
         $method = new ReflectionMethod($elementClass, 'defineSearchableAttributes');

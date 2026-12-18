@@ -5,6 +5,7 @@ namespace anvildev\booked\tests\Unit\Services;
 use anvildev\booked\services\BlackoutDateService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * BlackoutDateService Test
@@ -18,9 +19,7 @@ class BlackoutDateServiceTest extends TestCase
 {
     private BlackoutDateService $service;
 
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

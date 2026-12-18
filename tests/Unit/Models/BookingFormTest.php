@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Models;
 
 use anvildev\booked\models\forms\BookingForm;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * BookingForm Model Test
@@ -470,9 +471,7 @@ class BookingFormTest extends TestCase
         $this->assertEquals('+41 79 123 45 67', $form->userPhone);
     }
 
-    /**
-     * @dataProvider validPhoneNumbersProvider
-     */
+    #[DataProvider('validPhoneNumbersProvider')]
     public function testValidPhoneNumbersAcceptedWhenSmsEnabled(string $phone): void
     {
         $form = new BookingForm([
@@ -503,9 +502,7 @@ class BookingFormTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidPhoneNumbersProvider
-     */
+    #[DataProvider('invalidPhoneNumbersProvider')]
     public function testInvalidPhoneNumbersRejectedWhenSmsEnabled(string $phone): void
     {
         $form = new BookingForm([

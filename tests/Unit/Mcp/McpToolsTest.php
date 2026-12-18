@@ -15,6 +15,7 @@ use anvildev\booked\mcp\WaitlistTools;
 use anvildev\booked\tests\Support\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Verifies Booked's craft-mcp integration: the tool classes declare the
@@ -146,9 +147,9 @@ class McpToolsTest extends TestCase
     ];
 
     /**
-     * @dataProvider toolClassProvider
      * @param class-string $class
      */
+    #[DataProvider('toolClassProvider')]
     public function testToolClassUsesResponseTrait(string $class): void
     {
         $this->assertContains(
@@ -159,10 +160,10 @@ class McpToolsTest extends TestCase
     }
 
     /**
-     * @dataProvider toolClassProvider
      * @param class-string $class
      * @param list<string> $expectedNames
      */
+    #[DataProvider('toolClassProvider')]
     public function testToolClassDeclaresExpectedTools(string $class, array $expectedNames): void
     {
         $declared = $this->declaredToolNames($class);

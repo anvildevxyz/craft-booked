@@ -6,6 +6,7 @@ use anvildev\booked\mcp\ReservationTools;
 use anvildev\booked\mcp\support\Presenter;
 use anvildev\booked\tests\Support\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * booked_create_booking/booked_update_reservation accept answers to the
@@ -18,9 +19,7 @@ use ReflectionMethod;
  */
 class ReservationToolsFieldValuesTest extends TestCase
 {
-    /**
-     * @dataProvider methodsWithFieldValuesProvider
-     */
+    #[DataProvider('methodsWithFieldValuesProvider')]
     public function testMethodAcceptsFieldValuesAsAGenericObjectParam(string $method): void
     {
         $parameters = (new ReflectionMethod(ReservationTools::class, $method))->getParameters();

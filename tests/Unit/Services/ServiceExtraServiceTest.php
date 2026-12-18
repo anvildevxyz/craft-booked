@@ -7,6 +7,7 @@ use anvildev\booked\services\ServiceExtraService;
 use anvildev\booked\tests\Support\TestCase;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * ServiceExtraService Test
@@ -17,9 +18,7 @@ use Mockery\MockInterface;
  */
 class ServiceExtraServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

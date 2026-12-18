@@ -3,6 +3,7 @@
 namespace anvildev\booked\tests\Unit;
 
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Element Type Registration Test
@@ -32,9 +33,7 @@ class ElementTypeRegistrationTest extends TestCase
     // Registration Coverage
     // =========================================================================
 
-    /**
-     * @dataProvider elementClassProvider
-     */
+    #[DataProvider('elementClassProvider')]
     public function testElementClassIsRegistered(string $class): void
     {
         $this->assertStringContainsString(
@@ -44,9 +43,7 @@ class ElementTypeRegistrationTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider elementClassProvider
-     */
+    #[DataProvider('elementClassProvider')]
     public function testUnconditionalElementClassIsNotCommerceGated(string $class): void
     {
         [$unconditional] = explode('isCommerceEnabled()', $this->registrationSource, 2);
@@ -74,9 +71,7 @@ class ElementTypeRegistrationTest extends TestCase
     // CP Element Indexes
     // =========================================================================
 
-    /**
-     * @dataProvider elementIndexTemplateProvider
-     */
+    #[DataProvider('elementIndexTemplateProvider')]
     public function testElementIndexTypeIsRegistered(string $template, string $class): void
     {
         $this->assertStringContainsString(

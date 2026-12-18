@@ -4,6 +4,7 @@ namespace anvildev\booked\tests\Unit\Services;
 
 use anvildev\booked\services\BookingNotificationService;
 use anvildev\booked\tests\Support\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
 
 /**
  * BookingNotificationService Test
@@ -13,9 +14,7 @@ use anvildev\booked\tests\Support\TestCase;
  */
 class BookingNotificationServiceTest extends TestCase
 {
-    /**
-     * @beforeClass
-     */
+    #[BeforeClass]
     public static function defineCraftStub(): void
     {
         if (!class_exists('Craft', false)) {

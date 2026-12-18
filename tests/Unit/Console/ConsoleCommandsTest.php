@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace anvildev\booked\tests\Unit\Console;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Structural tests for all console commands.
@@ -30,9 +31,7 @@ class ConsoleCommandsTest extends TestCase
     // All controllers return int exit codes
     // =========================================================================
 
-    /**
-     * @dataProvider controllerFileProvider
-     */
+    #[DataProvider('controllerFileProvider')]
     public function testAllActionsReturnInt(string $filename): void
     {
         $source = $this->getControllerSource($filename);
@@ -50,9 +49,7 @@ class ConsoleCommandsTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider controllerFileProvider
-     */
+    #[DataProvider('controllerFileProvider')]
     public function testAllActionsUseExitCodes(string $filename): void
     {
         $source = $this->getControllerSource($filename);
@@ -64,7 +61,7 @@ class ConsoleCommandsTest extends TestCase
         );
     }
 
-    public function controllerFileProvider(): array
+    public static function controllerFileProvider(): array
     {
         $files = glob(self::CONSOLE_DIR . '/*.php');
         $data = [];
@@ -207,9 +204,7 @@ class ConsoleCommandsTest extends TestCase
     // All action methods are public
     // =========================================================================
 
-    /**
-     * @dataProvider controllerFileProvider
-     */
+    #[DataProvider('controllerFileProvider')]
     public function testActionMethodsArePublic(string $filename): void
     {
         $source = $this->getControllerSource($filename);
