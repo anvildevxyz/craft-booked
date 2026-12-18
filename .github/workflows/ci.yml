@@ -21,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor and the ceiling of the supported range (composer.json: ^8.2).
-        php: ['8.2', '8.3', '8.4']
+        # Craft 6 requires PHP 8.5 (composer.json: ^8.5).
+        php: ['8.5']
 
     steps:
       - uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.5'
           extensions: dom, mbstring, intl, json, pdo
           coverage: none
           tools: composer:v2

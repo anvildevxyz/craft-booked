@@ -8,7 +8,6 @@
 /phpunit.xml            export-ignore
 /phpstan.neon           export-ignore
 /ecs.php                export-ignore
-/rector.php             export-ignore
 /vitest.config.js       export-ignore
 /package.json           export-ignore
 /package-lock.json      export-ignore

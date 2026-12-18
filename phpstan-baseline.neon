@@ -1,0 +1,1741 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access property \$success on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/console/controllers/DoctorController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/console/controllers/EmailController.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Contracts\\ElementInterface\:\:getErrorSummary\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/console/controllers/ImportController.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\EmailRenderService\:\:renderStatusChangeEmail\(\) invoked with 2 parameters, 3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: src/console/controllers/TestController.php
+
+		-
+			message: '#^Parameter \#2 \$oldStatus of method anvildev\\booked\\services\\EmailRenderService\:\:renderStatusChangeEmail\(\) expects string, anvildev\\booked\\models\\Settings given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/console/controllers/TestController.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$cancellationPolicyHours \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: src/console/controllers/TestController.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:whereNotNull\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/console/controllers/UsersController.php
+
+		-
+			message: '#^Cannot access property \$dateCreated on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/console/controllers/WaitlistController.php
+
+		-
+			message: '#^Cannot access property \$id on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/console/controllers/WaitlistController.php
+
+		-
+			message: '#^Cannot access property \$userEmail on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/console/controllers/WaitlistController.php
+
+		-
+			message: '#^Cannot access property \$userName on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/console/controllers/WaitlistController.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$webhookTimeout \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/console/controllers/WebhooksController.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: src/controllers/AccountController.php
+
+		-
+			message: '#^Access to an undefined property craft\\config\\GeneralConfig\:\:\$allowedFileExtensions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Access to an undefined property craft\\config\\GeneralConfig\:\:\$maxUploadFileSize\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Condition\\Contracts\\ConditionRuleInterface\:\:getValues\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Call to an undefined method craft\\elements\\Asset\:\:getErrors\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Call to an undefined method craft\\elements\\Asset\:\:setScenario\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Cannot call method getReservationFieldLayout\(\) on array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Cannot call method hasAvailabilitySchedule\(\) on array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\ServiceExtra\:\:\$duration \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\ServiceExtra\:\:\$isRequired \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\ServiceExtra\:\:\$maxQuantity \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Variable \$rule in PHPDoc tag @var does not match any variable in the foreach loop\: \$kind$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: src/controllers/BookingDataController.php
+
+		-
+			message: '#^Offset ''denied''\|''expired''\|''failed''\|''invalid''\|''session''\|''unknown'' on array\{invalid\: string, expired\: string, denied\: string, session\: string, failed\: string, unknown\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/controllers/CalendarConnectController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with anvildev\\booked\\elements\\db\\EmployeeQuery and ''getQuery'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/controllers/EmployeeScheduleController.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/controllers/SlotController.php
+
+		-
+			message: '#^Binary operation "\." between mixed and ''\-01'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/controllers/SlotController.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/controllers/SlotController.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$softLockDurationMinutes \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 4
+			path: src/controllers/SlotController.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$softLockMaxLifetimeMinutes \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/controllers/SlotController.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Contracts\\ElementInterface\:\:getStatusLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/controllers/cp/BookingsController.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/controllers/cp/BookingsController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/controllers/cp/BookingsController.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$smsConfirmationEnabled \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/controllers/cp/BookingsController.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:column\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/controllers/cp/EmployeesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 8
+			path: src/controllers/cp/ReportsController.php
+
+		-
+			message: '#^Cannot call method setReservationFieldLayout\(\) on array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/controllers/cp/ServicesController.php
+
+		-
+			message: '#^Binary operation "\." between ''Invalid request\: '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/controllers/cp/SettingsController.php
+
+		-
+			message: '#^Binary operation "\." between ''Unexpected error\: '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: src/controllers/cp/SettingsController.php
+
+		-
+			message: '#^Binary operation "\." between ''https\://'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/controllers/cp/WebhooksController.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\BlackoutDate\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{active\: ''green'', inactive\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/BlackoutDate.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/BlackoutDate.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\BookableResource\:\:addError\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/BookableResource.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\BookableResource\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/BookableResource.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/BookableResource.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/elements/Employee.php
+
+		-
+			message: '#^Call to function is_string\(\) with array will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: src/elements/Employee.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Employee\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Employee.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/Employee.php
+
+		-
+			message: '#^Call to an undefined static method CraftCms\\Cms\\Element\\Element\:\:afterPopulate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/EventDate.php
+
+		-
+			message: '#^Call to an undefined static method CraftCms\\Cms\\Element\\Element\:\:beforeValidate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/EventDate.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\EventDate\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/EventDate.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/EventDate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/elements/EventDate.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Location\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Location.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/Location.php
+
+		-
+			message: '#^Call to an undefined static method CraftCms\\Cms\\Element\\Element\:\:beforeValidate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\elements\\Reservation\) and ''getEventDate'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\elements\\Reservation\) and ''getLocation'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\elements\\Reservation\) and ''getService'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(anvildev\\booked\\elements\\Reservation\) and ''eventDateId'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(anvildev\\booked\\elements\\Reservation\) and ''serviceId'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Reservation\:\:getDateCreated\(\) should return DateTime\|null but returns DateTimeInterface\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Reservation\:\:getDateUpdated\(\) should return DateTime\|null but returns DateTimeInterface\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^PHPDoc tag @var with type anvildev\\booked\\contracts\\ReservationInterface is not subtype of native type \$this\(anvildev\\booked\\elements\\Reservation\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\Reservation\:\:\$quantity \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$minimumAdvanceBookingHours \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/elements/Reservation.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/elements/Schedule.php
+
+		-
+			message: '#^Cannot access property \$employeeId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/elements/Schedule.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Schedule\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Schedule.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/Schedule.php
+
+		-
+			message: '#^Call to an undefined static method CraftCms\\Cms\\Element\\Element\:\:afterPopulate\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/Service.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\Service\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/Service.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/Service.php
+
+		-
+			message: '#^Method anvildev\\booked\\elements\\ServiceExtra\:\:statuses\(\) should return array\<string, array\{label\: string, color\?\: CraftCms\\Cms\\Shared\\Enums\\Color\|string\}\|string\> but returns array\{enabled\: ''green'', disabled\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/elements/ServiceExtra.php
+
+		-
+			message: '#^Parameter \#1 \$class of attribute class CraftCms\\RulesetValidation\\Attributes\\Ruleset constructor expects class\-string\<CraftCms\\RulesetValidation\\Ruleset\<CraftCms\\RulesetValidation\\Contracts\\ValidatesWithRuleset\>\>, ''anvildev\\\\booked\\\\validators\\\\LegacyElementRules'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/elements/ServiceExtra.php
+
+		-
+			message: '#^Cannot call method markAsNoShow\(\) on array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/elements/actions/MarkAsNoShow.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:eventDate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/EventDateDateConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:locationId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/EventDateLocationConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:bookingDate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationBookingDateConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:employeeId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationEmployeeConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:eventDateId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationEventDateConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:locationId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationLocationConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:resourceId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationResourceConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:serviceId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ReservationServiceConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:duration\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ServiceDurationConditionRule.php
+
+		-
+			message: '#^Call to an undefined method CraftCms\\Cms\\Element\\Queries\\Contracts\\ElementQueryInterface\:\:price\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/elements/conditions/ServicePriceConditionRule.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Query\\Builder\:\:whereBool\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/elements/db/BlackoutDateQuery.php
+
+		-
+			message: '#^PHPDoc tag @method for method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:nth\(\) parameter \#2 \$db contains unknown class anvildev\\booked\\elements\\db\\Connection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/elements/db/BlackoutDateQuery.php
+
+		-
+			message: '#^PHPDoc tag @method for method anvildev\\booked\\elements\\db\\EventDateQuery\:\:nth\(\) parameter \#2 \$db contains unknown class anvildev\\booked\\elements\\db\\Connection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/elements/db/EventDateQuery.php
+
+		-
+			message: '#^Call to an undefined static method CraftCms\\Cms\\Element\\Queries\\ElementQuery\<CraftCms\\Cms\\Element\\Contracts\\ElementInterface\>\:\:init\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/db/ReservationQuery.php
+
+		-
+			message: '#^PHPDoc tag @method for method anvildev\\booked\\elements\\db\\ReservationQuery\:\:nth\(\) parameter \#2 \$db contains unknown class anvildev\\booked\\elements\\db\\Connection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/elements/db/ReservationQuery.php
+
+		-
+			message: '#^Call to an undefined static method craft\\elements\\deletionblockers\\BaseDeletionBlocker\:\:init\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/elements/deletionblockers/ResourceBookingsBlocker.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/elements/exporters/EmployeeScheduleCsvExporter.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\Reservation\:\:\$bookingDate \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/elements/exporters/ReservationCsvExporter.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\Reservation\:\:\$userEmail \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/elements/exporters/ReservationCsvExporter.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\Reservation\:\:\$userName \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/elements/exporters/ReservationCsvExporter.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/elements/exporters/ReservationCsvExporter.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/elements/traits/HasWeeklySchedule.php
+
+		-
+			message: '#^Parameter \#1 \$params of method Stripe\\Service\\PaymentIntentService\:\:create\(\) expects array\{allowed_payment_method_types\?\: array\<string\>, amount\: int, amount_details\?\: array\{discount_amount\?\: int\|null, enforce_arithmetic_validation\?\: bool, line_items\?\: array\<array\{discount_amount\?\: int, payment_method_options\?\: array\{card\?\: array\{commodity_code\?\: string\}, card_present\?\: array\{commodity_code\?\: string\}, klarna\?\: array\{image_url\?\: string, product_url\?\: string, reference\?\: string, subscription_reference\?\: string\}, paypal\?\: array\{category\?\: string, description\?\: string, sold_by\?\: string\}\}, product_code\?\: string, product_name\: string, quantity\: int, tax\?\: array\{total_tax_amount\: int\}, unit_cost\: int, unit_of_measure\?\: string\}\>\|null, shipping\?\: array\{amount\?\: int\|null, from_postal_code\?\: string\|null, to_postal_code\?\: string\|null\}\|null, tax\?\: array\{total_tax_amount\: int\}\|null\}, application_fee_amount\?\: int, automatic_payment_methods\?\: array\{allow_redirects\?\: string, enabled\: bool\}, capture_method\?\: string, confirm\?\: bool, confirmation_method\?\: string, \.\.\.\}\|null, array\{amount\: int, currency\: string, description\: string\|null, metadata\: non\-empty\-array\<string, mixed\>, automatic_payment_methods\: array\{enabled\: true\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/gateways/StripeGateway.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BlackoutDateQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/BlackoutDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EmployeeResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/EventDateResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\LocationQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/LocationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:archived\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:dateCreated\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:dateUpdated\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:draftCreator\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:draftId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:draftOf\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:drafts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:endDate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:fixedOrder\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:inReverse\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:language\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:notRelatedTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:preferSites\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:provisionalDrafts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:revisionCreator\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:revisionId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:revisionOf\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:revisions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:search\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:site\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:siteSettingsId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:slug\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:title\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:trashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:uid\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:unique\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:uri\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ReservationResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\BookableResourceQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ResourceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ScheduleQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ScheduleResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:ref\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToAll\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToAssets\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToCategories\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToEntries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToTags\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:relatedToUsers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\ServiceQuery\:\:searchTermOptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/gql/resolvers/elements/ServiceResolver.php
+
+		-
+			message: '#^Parameter \#1 \$config of class anvildev\\booked\\gql\\types\\ReservationExtraType constructor expects array\{name\?\: string\|null, description\?\: string\|null, resolveField\?\: \(callable\(mixed, array\<string, mixed\>, mixed, GraphQL\\Type\\Definition\\ResolveInfo\)\: mixed\)\|null, argsMapper\?\: \(callable\(array\<string, mixed\>, GraphQL\\Type\\Definition\\FieldDefinition, GraphQL\\Language\\AST\\FieldNode, mixed\)\: mixed\)\|null, fields\: \(callable\(\)\: iterable\)\|iterable, interfaces\?\: \(callable\(\)\: iterable\<callable\(\)\: GraphQL\\Type\\Definition\\InterfaceType\|GraphQL\\Type\\Definition\\InterfaceType\>\)\|iterable\<\(callable\(\)\: GraphQL\\Type\\Definition\\InterfaceType\)\|GraphQL\\Type\\Definition\\InterfaceType\>, isTypeOf\?\: \(callable\(mixed, mixed, GraphQL\\Type\\Definition\\ResolveInfo\)\: \(bool\|GraphQL\\Deferred\|null\)\)\|null, astNode\?\: GraphQL\\Language\\AST\\ObjectTypeDefinitionNode\|null, \.\.\.\}, array\{name\: string, description\: ''This entity…''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/gql/types/ReservationExtraType.php
+
+		-
+			message: '#^Parameter \#1 \$config of class anvildev\\booked\\gql\\types\\ServiceExtraType constructor expects array\{name\?\: string\|null, description\?\: string\|null, resolveField\?\: \(callable\(mixed, array\<string, mixed\>, mixed, GraphQL\\Type\\Definition\\ResolveInfo\)\: mixed\)\|null, argsMapper\?\: \(callable\(array\<string, mixed\>, GraphQL\\Type\\Definition\\FieldDefinition, GraphQL\\Language\\AST\\FieldNode, mixed\)\: mixed\)\|null, fields\: \(callable\(\)\: iterable\)\|iterable, interfaces\?\: \(callable\(\)\: iterable\<callable\(\)\: GraphQL\\Type\\Definition\\InterfaceType\|GraphQL\\Type\\Definition\\InterfaceType\>\)\|iterable\<\(callable\(\)\: GraphQL\\Type\\Definition\\InterfaceType\)\|GraphQL\\Type\\Definition\\InterfaceType\>, isTypeOf\?\: \(callable\(mixed, mixed, GraphQL\\Type\\Definition\\ResolveInfo\)\: \(bool\|GraphQL\\Deferred\|null\)\)\|null, astNode\?\: GraphQL\\Language\\AST\\ObjectTypeDefinitionNode\|null, \.\.\.\}, array\{name\: string, description\: ''This entity…''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/gql/types/ServiceExtraType.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/helpers/IcsHelper.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/helpers/IcsHelper.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\models\\ReservationModel\) and ''getEventDate'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\models\\ReservationModel\) and ''getLocation'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(anvildev\\booked\\models\\ReservationModel\) and ''getService'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(anvildev\\booked\\models\\ReservationModel\) and ''eventDateId'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(anvildev\\booked\\models\\ReservationModel\) and ''serviceId'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^PHPDoc tag @var with type anvildev\\booked\\contracts\\ReservationInterface is not subtype of native type \$this\(anvildev\\booked\\models\\ReservationModel\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\ReservationModel\:\:\$_service \(anvildev\\booked\\elements\\Service\|null\) does not accept array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\ReservationModel\:\:\$quantity \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/models/ReservationModel.php
+
+		-
+			message: '#^Cannot access property \$defaultRefundTiers on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/models/Settings.php
+
+		-
+			message: '#^Cannot access property \$id on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/models/Settings.php
+
+		-
+			message: '#^Cannot access property \$ownerEmail on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/models/Settings.php
+
+		-
+			message: '#^Cannot access property \$ownerName on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/models/Settings.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>language" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/queue/jobs/SendBookingEmailJob.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/queue/jobs/SendBookingEmailJob.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$smsMaxRetries \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/queue/jobs/SendSmsJob.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/queue/jobs/SendWaitlistNotificationJob.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$minimumAdvanceBookingHours \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 2
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>bufferAfter" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>bufferBefore" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>duration" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/services/AvailabilityService.php
+
+		-
+			message: '#^Binary operation "\-" between int\<1, max\> and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/services/BookingSecurityService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$minimumSubmissionTime \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/BookingSecurityService.php
+
+		-
+			message: '#^Binary operation "\." between ''Cancellation…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: src/services/BookingService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/BookingService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$softLockDurationMinutes \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/BookingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 5
+			path: src/services/BookingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/services/CalendarSyncService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/services/CalendarSyncService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: src/services/CapacityService.php
+
+		-
+			message: '#^PHPDoc tag @var with type yii\\db\\ActiveQuery is not subtype of native type anvildev\\booked\\contracts\\ReservationQueryInterface\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: src/services/CapacityService.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\Reservation\:\:\$quantity \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/CommerceService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/DashboardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>siteId" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/services/EmailRenderService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/services/EmailRenderService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/services/EventDateService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$mutexDriver \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/MutexFactory.php
+
+		-
+			message: '#^Cannot access property \$status on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/PaymentService.php
+
+		-
+			message: '#^Call to an undefined method T of anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/services/PermissionService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/ReminderService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$emailReminderHoursBefore \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/ReminderService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$smsReminderHoursBefore \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/ReminderService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EventDateQuery\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/ReportsService.php
+
+		-
+			message: '#^Property anvildev\\booked\\elements\\BookableResource\:\:\$quantity \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/ResourceService.php
+
+		-
+			message: '#^Cannot access property \$employeeId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/services/ScheduleAssignmentService.php
+
+		-
+			message: '#^Cannot access property \$scheduleId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 6
+			path: src/services/ScheduleAssignmentService.php
+
+		-
+			message: '#^Cannot access property \$sortOrder on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: src/services/ScheduleAssignmentService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/services/ScheduleAssignmentService.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\elements\\db\\EmployeeQuery\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/services/ScheduleResolverService.php
+
+		-
+			message: '#^Cannot access property \$id on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Cannot access property \$quantity on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Cannot access property \$serviceExtraId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Cannot call method getTotalPrice\(\) on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\ServiceExtraService\:\:getAllExtras\(\) should return array\<anvildev\\booked\\elements\\ServiceExtra\> but returns array\<int, array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\ServiceExtraService\:\:getExtrasForService\(\) should return array\<anvildev\\booked\\elements\\ServiceExtra\> but returns array\<int, array\<string, mixed\>\|CraftCms\\Cms\\Element\\Contracts\\ElementInterface\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/ServiceExtraService.php
+
+		-
+			message: '#^Cannot access property \$endTime on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Cannot access property \$locationId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Cannot access property \$quantity on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Cannot access property \$startTime on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Cannot access property \$token on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\SoftLockService\:\:getActiveSoftLocksForDate\(\) should return array\<anvildev\\booked\\records\\SoftLockRecord\> but returns array\<array\<mixed\>\|yii\\db\\ActiveRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/SoftLockService.php
+
+		-
+			message: '#^Static property anvildev\\booked\\services\\TimezoneService\:\:\$validTimezones \(array\<string, true\>\|null\) does not accept array\<string, int\<0, max\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/services/TimezoneService.php
+
+		-
+			message: '#^Static property anvildev\\booked\\services\\TimezoneService\:\:\$validTimezones \(array\<string, true\>\|null\) is never assigned array\<string, true\> so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/services/TimezoneService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/services/TwilioSmsService.php
+
+		-
+			message: '#^Binary operation "\-" between mixed and 60 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: src/services/VirtualMeetingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: src/services/VirtualMeetingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: src/services/VirtualMeetingService.php
+
+		-
+			message: '#^Cannot access property \$employeeId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Cannot access property \$locationId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Cannot access property \$serviceId on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\WaitlistService\:\:getActiveEntriesForService\(\) should return array\<anvildev\\booked\\records\\WaitlistRecord\> but returns array\<array\<mixed\>\|yii\\db\\ActiveRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Parameter \#1 \$entry of method anvildev\\booked\\services\\WaitlistService\:\:notifyEntry\(\) expects anvildev\\booked\\records\\WaitlistRecord, array\<mixed\>\|yii\\db\\ActiveRecord given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$waitlistConversionMinutes \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/WaitlistService.php
+
+		-
+			message: '#^Cannot call method handlesEvent\(\) on array\<mixed\>\|yii\\db\\ActiveRecord\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\WebhookService\:\:getAllWebhooks\(\) should return array\<anvildev\\booked\\records\\WebhookRecord\> but returns array\<array\<mixed\>\|yii\\db\\ActiveRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\WebhookService\:\:getLogs\(\) should return array\<anvildev\\booked\\records\\WebhookLogRecord\> but returns array\<array\<mixed\>\|yii\\db\\ActiveRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Method anvildev\\booked\\services\\WebhookService\:\:getWebhooksForEvent\(\) should return array\<anvildev\\booked\\records\\WebhookRecord\> but returns array\<array\<mixed\>\|yii\\db\\ActiveRecord\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$webhookLogRetentionDays \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$webhookTimeout \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$webhooksEnabled \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/services/WebhookService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/services/calendar/GoogleCalendarProvider.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/services/calendar/GoogleCalendarProvider.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/services/calendar/OutlookCalendarProvider.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/services/calendar/OutlookCalendarProvider.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$cancellationPolicyHours \(int\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/traits/HasCancellationPolicy.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>language" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/traits/RendersInLanguage.php
+
+		-
+			message: '#^Trait anvildev\\booked\\traits\\RunsWithoutTransaction is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/traits/RunsWithoutTransaction.php
+
+		-
+			message: '#^Call to an undefined method anvildev\\booked\\contracts\\ReservationQueryInterface\:\:andWhere\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/variables/BookingVariable.php
+
+		-
+			message: '#^Method anvildev\\booked\\variables\\BookingVariable\:\:services\(\) should return anvildev\\booked\\elements\\db\\ServiceQuery but returns CraftCms\\Cms\\Element\\Queries\\ElementQuery\.$#'
+			identifier: return.type
+			count: 1
+			path: src/variables/BookingVariable.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$enableCaptcha \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/variables/BookingVariable.php
+
+		-
+			message: '#^Property anvildev\\booked\\models\\Settings\:\:\$recaptchaAction \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/variables/BookingVariable.php

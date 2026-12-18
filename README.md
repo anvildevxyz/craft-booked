@@ -48,8 +48,8 @@ A comprehensive booking and reservation management plugin for Craft CMS, designe
 
 ## Requirements
 
-- Craft CMS 5.0 or later
-- PHP 8.2 or later
+- Craft CMS 6.0.0-beta.1 or later (use Booked 1.x on Craft 5)
+- PHP 8.5 or later
 - MySQL 8.0.17+ or PostgreSQL 13+
 - Composer
 - A queue worker (daemon or cron) for the background jobs - see [Queue Setup](QUEUE.md)
