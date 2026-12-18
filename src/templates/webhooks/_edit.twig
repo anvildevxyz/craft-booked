@@ -10,14 +10,14 @@
 {% if not isNew %}
     {% set additionalButtons %}
         <button type="button" class="btn" id="send-test-btn">{{ 'webhook.edit.sendTest'|t('booked') }}</button>
-        <a href="{{ cpUrl('booked/webhooks/' ~ webhook.id ~ '/logs') }}" class="btn">{{ 'webhook.edit.viewLogs'|t('booked') }}</a>
+        <a href="{{ cpUrl('booked/webhooks/' ~ webhook.getAttribute('id') ~ '/logs') }}" class="btn">{{ 'webhook.edit.viewLogs'|t('booked') }}</a>
     {% endset %}
 {% endif %}
 
 {% block content %}
 	{{ actionInput('booked/cp/webhooks/save') }}
 	{% if not isNew %}
-		{{ hiddenInput('id', webhook.id) }}
+		{{ hiddenInput('id', webhook.getAttribute('id')) }}
 	{% endif %}
 
 	<div class="field first">
@@ -26,7 +26,7 @@
                 instructions: 'webhook.edit.enabledInstructions'|t('booked'),
                 id: 'enabled',
                 name: 'enabled',
-                on: webhook.enabled ?? true,
+                on: webhook.getAttribute('enabled') ?? true,
             }) }}
 	</div>
 	<div class="field">
@@ -35,7 +35,7 @@
         instructions: 'webhook.edit.nameInstructions'|t('booked'),
         id: 'name',
         name: 'name',
-        value: webhook.name,
+        value: webhook.getAttribute('name'),
         required: true,
         first: true,
         errors: webhook.getErrors('name'),
@@ -50,7 +50,7 @@
         id: 'url',
         name: 'url',
         type: 'url',
-        value: webhook.url,
+        value: webhook.getAttribute('url'),
         required: true,
         errors: webhook.getErrors('url'),
     }) }}
@@ -65,7 +65,7 @@
             { label: 'Standard (nested)'|t('booked'), value: 'standard' },
             { label: 'Flat (Zapier-optimized)'|t('booked'), value: 'flat' },
         ],
-        value: webhook.payloadFormat ?? 'standard',
+        value: webhook.getAttribute('payloadFormat') ?? 'standard',
     }) }}
 	</div>
 	<hr>
@@ -100,7 +100,7 @@
 					</div>
 					<button type="button" class="btn" onclick="copySecret()">{{ 'webhook.edit.copy'|t('booked') }}</button>
 					{% if not isNew %}
-						<button type="button" class="btn" id="regenerate-secret-btn" data-webhook-id="{{ webhook.id }}">
+						<button type="button" class="btn" id="regenerate-secret-btn" data-webhook-id="{{ webhook.getAttribute('id') }}">
 							{{ 'webhook.edit.regenerate'|t('booked') }}
 						</button>
 					{% endif %}
@@ -120,7 +120,7 @@
         type: 'number',
         min: 1,
         max: 10,
-        value: webhook.retryCount ?? 3,
+        value: webhook.getAttribute('retryCount') ?? 3,
     }) }}
 	</div>
 	<div class="field booked-mt-24">
@@ -151,7 +151,7 @@
 		<hr>
 
 		<button type="button" class="btn delete small" id="delete-webhook-btn"
-			data-webhook-id="{{ webhook.id }}"
+			data-webhook-id="{{ webhook.getAttribute('id') }}"
 			data-redirect-url="{{ cpUrl('booked/webhooks') }}">
 			{{ 'webhook.edit.deleteWebhook'|t('booked') }}
 		</button>
