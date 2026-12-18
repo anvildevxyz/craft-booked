@@ -229,7 +229,11 @@ class CapacityService extends Component
             $query->getQuery()->where('booked_reservations.startTime', '<', $normalizedEnd);
             $query->getQuery()->where('booked_reservations.endTime', '>', $normalizedStart);
 
-            return (int) $query->getQuery()->sum('booked_reservations.quantity');
+            // Sum on the element query, not on getQuery(): only the element
+            // query applies its own filters (date, employee, service, status)
+            // before it runs. The raw builder summed every overlapping booking
+            // on every day.
+            return (int) $query->sum('booked_reservations.quantity');
         }
 
         $employeeId !== null ? $query->employeeId($employeeId) : $query->andWhere(['employeeId' => null]);
