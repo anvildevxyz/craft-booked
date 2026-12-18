@@ -44,7 +44,7 @@ class BookableResourceTest extends TestCase
 
     public function testRefHandleIsResource(): void
     {
-        $this->assertSame('resource', BookableResource::refHandle());
+        $this->assertSame('bookedResource', BookableResource::refHandle());
         $this->assertTrue(BookableResource::hasTitles());
         $this->assertTrue(BookableResource::hasStatuses());
     }

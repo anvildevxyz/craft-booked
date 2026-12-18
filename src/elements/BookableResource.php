@@ -49,7 +49,7 @@ class BookableResource extends Element
 
     public static function refHandle(): ?string
     {
-        return 'resource';
+        return 'bookedResource';
     }
 
     public static function gqlTypeNameByContext(mixed $context): string
