@@ -6,8 +6,10 @@ use anvildev\booked\contracts\ReservationQueryInterface;
 use anvildev\booked\elements\db\ReservationQuery;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\records\EmployeeManagerRecord;
+use anvildev\booked\records\ReservationResourceRecord;
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
 
 /**
  * Centralizes permission logic for the Booked plugin.
@@ -123,6 +125,11 @@ class PermissionService extends Component
             return $query;
         }
 
+        // A booking without staff belongs to no employee. Staff who manage the
+        // resources see it, because they prepare the room (#147).
+        $seesResourceBookings = (bool)Craft::$app->getUser()->getIdentity()?->can('booked-manageResources');
+        $resourceTable = str_replace(['{{%', '}}'], '', ReservationResourceRecord::tableName());
+
         // Craft 6-only: andWhere() on a ReservationQuery is a Craft 6 adapter
         // mixin built on a condition bridge with confirmed bugs
         // (MIGRATION_PLAN.md findings #10, #12), so this scopes through
@@ -130,6 +137,17 @@ class PermissionService extends Component
         // non-Commerce ReservationModelQuery fallback is a real ActiveRecord
         // query, unaffected by any of that, and keeps using andWhere().
         if ($query instanceof ReservationQuery) {
+            if ($seesResourceBookings) {
+                $query->getQuery()->where(fn(\Illuminate\Database\Query\Builder $q) => $q
+                    ->whereIn('booked_reservations.employeeId', $ids)
+                    ->orWhere(fn(\Illuminate\Database\Query\Builder $q2) => $q2
+                        ->whereNull('booked_reservations.employeeId')
+                        ->whereIn('booked_reservations.id', fn(\Illuminate\Database\Query\Builder $sub) => $sub
+                            ->select('reservationId')
+                            ->from($resourceTable))));
+                return $query;
+            }
+
             if (empty($ids)) {
                 // Empty managed employee list — return no results rather than
                 // relying on the DB driver's handling of an empty IN().
@@ -138,6 +156,18 @@ class PermissionService extends Component
             }
 
             $query->getQuery()->whereIn('booked_reservations.employeeId', $ids);
+
+            return $query;
+        }
+
+        if ($seesResourceBookings) {
+            $query->andWhere(['or',
+                ['booked_reservations.employeeId' => $ids],
+                ['and',
+                    ['booked_reservations.employeeId' => null],
+                    ['booked_reservations.id' => (new Query())->select(['reservationId'])->from(ReservationResourceRecord::tableName())],
+                ],
+            ]);
 
             return $query;
         }

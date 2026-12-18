@@ -1,0 +1,8 @@
+{% extends "_layouts/elementindex" %}
+{% set elementType = 'anvildev\\booked\\elements\\BookableResource' %}
+{% set title = 'labels.resources'|t('booked') %}
+{% set selectedSubnavItem = 'resources' %}
+
+{% block actionButton %}
+    <a class="btn submit add icon" href="{{ url('booked/resources/new') }}">{{ 'resource.new'|t('booked') }}</a>
+{% endblock %}

@@ -1497,6 +1497,7 @@ This means you only need a few Craft user accounts for staff — each staff empl
 | `booked-viewBookings` | Can view bookings (scoped to own employees if not a manager) |
 | `booked-manageBookings` | Full access to all bookings (no scoping) |
 | `booked-manageEmployees` | Can edit employee records and manage assignments |
+| `booked-manageResources` | Can manage resources, and also see the bookings that hold a resource, including bookings without staff. See [Resources](RESOURCES.md#staff-access) |
 
 #### PermissionService API
 

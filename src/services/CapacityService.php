@@ -7,6 +7,7 @@ use anvildev\booked\elements\db\ReservationQuery;
 use anvildev\booked\elements\Employee;
 use anvildev\booked\elements\Schedule;
 use anvildev\booked\factories\ReservationFactory;
+use anvildev\booked\records\ReservationRecord;
 use Craft;
 use craft\base\Component;
 use DateTime;
@@ -17,14 +18,6 @@ use DateTime;
  */
 class CapacityService extends Component
 {
-    /**
-     * Statuses that occupy a seat. Mirrors the "everything but cancelled" rule the
-     * availability window subtraction uses — a no-show keeps its slot rather than
-     * releasing it, so counting only confirmed and pending would over-report the
-     * seats left on a group slot.
-     */
-    private const SEAT_HOLDING_STATUSES = ['confirmed', 'pending', 'no_show'];
-
     private ?TimeWindowService $timeWindowService = null;
 
     public function setTimeWindowService(TimeWindowService $service): void
@@ -205,7 +198,7 @@ class CapacityService extends Component
         $query = ReservationFactory::find()
             ->siteId('*')
             ->bookingDate($date)
-            ->status(self::SEAT_HOLDING_STATUSES);
+            ->status(ReservationRecord::HOLDING_STATUSES);
 
         // Craft 6-only branch below: on ReservationQuery (Element mode),
         // andWhere() with a null-valued hash condition hits the adapter's
@@ -332,7 +325,7 @@ class CapacityService extends Component
             : null;
 
         // Batch-load reservations with time range data for overlap checking
-        $reservationQuery = ReservationFactory::find()->siteId('*')->bookingDate($date)->status(self::SEAT_HOLDING_STATUSES);
+        $reservationQuery = ReservationFactory::find()->siteId('*')->bookingDate($date)->status(ReservationRecord::HOLDING_STATUSES);
         if ($serviceId !== null) {
             $reservationQuery->serviceId($serviceId);
         }

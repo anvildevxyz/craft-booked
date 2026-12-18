@@ -51,6 +51,15 @@ class ReservationRecord extends ActiveRecord
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_NO_SHOW = 'no_show';
 
+    /**
+     * Statuses whose bookings keep their time: the employee, the seats, the
+     * resource units and the days of a multi-day booking. Everything but
+     * cancelled. A no-show keeps its time, because staff usually mark it after
+     * the start, and freeing part of it (the room but not the employee) would
+     * offer a time that cannot be booked (#180).
+     */
+    public const HOLDING_STATUSES = [self::STATUS_CONFIRMED, self::STATUS_PENDING, self::STATUS_NO_SHOW];
+
     public static function tableName(): string
     {
         return '{{%booked_reservations}}';

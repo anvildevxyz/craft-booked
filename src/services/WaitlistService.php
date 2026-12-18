@@ -126,6 +126,10 @@ class WaitlistService extends Component
             return;
         }
 
+        if ($date !== null) {
+            $this->notifyServicesSharingResources($serviceId, $date);
+        }
+
         $query = WaitlistRecord::find()->where([
             'serviceId' => $serviceId,
             'status' => WaitlistRecord::STATUS_ACTIVE,
@@ -156,6 +160,37 @@ class WaitlistService extends Component
 
         foreach ($entries as $entry) {
             $this->notifyEntry($entry, $date, $startTime, $endTime);
+        }
+    }
+
+    /**
+     * A freed room can open a time for another service too (#147). Those
+     * customers hear about it only when their own service has a slot that day.
+     */
+    private function notifyServicesSharingResources(int $serviceId, string $date): void
+    {
+        $serviceIds = Booked::getInstance()->getResources()->getServiceIdsSharingResources($serviceId);
+        if ($serviceIds === []) {
+            return;
+        }
+
+        $entries = WaitlistRecord::find()
+            ->where(['serviceId' => $serviceIds, 'status' => WaitlistRecord::STATUS_ACTIVE])
+            ->andWhere(['or', ['preferredDate' => $date], ['preferredDate' => null]])
+            ->orderBy(['priority' => SORT_ASC, 'dateCreated' => SORT_ASC])
+            ->limit(Booked::getInstance()->getSettings()->waitlistNotificationLimit)
+            ->all();
+
+        foreach ($entries as $entry) {
+            $slots = Booked::getInstance()->getAvailability()->getAvailableSlots(
+                $date,
+                $entry->employeeId ? (int)$entry->employeeId : null,
+                $entry->locationId ? (int)$entry->locationId : null,
+                (int)$entry->serviceId,
+            );
+            if ($slots !== []) {
+                $this->notifyEntry($entry, $date);
+            }
         }
     }
 

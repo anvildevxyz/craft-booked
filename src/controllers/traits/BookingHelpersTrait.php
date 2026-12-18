@@ -45,8 +45,23 @@ trait BookingHelpersTrait
         return max(1, min(10000, (int)($quantity ?? 1)));
     }
 
-    protected function normalizeId($id): ?int
+    /**
+     * Turns a request value into an element ID, or null.
+     *
+     * Only an int or a numeric string is an ID. An array must never reach an
+     * element lookup: `Element::findOne()` passes an array to
+     * `Craft::configure()`, so its keys would set query properties such as
+     * `where` and `orderBy` as raw SQL (#210). An ID of 0 or less is no ID.
+     */
+    protected function normalizeId(mixed $id): ?int
     {
-        return ($id === null || $id === '') ? null : (int)$id;
+        if (is_int($id)) {
+            return $id > 0 ? $id : null;
+        }
+        if (!is_string($id) || !is_numeric($id)) {
+            return null;
+        }
+        $id = (int)$id;
+        return $id > 0 ? $id : null;
     }
 }

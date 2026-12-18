@@ -22,6 +22,9 @@ use yii\web\BadRequestHttpException;
  */
 class SlotController extends Controller
 {
+    /** The availability calendar shows at most this many days after its start date. */
+    private const MAX_CALENDAR_DAYS = 90;
+
     use JsonResponseTrait;
     use HandlesExceptionsTrait;
     use BookingHelpersTrait;
@@ -337,18 +340,14 @@ class SlotController extends Controller
             throw new BadRequestHttpException(Craft::t('booked', 'booking.invalidDate'));
         }
 
-        $current = \DateTime::createFromFormat('Y-m-d', $startDate);
-        $end = \DateTime::createFromFormat('Y-m-d', $endDate);
-
-        if (!$current || !$end) {
+        if (!DateHelper::isValidDate($startDate) || !DateHelper::isValidDate($endDate)) {
             throw new BadRequestHttpException(Craft::t('booked', 'booking.invalidDate'));
         }
 
-        // Cap date range to 90 days to prevent DoS
-        $maxEnd = (clone $current)->add(new \DateInterval('P90D'));
-        if ($end > $maxEnd) {
-            $end = $maxEnd;
-            $endDate = $end->format('Y-m-d');
+        // Cap the range to prevent DoS: the start date plus MAX_CALENDAR_DAYS days.
+        $dates = DateHelper::datesInRange($startDate, $endDate, self::MAX_CALENDAR_DAYS + 1);
+        if ($dates !== []) {
+            $endDate = end($dates);
         }
 
         $excludeReservationId = null;
@@ -362,9 +361,9 @@ class SlotController extends Controller
                 'quantity' => $quantity, 'extrasDuration' => $extrasDuration,
                 'excludeReservationId' => $excludeReservationId] = $manageContext;
         } else {
-            $employeeId = $request->getParam('employeeId') ?: $request->getParam('entryId');
-            $locationId = $request->getParam('locationId');
-            $serviceId = $request->getParam('serviceId');
+            $employeeId = $this->normalizeId($request->getParam('employeeId') ?: $request->getParam('entryId'));
+            $locationId = $this->normalizeId($request->getParam('locationId'));
+            $serviceId = $this->normalizeId($request->getParam('serviceId'));
             $quantity = $this->normalizeQuantity((int)($request->getParam('quantity') ?? 1));
             $extrasDuration = max(0, (int)($request->getParam('extrasDuration') ?? 0));
         }
@@ -377,15 +376,17 @@ class SlotController extends Controller
             $site->id, $startDate, $endDate, $employeeId, $locationId, $serviceId, $quantity, $extrasDuration, $excludeReservationId,
         ]));
 
-        $calendar = $cache->getOrSet($cacheKey, function() use ($current, $end, $employeeId, $locationId, $serviceId, $quantity, $extrasDuration, $excludeReservationId, $blackoutService) {
+        $calendar = $cache->getOrSet($cacheKey, function() use ($dates, $employeeId, $locationId, $serviceId, $quantity, $extrasDuration, $excludeReservationId, $blackoutService) {
             $calendar = [];
+            $withoutStaff = !$employeeId && $serviceId && Booked::getInstance()->getResources()->isResourceOnlyService((int)$serviceId);
 
-            while ($current <= $end) {
-                $dateStr = $current->format('Y-m-d');
+            foreach ($dates as $dateStr) {
                 $empId = $employeeId ? (int)$employeeId : null;
                 $locId = $locationId ? (int)$locationId : null;
 
-                $isBlackedOut = $blackoutService->isDateBlackedOut($dateStr, $empId, $locId);
+                $isBlackedOut = $withoutStaff
+                    ? $blackoutService->isDateBlackedOutWithoutStaff($dateStr, $locId)
+                    : $blackoutService->isDateBlackedOut($dateStr, $empId, $locId);
                 $hasSlots = !$isBlackedOut && !empty($this->availabilityService->getAvailableSlots(
                     $dateStr, $empId, $locId,
                     $serviceId ? (int)$serviceId : null,
@@ -401,8 +402,6 @@ class SlotController extends Controller
                     'isBlackedOut' => $isBlackedOut,
                     'isBookable' => $hasSlots && !$isBlackedOut,
                 ];
-
-                $current->add(new \DateInterval('P1D'));
             }
 
             return $calendar;
@@ -423,7 +422,10 @@ class SlotController extends Controller
         $request = Craft::$app->request;
         $date = $request->getRequiredBodyParam('date');
         $startTime = $request->getRequiredBodyParam('startTime');
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            return $this->jsonError(Craft::t('booked', 'errors.serviceNotFound'));
+        }
 
         if (!$this->validateDate($date)) {
             return $this->jsonError(Craft::t('booked', 'booking.invalidDate'));
@@ -455,8 +457,8 @@ class SlotController extends Controller
         }
 
         $durationMinutes = Booked::getInstance()->getSettings()->softLockDurationMinutes ?? 5;
-        $employeeId = $request->getBodyParam('employeeId');
-        $locationId = $request->getBodyParam('locationId');
+        $employeeId = $this->normalizeId($request->getBodyParam('employeeId'));
+        $locationId = $this->normalizeId($request->getBodyParam('locationId'));
 
         $quantity = max(1, (int)($request->getBodyParam('quantity') ?? 1));
 
@@ -500,7 +502,10 @@ class SlotController extends Controller
         $request = Craft::$app->request;
         $date = $request->getRequiredBodyParam('date');
         $endDate = $request->getRequiredBodyParam('endDate');
-        $serviceId = $request->getRequiredBodyParam('serviceId');
+        $serviceId = $this->normalizeId($request->getRequiredBodyParam('serviceId'));
+        if ($serviceId === null) {
+            return $this->jsonError(Craft::t('booked', 'errors.serviceNotFound'));
+        }
 
         if (!$this->validateDate($date) || !$this->validateDate($endDate)) {
             return $this->jsonError(Craft::t('booked', 'booking.invalidDate'));
@@ -558,8 +563,8 @@ class SlotController extends Controller
             return $this->jsonError(Craft::t('booked', 'booking.rateLimitIP'), statusCode: 429);
         }
 
-        $eventDateId = Craft::$app->request->getRequiredBodyParam('eventDateId');
-        $eventDate = EventDate::find()->id($eventDateId)->siteId('*')->one();
+        $eventDateId = $this->normalizeId(Craft::$app->request->getRequiredBodyParam('eventDateId'));
+        $eventDate = $eventDateId ? EventDate::find()->id($eventDateId)->siteId('*')->one() : null;
         if (!$eventDate) {
             return $this->jsonError(Craft::t('booked', 'errors.eventNotFound'));
         }

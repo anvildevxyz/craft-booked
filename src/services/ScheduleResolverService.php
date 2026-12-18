@@ -108,10 +108,11 @@ class ScheduleResolverService extends Component
             return [];
         }
 
-        // Global blackout (no employee or location scoping) applies to all employees
+        // Global blackout (no employee, location or resource scoping) applies to all employees.
+        // A blackout scoped to resources only closes those resources, not the staff.
         $hasGlobalBlackout = false;
         foreach ($blackouts as $b) {
-            if (empty($b['locationIds']) && empty($b['employeeIds'])) {
+            if (empty($b['locationIds']) && empty($b['employeeIds']) && empty($b['resourceIds'])) {
                 $hasGlobalBlackout = true;
                 break;
             }
@@ -244,6 +245,13 @@ class ScheduleResolverService extends Component
             if ($serviceAvailability && ($serviceAvailability['enabled'] ?? false)) {
                 return true;
             }
+        }
+
+        // A resource-only service opens when its resources do (#164).
+        if (!$employeeId && !$service?->hasAvailabilitySchedule()
+            && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId)
+        ) {
+            return !empty(Booked::getInstance()->getResources()->getSharedOpeningWindows($serviceId, $date));
         }
 
         $scheduleAssignment = Booked::getInstance()->getScheduleAssignment();

@@ -99,4 +99,34 @@
         </table>
         </div>
     </div>
+
+    {% if resources %}
+    <div class="booked-widget-card" style="padding: 0;" data-booked-resource-utilization>
+        <div class="booked-widget-header" style="padding: 20px 20px 0;">
+            <h3 class="booked-widget-title">{{ "element.resources"|t('booked') }}</h3>
+        </div>
+        <div class="booked-table-wrapper" style="border: none; border-radius: 0;">
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ "element.resource"|t('booked') }}</th>
+                    <th>{{ "reports.utilization.openHours"|t('booked') }}</th>
+                    <th>{{ "reports.utilization.bookedHours"|t('booked') }}</th>
+                    <th>{{ "reports.utilization.utilization"|t('booked') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resource in resources %}
+                    <tr>
+                        <td>{{ resource.title }}</td>
+                        <td>{{ resource.openHours }}</td>
+                        <td>{{ resource.bookedHours }}</td>
+                        <td>{{ resource.utilizationPct }}%</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {% endif %}
 {% endblock %}

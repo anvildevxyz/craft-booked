@@ -23,6 +23,8 @@ Deeper settings analysis complementing `booked/doctor`: runs Yii model validator
 
 Debug the subtractive availability model step by step — shows working hours, existing bookings with buffers, blackouts, soft locks, remaining windows, and generated slots.
 
+> **Note:** This command does not show resources yet. For a service that needs a room or equipment, its result can differ from the booking wizard. See [#175](https://github.com/anvildevxyz/craft-booked/issues/175).
+
 ```bash
 php craft booked/availability/check --service=5 --date=2026-03-01
 php craft booked/availability/check --service=5 --date=2026-03-01 --employee=3 --location=2

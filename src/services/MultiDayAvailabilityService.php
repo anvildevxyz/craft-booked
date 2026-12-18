@@ -4,6 +4,7 @@ namespace anvildev\booked\services;
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Service;
+use anvildev\booked\helpers\DateHelper;
 use anvildev\booked\records\ReservationRecord;
 use craft\base\Component;
 
@@ -69,20 +70,7 @@ class MultiDayAvailabilityService extends Component
      */
     public static function collectCandidateStartDates(string $rangeStart, string $rangeEnd): array
     {
-        $current = \DateTime::createFromFormat('Y-m-d', $rangeStart);
-        $end = \DateTime::createFromFormat('Y-m-d', $rangeEnd);
-
-        if (!$current || !$end || $current > $end) {
-            return [];
-        }
-
-        $dates = [];
-        while ($current <= $end) {
-            $dates[] = $current->format('Y-m-d');
-            $current->modify('+1 day');
-        }
-
-        return $dates;
+        return DateHelper::datesInRange($rangeStart, $rangeEnd);
     }
 
     /**
@@ -112,9 +100,13 @@ class MultiDayAvailabilityService extends Component
             $serviceId, $employeeId, $locationId, $startDate, $endDate,
         );
 
+        $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
         $minRemaining = null;
         foreach ($bookingDates as $date) {
-            if ($blackoutService->isDateBlackedOut($date, $employeeId, $locationId)) {
+            if ($withoutStaff
+                ? $blackoutService->isDateBlackedOutWithoutStaff($date, $locationId)
+                : $blackoutService->isDateBlackedOut($date, $employeeId, $locationId)
+            ) {
                 return 0;
             }
 
@@ -156,6 +148,7 @@ class MultiDayAvailabilityService extends Component
         int $bufferAfter,
         BlackoutDateService $blackoutService,
         ScheduleResolverService $scheduleResolver,
+        ?int $excludeReservationId = null,
     ): bool {
         // Buffer values are stored as days for day-based services.
         $bufferedStart = $bufferBefore > 0
@@ -166,15 +159,23 @@ class MultiDayAvailabilityService extends Component
             : $endDate;
 
         $allDates = self::getDatesInRange($bufferedStart, $bufferedEnd);
+        // No dates (unreadable, or the end before the start): nothing was checked.
+        if ($allDates === []) {
+            return false;
+        }
 
+        $withoutStaff = $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($serviceId);
         foreach ($allDates as $date) {
-            if ($blackoutService->isDateBlackedOut($date, $employeeId, $locationId)) {
+            if ($withoutStaff
+                ? $blackoutService->isDateBlackedOutWithoutStaff($date, $locationId)
+                : $blackoutService->isDateBlackedOut($date, $employeeId, $locationId)
+            ) {
                 return false;
             }
         }
 
         $existingByDate = $this->getExistingQuantitiesByDate(
-            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd,
+            $serviceId, $employeeId, $locationId, $bufferedStart, $bufferedEnd, $excludeReservationId,
         );
 
         foreach ($allDates as $date) {
@@ -200,7 +201,10 @@ class MultiDayAvailabilityService extends Component
             }
         }
 
-        return true;
+        // A change to a saved booking checks its resource units when it is saved
+        // (ResourceService::claimUnits()), which leaves out its own units.
+        return $excludeReservationId !== null
+            || Booked::getInstance()->getResources()->isRangeAvailable($serviceId, $startDate, $endDate, $quantity, $locationId);
     }
 
     /** @return array<string, int> Quantities keyed by YYYY-MM-DD. */
@@ -210,20 +214,27 @@ class MultiDayAvailabilityService extends Component
         ?int $locationId,
         string $rangeStart,
         string $rangeEnd,
+        ?int $excludeReservationId = null,
     ): array {
         $query = (new \craft\db\Query())
             ->select(['r.quantity', 'r.bookingDate', 'r.endDate'])
             ->from('{{%booked_reservations}} r')
-            ->where(['in', 'r.status', [ReservationRecord::STATUS_CONFIRMED, ReservationRecord::STATUS_PENDING]])
+            // A trashed booking keeps its status, so exclude it here (#188).
+            ->innerJoin('{{%elements}} e', '[[e.id]] = [[r.id]]')
+            ->where(['in', 'r.status', ReservationRecord::HOLDING_STATUSES])
+            ->andWhere(['e.dateDeleted' => null])
             ->andWhere(['r.serviceId' => $serviceId])
             ->andWhere(['<=', 'r.bookingDate', $rangeEnd])
-            ->andWhere(['>=', new \yii\db\Expression('COALESCE(r.endDate, r.bookingDate)'), $rangeStart]);
+            ->andWhere(['>=', new \yii\db\Expression('COALESCE([[r.endDate]], [[r.bookingDate]])'), $rangeStart]);
 
         if ($employeeId) {
             $query->andWhere(['r.employeeId' => $employeeId]);
         }
         if ($locationId) {
             $query->andWhere(['r.locationId' => $locationId]);
+        }
+        if ($excludeReservationId) {
+            $query->andWhere(['!=', 'r.id', $excludeReservationId]);
         }
 
         $perDay = [];
@@ -257,15 +268,6 @@ class MultiDayAvailabilityService extends Component
      */
     public static function getDatesInRange(string $startDate, string $endDate): array
     {
-        $dates = [];
-        $current = new \DateTime($startDate);
-        $end = new \DateTime($endDate);
-
-        while ($current <= $end) {
-            $dates[] = $current->format('Y-m-d');
-            $current->modify('+1 day');
-        }
-
-        return $dates;
+        return DateHelper::datesInRange($startDate, $endDate);
     }
 }

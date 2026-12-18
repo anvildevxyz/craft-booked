@@ -26,6 +26,7 @@
 require dirname(__DIR__, 4) . '/bootstrap.php';
 /** @var \craft\console\Application $app */
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
+require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Service;
@@ -63,7 +64,7 @@ if (!$service) {
 // is also used against employee-backed services, which have none — their staff
 // carry their own schedules.
 $scheduleId = (int)$db->createCommand(
-    'SELECT scheduleId FROM {{%booked_service_schedule_assignments}} WHERE serviceId = :s ORDER BY sortOrder LIMIT 1',
+    'SELECT [[scheduleId]] FROM {{%booked_service_schedule_assignments}} WHERE [[serviceId]] = :s ORDER BY [[sortOrder]] LIMIT 1',
     [':s' => $serviceId],
 )->queryScalar();
 
@@ -73,7 +74,7 @@ if (!$scheduleId && in_array($command, ['capacity', 'reset'], true)) {
 }
 
 $readWorkingHours = fn(): array => json_decode((string)$db->createCommand(
-    'SELECT workingHours FROM {{%booked_schedules}} WHERE id = :id',
+    'SELECT [[workingHours]] FROM {{%booked_schedules}} WHERE id = :id',
     [':id' => $scheduleId],
 )->queryScalar(), true) ?: [];
 
@@ -93,9 +94,7 @@ $writeWorkingHours = function(array $hours) use ($db, $scheduleId, $flushCaches)
 };
 
 $clearBookings = function() use ($db, $flushCaches, $serviceId, $date) {
-    $deleted = $db->createCommand()
-        ->delete('{{%booked_reservations}}', ['like', 'userEmail', MARKER . '%', false])
-        ->execute();
+    $deleted = bookedPurgeReservations(['like', 'userEmail', MARKER . '%', false]);
 
     // Selecting a slot in the wizard takes a soft lock, and a held seat legitimately
     // counts against remaining capacity. Release the ones for the day under test so
@@ -164,7 +163,7 @@ switch ($command) {
         $startTime = $slotTime;
         $endTime = date('H:i:s', strtotime($startTime) + (int)($service->duration ?? 60) * 60);
         for ($i = 0; $i < $count; $i++) {
-            $db->createCommand()->insert('{{%booked_reservations}}', [
+            bookedSeedReservation([
                 'userName' => 'Issue 85 E2E',
                 'userEmail' => MARKER . '-' . $i . '@example.test',
                 'bookingDate' => $date,
@@ -174,10 +173,7 @@ switch ($command) {
                 'serviceId' => $serviceId,
                 'quantity' => 1,
                 'confirmationToken' => MARKER . bin2hex(random_bytes(16)),
-                'dateCreated' => gmdate('Y-m-d H:i:s'),
-                'dateUpdated' => gmdate('Y-m-d H:i:s'),
-                'uid' => \craft\helpers\StringHelper::UUID(),
-            ])->execute();
+            ]);
         }
         $flushCaches();
         echo "seeded {$count} booking(s) at {$startTime} on {$date}\n";
@@ -199,7 +195,7 @@ switch ($command) {
         // suite uses this to assert an invariant rather than infer one from the UI.
         echo (int)$db->createCommand(
             'SELECT COALESCE(SUM(quantity), 0) FROM {{%booked_reservations}}'
-            . ' WHERE bookingDate = :d AND startTime = :t AND serviceId = :s AND status <> :c',
+            . ' WHERE [[bookingDate]] = :d AND [[startTime]] = :t AND [[serviceId]] = :s AND status <> :c',
             [':d' => $date, ':t' => $slotTime . ':00', ':s' => $serviceId, ':c' => 'cancelled'],
         )->queryScalar();
         break;

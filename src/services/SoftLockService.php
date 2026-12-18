@@ -3,6 +3,7 @@
 namespace anvildev\booked\services;
 
 use anvildev\booked\Booked;
+use anvildev\booked\exceptions\BookingConflictException;
 use anvildev\booked\helpers\SecurityCrypto;
 use anvildev\booked\records\SoftLockRecord;
 use Craft;
@@ -59,7 +60,14 @@ class SoftLockService extends Component
             return false;
         }
 
+        $resourceLocks = [];
+
         try {
+            // Holds on one room come in through different services (#166).
+            if (!$hasExplicitCapacity) {
+                $resourceLocks = $this->getResources()->acquireLocks((int)$data['serviceId']);
+            }
+
             // Resolve the slot's remaining seats INSIDE the mutex: a booking
             // that lands between a caller's earlier read and this check would
             // otherwise make the capacity stale and grant a hold on a seat
@@ -83,6 +91,10 @@ class SoftLockService extends Component
                     null, $quantity, $capacity
                 );
             }
+            if (!$hasExplicitCapacity) {
+                $isAlreadyLocked = ($isAlreadyLocked && !$this->isResourceGoverned((int)$data['serviceId'], $capacity))
+                    || $this->getResources()->isBlockedByHolds((int)$data['serviceId'], $data['date'], $endDate, $data['startTime'], $data['endTime'], $quantity);
+            }
             if ($isAlreadyLocked) {
                 return false;
             }
@@ -105,7 +117,10 @@ class SoftLockService extends Component
             $record->expiresAt = Db::prepareDateForDb($expiresAt);
 
             return $this->saveRecord($record) ? $token : false;
+        } catch (BookingConflictException) {
+            return false;
         } finally {
+            $this->getResources()->releaseLocks($resourceLocks);
             $mutex->release($lockKey);
         }
     }
@@ -296,7 +311,9 @@ class SoftLockService extends Component
     {
         $capacity = $this->resolveSlotSeats($date, $startTime, $endTime, $serviceId, $employeeId);
 
-        return $this->isLocked($date, $startTime, $serviceId, $employeeId, $endTime, $locationId, $excludeToken, $quantity, $capacity);
+        return (!$this->isResourceGoverned($serviceId, $capacity)
+                && $this->isLocked($date, $startTime, $serviceId, $employeeId, $endTime, $locationId, $excludeToken, $quantity, $capacity))
+            || $this->getResources()->isBlockedByHolds($serviceId, $date, null, $startTime, $endTime, $quantity, $excludeToken);
     }
 
     /**
@@ -315,7 +332,9 @@ class SoftLockService extends Component
     {
         $capacity = $this->resolveRangeSeats($startDate, $endDate, $serviceId, $employeeId, $locationId);
 
-        return $this->isDateRangeLocked($startDate, $endDate, $serviceId, $employeeId, $locationId, $quantity, $capacity, $excludeToken);
+        return (!$this->isResourceGoverned($serviceId, $capacity)
+                && $this->isDateRangeLocked($startDate, $endDate, $serviceId, $employeeId, $locationId, $quantity, $capacity, $excludeToken))
+            || $this->getResources()->isBlockedByHolds($serviceId, $startDate, $endDate, null, null, $quantity, $excludeToken);
     }
 
     /**
@@ -340,7 +359,7 @@ class SoftLockService extends Component
             }
         }
 
-        $latestExpiry = $query->max('expiresAt');
+        $latestExpiry = $query->max('[[expiresAt]]');
         if (!$latestExpiry) {
             return max(1, $fallbackMinutes);
         }
@@ -348,6 +367,16 @@ class SoftLockService extends Component
         $secondsLeft = (new DateTime((string)$latestExpiry, new DateTimeZone('UTC')))->getTimestamp() - time();
 
         return max(1, (int)ceil($secondsLeft / 60));
+    }
+
+    /**
+     * A resource-only service without a seat limit has no seats to hold: its
+     * resource units are the limit. Without this, the first hold would block
+     * the slot while a second room is still free.
+     */
+    private function isResourceGoverned(int $serviceId, ?int $capacity): bool
+    {
+        return $capacity === null && $this->getResources()->isResourceOnlyService($serviceId);
     }
 
     /**
@@ -440,10 +469,7 @@ class SoftLockService extends Component
     private function peakDailyHeldQuantity(array $locks, string $startDate, string $endDate): int
     {
         $peak = 0;
-        $current = new DateTime($startDate);
-        $end = new DateTime($endDate);
-        while ($current <= $end) {
-            $day = $current->format('Y-m-d');
+        foreach (\anvildev\booked\helpers\DateHelper::datesInRange($startDate, $endDate) as $day) {
             $held = 0;
             foreach ($locks as $lock) {
                 if ($lock->date <= $day && ($lock->endDate ?? $lock->date) >= $day) {
@@ -451,7 +477,6 @@ class SoftLockService extends Component
                 }
             }
             $peak = max($peak, $held);
-            $current->modify('+1 day');
         }
 
         return $peak;
@@ -508,6 +533,11 @@ class SoftLockService extends Component
     protected function deleteExpiredRecords(): int
     {
         return SoftLockRecord::deleteAll(['<=', 'expiresAt', Db::prepareDateForDb(new DateTime('now', new DateTimeZone('UTC')))]);
+    }
+
+    protected function getResources(): ResourceService
+    {
+        return Booked::getInstance()->getResources();
     }
 
     protected function getMutex(): \yii\mutex\Mutex

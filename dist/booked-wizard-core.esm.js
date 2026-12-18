@@ -1088,6 +1088,7 @@ var Wizard = class {
     this._machine = new Machine(({ from, to, meta }) => {
       this._emitter.emit("state:change", { from, to, stepId: this._flow.currentId, meta });
     });
+    this._pendingAcquire = null;
     this._lock = new LockController({ api: this._api, emit: (e, p) => this._emitter.emit(e, p) });
     this._pendingPayment = null;
     this._emitter.on("lock:expired", () => this._onLockExpired());
@@ -1381,7 +1382,17 @@ var Wizard = class {
       bestEffort: true
     });
   }
-  async _acquire(kind, body, onSuccess, { bestEffort = false } = {}) {
+  async _acquire(...args) {
+    const run = this._runAcquire(...args);
+    if (this._pendingAcquire) return run;
+    this._pendingAcquire = run;
+    try {
+      return await run;
+    } finally {
+      this._pendingAcquire = null;
+    }
+  }
+  async _runAcquire(kind, body, onSuccess, { bestEffort = false } = {}) {
     let res;
     try {
       res = await this._lock.acquire(kind, body);
@@ -1696,6 +1707,8 @@ var Wizard = class {
       this._emitValidationError(check.errors);
       return { ok: false, errors: check.errors };
     }
+    await this._pendingAcquire?.catch(() => {
+    });
     await this._lock.ensureFresh();
     if (!this._machine.transition(STATES.SUBMITTING)) {
       return { ok: false, code: "bad_state", state: this._machine.state };

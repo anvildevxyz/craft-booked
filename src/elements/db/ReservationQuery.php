@@ -4,8 +4,10 @@ namespace anvildev\booked\elements\db;
 
 use anvildev\booked\Booked;
 use anvildev\booked\contracts\ReservationQueryInterface;
+use anvildev\booked\records\ReservationResourceRecord;
 use anvildev\booked\validators\LegacyQueryParam;
 use Craft;
+use craft\db\Query;
 use craft\elements\db\ElementQuery;
 use craft\web\Application as WebApplication;
 
@@ -41,6 +43,7 @@ class ReservationQuery extends ElementQuery implements ReservationQueryInterface
     public array|string|null $reservationStatus = null;
     public array|int|null $employeeId = null;
     public array|int|null $locationId = null;
+    public mixed $resourceId = null;
     public array|int|null $serviceId = null;
     public array|int|null $eventDateId = null;
     public ?string $confirmationToken = null;
@@ -159,6 +162,13 @@ class ReservationQuery extends ElementQuery implements ReservationQueryInterface
         return $this;
     }
 
+    /** Only bookings that hold one of these resources (#147). */
+    public function resourceId(mixed $value): static
+    {
+        $this->resourceId = $value;
+        return $this;
+    }
+
     public function withRelations(): static
     {
         $this->with(['employee', 'service', 'location']);
@@ -203,6 +213,14 @@ class ReservationQuery extends ElementQuery implements ReservationQueryInterface
             'booked_reservations.smsDeliveryStatus', 'booked_reservations.smsConfirmationSentAt',
             'booked_reservations.siteId as bookingSiteId',
         ]);
+
+        if ($this->resourceId !== null) {
+            $resourceIds = array_map('intval', (array)$this->resourceId);
+            $this->query->whereIn('booked_reservations.id', fn(\Illuminate\Database\Query\Builder $sub) => $sub
+                ->select('reservationId')
+                ->from(str_replace(['{{%', '}}'], '', ReservationResourceRecord::tableName()))
+                ->whereIn('resourceId', $resourceIds));
+        }
 
         // Simple param filters (property name => column name)
         foreach ([

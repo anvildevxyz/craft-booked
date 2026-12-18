@@ -91,6 +91,7 @@ export class Wizard {
       this._emitter.emit('state:change', { from, to, stepId: this._flow.currentId, meta });
     });
 
+    this._pendingAcquire = null;
     this._lock = new LockController({ api: this._api, emit: (e, p) => this._emitter.emit(e, p) });
 
     // Direct-payment (Commerce-free) state: set after a `payment:required`
@@ -470,7 +471,19 @@ export class Wizard {
     });
   }
 
-  async _acquire(kind, body, onSuccess, { bestEffort = false } = {}) {
+  async _acquire(...args) {
+    const run = this._runAcquire(...args);
+    // A second call while one is in flight is dropped as busy; keep the first.
+    if (this._pendingAcquire) return run;
+    this._pendingAcquire = run;
+    try {
+      return await run;
+    } finally {
+      this._pendingAcquire = null;
+    }
+  }
+
+  async _runAcquire(kind, body, onSuccess, { bestEffort = false } = {}) {
     let res;
     try {
       res = await this._lock.acquire(kind, body);
@@ -828,6 +841,8 @@ export class Wizard {
       return { ok: false, errors: check.errors };
     }
 
+    // Without its token, the customer's own hold would refuse the booking.
+    await this._pendingAcquire?.catch(() => {});
     await this._lock.ensureFresh();
     if (!this._machine.transition(STATES.SUBMITTING)) {
       return { ok: false, code: 'bad_state', state: this._machine.state };

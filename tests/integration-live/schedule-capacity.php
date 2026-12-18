@@ -26,6 +26,7 @@
 require dirname(__DIR__, 4) . '/bootstrap.php';
 /** @var \craft\console\Application $app */
 $app = require CRAFT_VENDOR_PATH . '/craftcms/cms/bootstrap/console.php';
+require __DIR__ . '/support/reservations.php';
 
 use anvildev\booked\Booked;
 use anvildev\booked\elements\Employee;
@@ -65,22 +66,26 @@ $section = function(string $title) use (&$group) {
 
 $service = Service::find()->siteId('*')->id($serviceId)->status(null)->one();
 if (!$service) {
-    exit("Service {$serviceId} not found — pass SERVICE_ID=<id>\n");
+    // A missing fixture is a failure, not a pass: exit() with a string exits 0.
+    fwrite(STDERR, "Service {$serviceId} not found — pass SERVICE_ID=<id>\n");
+    exit(1);
 }
 
 $scheduleId = (int)$db->createCommand(
-    'SELECT scheduleId FROM {{%booked_service_schedule_assignments}} WHERE serviceId = :s ORDER BY sortOrder LIMIT 1',
+    'SELECT [[scheduleId]] FROM {{%booked_service_schedule_assignments}} WHERE [[serviceId]] = :s ORDER BY [[sortOrder]] LIMIT 1',
     [':s' => $serviceId],
 )->queryScalar();
 
 if (!$scheduleId) {
-    exit("Service {$serviceId} has no assigned schedule — issue #85 only applies to schedule-driven services\n");
+    // A missing fixture is a failure, not a pass: exit() with a string exits 0.
+    fwrite(STDERR, "Service {$serviceId} has no assigned schedule — issue #85 only applies to schedule-driven services\n");
+    exit(1);
 }
 
 // workingHours is a JSON column — hand Craft arrays, never pre-encoded strings,
 // or the value lands in the database wrapped in a second layer of encoding.
 $originalWorkingHours = json_decode((string)$db->createCommand(
-    'SELECT workingHours FROM {{%booked_schedules}} WHERE id = :id',
+    'SELECT [[workingHours]] FROM {{%booked_schedules}} WHERE id = :id',
     [':id' => $scheduleId],
 )->queryScalar(), true) ?: [];
 
@@ -95,7 +100,7 @@ $setCapacity = function(?int $capacity) use ($db, $scheduleId, $originalWorkingH
     $plugin->getAvailability()->clearSlotCache();
 };
 
-/** Insert a reservation straight into the table, bypassing availability checks. */
+/** Save a reservation element directly, bypassing availability checks. */
 $seed = function(
     string $startTime,
     string $endTime,
@@ -103,8 +108,8 @@ $seed = function(
     string $status = 'confirmed',
     ?int $employeeId = null,
     ?int $forServiceId = null,
-) use ($db, $date, $marker, $serviceId): int {
-    $db->createCommand()->insert('{{%booked_reservations}}', [
+) use ($date, $marker, $serviceId): int {
+    return (int)bookedSeedReservation([
         'userName' => 'Issue 85',
         'userEmail' => $marker . '@example.test',
         'bookingDate' => $date,
@@ -116,17 +121,12 @@ $seed = function(
         'serviceId' => $forServiceId ?? $serviceId,
         'quantity' => $quantity,
         'confirmationToken' => $marker . bin2hex(random_bytes(16)),
-        'dateCreated' => gmdate('Y-m-d H:i:s'),
-        'dateUpdated' => gmdate('Y-m-d H:i:s'),
-        'uid' => \craft\helpers\StringHelper::UUID(),
-    ])->execute();
-
-    return (int)$db->getLastInsertID();
+    ])->id;
 };
 
 // The wildcard has to sit in the value: escaping is off, so Yii adds none itself.
 $clearBookings = function() use ($db, $marker) {
-    $db->createCommand()->delete('{{%booked_reservations}}', ['like', 'userEmail', $marker . '%', false])->execute();
+    bookedPurgeReservations(['like', 'userEmail', $marker . '%', false]);
 };
 
 /** Ask the real availability service for the day's slots, with all caches cold. */
@@ -328,7 +328,7 @@ try {
     // Give the service a real buffer for the duration of this group, so the
     // interaction is exercised rather than skipped on buffer-less fixtures.
     $originalBuffers = $db->createCommand(
-        'SELECT bufferBefore, bufferAfter FROM {{%booked_services}} WHERE id = :id',
+        'SELECT [[bufferBefore]], [[bufferAfter]] FROM {{%booked_services}} WHERE id = :id',
         [':id' => $serviceId],
     )->queryOne();
     $db->createCommand()->update('{{%booked_services}}', ['bufferBefore' => 15, 'bufferAfter' => 15], ['id' => $serviceId])->execute();

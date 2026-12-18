@@ -20,10 +20,16 @@ class BlackoutDate extends Element
 
     public string $startDate = '';
     public string $endDate = '';
-    /** @var int[] Write-only for saving; use getLocations() to read from DB */
-    public array $locationIds = [];
-    /** @var int[] Write-only for saving; use getEmployees() to read from DB */
-    public array $employeeIds = [];
+    /**
+     * @var int[]|null Write-only for saving; read with getLocationIds(). Null keeps the stored
+     * locations, so a save that does not set them cannot make the blackout global (#173).
+     */
+    public ?array $locationIds = null;
+    /** @var int[]|null Write-only for saving; read with getEmployeeIds(). Null keeps the stored employees. */
+    public ?array $employeeIds = null;
+
+    /** @var int[]|null Null keeps the stored resources, so a plain re-save cannot turn a room's blackout into a global one */
+    public ?array $resourceIds = null;
     public bool $isActive = true;
 
     private ?array $_locations = null;
@@ -166,13 +172,20 @@ class BlackoutDate extends Element
             'dateRange' => Html::encode($this->getFormattedDateRange()),
             'location' => ($locs = $this->getLocations())
                 ? implode(', ', array_map(fn($loc) => Html::encode($loc->title), $locs))
-                : Html::tag('span', Craft::t('booked', 'labels.allLocations'), ['class' => 'light']),
+                : $this->emptyScopeHtml('locationIds', 'labels.allLocations'),
             'employee' => ($emps = $this->getEmployees())
                 ? implode(', ', array_map(fn($emp) => Html::encode($emp->title), $emps))
-                : Html::tag('span', Craft::t('booked', 'labels.allEmployees'), ['class' => 'light']),
+                : $this->emptyScopeHtml('employeeIds', 'labels.allEmployees'),
             'duration' => Html::encode(($d = $this->getDurationDays()) . ' ' . ($d == 1 ? Craft::t('booked', 'labels.day') : Craft::t('booked', 'labels.days'))),
             default => parent::attributeHtml($attribute),
         };
+    }
+
+    private function emptyScopeHtml(string $scope, string $allLabel): string
+    {
+        return $this->isScopeLost($scope)
+            ? Html::tag('span', Craft::t('booked', 'labels.scopeDeleted'), ['class' => 'error'])
+            : Html::tag('span', Craft::t('booked', $allLabel), ['class' => 'light']);
     }
 
     protected function cpEditUrl(): ?string
@@ -217,6 +230,19 @@ class BlackoutDate extends Element
         $record->startDate = $this->startDate;
         $record->endDate = $this->endDate;
         $record->isActive = $this->isActive;
+        // A duplicate keeps the scope of its source; Craft does not copy it.
+        if ($isNew && $this->duplicateOf instanceof self) {
+            $this->locationIds ??= $this->duplicateOf->getLocationIds();
+            $this->employeeIds ??= $this->duplicateOf->getEmployeeIds();
+            $this->resourceIds ??= $this->duplicateOf->getResourceIds();
+        }
+        // Remember which scope it has, so a lost scope does not read as "all" (#202).
+        // The form cannot show a lost scope and posts it empty: that keeps it lost.
+        foreach (self::SCOPE_FLAGS as $ids => $flag) {
+            if ($this->$ids !== null) {
+                $record->$flag = !empty($this->$ids) || (!$isNew && $this->isScopeLost($ids));
+            }
+        }
 
         $db = Craft::$app->db;
         $now = date('Y-m-d H:i:s');
@@ -225,8 +251,10 @@ class BlackoutDate extends Element
         try {
             $record->save(false);
 
-            // Save location relationships
-            $db->createCommand()->delete('{{%booked_blackout_dates_locations}}', ['blackoutDateId' => $this->id])->execute();
+            // Save the scope. Null keeps what is stored (#173).
+            if ($this->locationIds !== null) {
+                $db->createCommand()->delete('{{%booked_blackout_dates_locations}}', ['blackoutDateId' => $this->id])->execute();
+            }
             if (!empty($this->locationIds)) {
                 $db->createCommand()->batchInsert('{{%booked_blackout_dates_locations}}',
                     ['blackoutDateId', 'locationId', 'dateCreated', 'dateUpdated', 'uid'],
@@ -234,12 +262,23 @@ class BlackoutDate extends Element
                 )->execute();
             }
 
-            // Save employee relationships
-            $db->createCommand()->delete('{{%booked_blackout_dates_employees}}', ['blackoutDateId' => $this->id])->execute();
+            if ($this->employeeIds !== null) {
+                $db->createCommand()->delete('{{%booked_blackout_dates_employees}}', ['blackoutDateId' => $this->id])->execute();
+            }
             if (!empty($this->employeeIds)) {
                 $db->createCommand()->batchInsert('{{%booked_blackout_dates_employees}}',
                     ['blackoutDateId', 'employeeId', 'dateCreated', 'dateUpdated', 'uid'],
                     array_map(fn($empId) => [$this->id, $empId, $now, $now, \craft\helpers\StringHelper::UUID()], $this->employeeIds)
+                )->execute();
+            }
+
+            if ($this->resourceIds !== null) {
+                $db->createCommand()->delete('{{%booked_blackout_dates_resources}}', ['blackoutDateId' => $this->id])->execute();
+            }
+            if (!empty($this->resourceIds)) {
+                $db->createCommand()->batchInsert('{{%booked_blackout_dates_resources}}',
+                    ['blackoutDateId', 'resourceId', 'dateCreated', 'dateUpdated', 'uid'],
+                    array_map(fn($resourceId) => [$this->id, $resourceId, $now, $now, \craft\helpers\StringHelper::UUID()], $this->resourceIds)
                 )->execute();
             }
 
@@ -254,7 +293,11 @@ class BlackoutDate extends Element
 
     public function afterDelete(): void
     {
-        BlackoutDateRecord::findOne($this->id)?->delete();
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            BlackoutDateRecord::findOne($this->id)?->delete();
+        }
         parent::afterDelete();
     }
 
@@ -277,14 +320,67 @@ class BlackoutDate extends Element
         return (new \DateTime($this->startDate))->diff(new \DateTime($this->endDate))->days + 1;
     }
 
+    private const SCOPE_FLAGS = ['locationIds' => 'locationScoped', 'employeeIds' => 'employeeScoped', 'resourceIds' => 'resourceScoped'];
+
+    /**
+     * Whether this scope (locationIds, employeeIds or resourceIds) had ids that
+     * were all deleted for good (#202). Such a scope closes nothing, not "all".
+     */
+    public function isScopeLost(string $scope): bool
+    {
+        if (!$this->id || !isset(self::SCOPE_FLAGS[$scope])) {
+            return false;
+        }
+        $this->_scopeFlags ??= (new \craft\db\Query())
+            ->select(array_values(self::SCOPE_FLAGS))
+            ->from('{{%booked_blackout_dates}}')
+            ->where(['id' => $this->id])
+            ->one() ?: [];
+
+        $table = ['locationIds' => 'locations', 'employeeIds' => 'employees', 'resourceIds' => 'resources'][$scope];
+        $column = substr($scope, 0, -3) . 'Id';
+
+        return !empty($this->_scopeFlags[self::SCOPE_FLAGS[$scope]])
+            && $this->storedScopeIds("{{%booked_blackout_dates_{$table}}}", $column) === [];
+    }
+
+    /** @var array<string, mixed>|null */
+    private ?array $_scopeFlags = null;
+
+    /** @return int[] The resources of the scope: the ones set for the next save, else the stored ones. */
+    public function getResourceIds(): array
+    {
+        return match (true) {
+            $this->resourceIds !== null => array_map('intval', $this->resourceIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_resources}}', 'resourceId'),
+        };
+    }
+
+    /** @return int[] The locations of the scope: the ones set for the next save, else the stored ones. */
+    public function getLocationIds(): array
+    {
+        return match (true) {
+            $this->locationIds !== null => array_map('intval', $this->locationIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_locations}}', 'locationId'),
+        };
+    }
+
+    /** @return int[] The employees of the scope: the ones set for the next save, else the stored ones. */
+    public function getEmployeeIds(): array
+    {
+        return match (true) {
+            $this->employeeIds !== null => array_map('intval', $this->employeeIds),
+            default => $this->storedScopeIds('{{%booked_blackout_dates_employees}}', 'employeeId'),
+        };
+    }
+
     /** @return Location[] */
     public function getLocations(): array
     {
         if ($this->_locations === null) {
-            $ids = $this->id
-                ? (new \craft\db\Query())->select(['locationId'])->from('{{%booked_blackout_dates_locations}}')->where(['blackoutDateId' => $this->id])->column()
-                : [];
-            $this->_locations = $ids ? Location::find()->id($ids)->siteId('*')->all() : [];
+            $ids = $this->getLocationIds();
+            // Disabled ones too: a form that drops them would make the blackout global (#173).
+            $this->_locations = $ids ? Location::find()->id($ids)->siteId('*')->status(null)->all() : [];
         }
         return $this->_locations;
     }
@@ -293,17 +389,31 @@ class BlackoutDate extends Element
     public function getEmployees(): array
     {
         if ($this->_employees === null) {
-            $ids = $this->id
-                ? (new \craft\db\Query())->select(['employeeId'])->from('{{%booked_blackout_dates_employees}}')->where(['blackoutDateId' => $this->id])->column()
-                : [];
-            $this->_employees = $ids ? Employee::find()->id($ids)->siteId('*')->all() : [];
+            $ids = $this->getEmployeeIds();
+            $this->_employees = $ids ? Employee::find()->id($ids)->siteId('*')->status(null)->all() : [];
         }
         return $this->_employees;
+    }
+
+    /** @return int[] */
+    private function storedScopeIds(string $table, string $column): array
+    {
+        return $this->id
+            ? array_map('intval', (new \craft\db\Query())->select([$column])->from($table)->where(['blackoutDateId' => $this->id])->column())
+            : [];
     }
 
     /**
      * @inheritdoc
      */
+    /** @return BookableResource[] */
+    public function getResources(): array
+    {
+        $ids = $this->getResourceIds();
+
+        return $ids ? BookableResource::find()->siteId('*')->status(null)->id($ids)->all() : [];
+    }
+
     public static function eagerLoadingMap(array $sourceElements, string $handle): array|null|false
     {
         if ($handle === 'locations' || $handle === 'employees') {
@@ -334,6 +444,7 @@ class BlackoutDate extends Element
             return [
                 'elementType' => $handle === 'locations' ? Location::class : Employee::class,
                 'map' => $map,
+                'criteria' => ['status' => null],
             ];
         }
 

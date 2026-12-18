@@ -8,6 +8,7 @@ use anvildev\booked\elements\Service;
 use anvildev\booked\events\AfterAvailabilityCheckEvent;
 use anvildev\booked\events\BeforeAvailabilityCheckEvent;
 use anvildev\booked\factories\ReservationFactory;
+use anvildev\booked\helpers\DateHelper;
 use Craft;
 use craft\base\Component;
 use DateTime;
@@ -146,6 +147,10 @@ class AvailabilityService extends Component
             return $this->getSlotsFromServiceSchedule($service, $date, $dayOfWeek, $locationId, $perfStart, $softLockToken, $employeeId, $extrasDuration, $excludeReservationId, $requestedQuantity);
         }
 
+        if (empty($schedules) && $service !== null && $employeeId === null && Booked::getInstance()->getResources()->isResourceOnlyService($service->id)) {
+            return $this->getSlotsFromResourceSchedule($service, $date, $locationId, $perfStart, $softLockToken, $extrasDuration, $excludeReservationId, $requestedQuantity);
+        }
+
         if (empty($schedules)) {
             Craft::debug("No working hours found for {$date}", __METHOD__);
             return $this->fireAfterEvent($date, $serviceId, $employeeId, $locationId, [], $perfStart);
@@ -157,6 +162,7 @@ class AvailabilityService extends Component
         $slotTimezone = !empty($allSlots) ? ($allSlots[array_key_first($allSlots)]['timezone'] ?? null) : null;
         $allSlots = $this->filterPastSlots($allSlots, $date, $serviceId, $service, $slotTimezone);
         $allSlots = $this->filterSoftLockedSlots($allSlots, $date, $serviceId, $locationId, $softLockToken);
+        $allSlots = $this->filterByResources($allSlots, $service, $date, $requestedQuantity, $excludeReservationId, $softLockToken);
 
         if ($requestedQuantity > 1) {
             $allSlots = $this->filterByQuantity($allSlots, $requestedQuantity, $serviceId);
@@ -583,12 +589,67 @@ class AvailabilityService extends Component
         $serviceTimezone = !empty($allSlots) ? ($allSlots[array_key_first($allSlots)]['timezone'] ?? null) : null;
         $allSlots = $this->filterPastSlots($allSlots, $date, $service->id, $service, $serviceTimezone);
         $allSlots = $this->filterSoftLockedSlots($allSlots, $date, $service->id, $locationId, $softLockToken);
+        $allSlots = $this->filterByResources($allSlots, $service, $date, $requestedQuantity, $excludeReservationId, $softLockToken);
         if ($requestedQuantity > 1) {
             $allSlots = $this->filterByQuantity($allSlots, $requestedQuantity, $service->id);
         }
         $allSlots = $this->slotGeneratorService->sortByTime($allSlots);
 
         return $this->fireAfterEvent($date, $service->id, null, $locationId, $allSlots, $perfStart);
+    }
+
+    /**
+     * Slots for a resource-only service with no schedule of its own (#161): the
+     * opening hours shared by its required resources are its hours, and the
+     * resources' free units are its capacity.
+     */
+    protected function getSlotsFromResourceSchedule(
+        Service $service,
+        string $date,
+        ?int $locationId,
+        float $perfStart,
+        ?string $softLockToken = null,
+        int $extrasDuration = 0,
+        ?int $excludeReservationId = null,
+        int $requestedQuantity = 1,
+    ): array {
+        $timeWindows = Booked::getInstance()->getResources()->getSharedOpeningWindows($service->id, $date);
+        if (empty($timeWindows) || Booked::getInstance()->getBlackoutDate()->isDateBlackedOutWithoutStaff($date, $locationId)) {
+            return $this->fireAfterEvent($date, $service->id, null, $locationId, [], $perfStart);
+        }
+
+        $duration = ($service->duration ?? 60) + max(0, $extrasDuration);
+        $slotInterval = $this->slotGeneratorService->getSlotInterval($service, $duration);
+
+        $allSlots = $this->slotGeneratorService->generateSlots($timeWindows, $duration, $slotInterval, [
+            'serviceId' => $service->id,
+            'locationId' => $locationId,
+            'isServiceSchedule' => true,
+            'timezone' => Craft::$app->getTimeZone(),
+        ]);
+
+        $allSlots = $this->capacityService->enrichSlotsWithCapacity($allSlots, $date, $service->id, $excludeReservationId);
+        $allSlots = $this->filterByCapacity($allSlots);
+        $allSlots = $this->filterPastSlots($allSlots, $date, $service->id, $service, Craft::$app->getTimeZone());
+        $allSlots = $this->filterByResources($allSlots, $service, $date, $requestedQuantity, $excludeReservationId, $softLockToken);
+        if ($requestedQuantity > 1) {
+            $allSlots = $this->filterByQuantity($allSlots, $requestedQuantity, $service->id);
+        }
+
+        return $this->fireAfterEvent($date, $service->id, null, $locationId, $this->slotGeneratorService->sortByTime(array_values($allSlots)), $perfStart);
+    }
+
+    /**
+     * Keep only the slots whose required resources hold the party (#147).
+     * Occupancy counts bookings from every service that uses the resource.
+     */
+    protected function filterByResources(array $slots, ?Service $service, string $date, int $requestedQuantity, ?int $excludeReservationId, ?string $softLockToken): array
+    {
+        if ($service === null) {
+            return $slots;
+        }
+
+        return Booked::getInstance()->getResources()->filterSlots($slots, $service, $date, $requestedQuantity, $excludeReservationId, $softLockToken);
     }
 
     /**
@@ -683,6 +744,7 @@ class AvailabilityService extends Component
         $empTimezone = !empty($allSlots) ? ($allSlots[array_key_first($allSlots)]['timezone'] ?? null) : null;
         $allSlots = $this->filterPastSlots($allSlots, $date, $service->id, $service, $empTimezone);
         $allSlots = $this->filterSoftLockedSlots($allSlots, $date, $service->id, $locationId, $softLockToken);
+        $allSlots = $this->filterByResources($allSlots, $service, $date, $requestedQuantity, $excludeReservationId, $softLockToken);
         if ($requestedQuantity > 1) {
             $allSlots = $this->filterByQuantity($allSlots, $requestedQuantity, $service->id);
         }
@@ -1048,13 +1110,8 @@ class AvailabilityService extends Component
             ->status(['not', \anvildev\booked\records\ReservationRecord::STATUS_CANCELLED])
             ->all();
 
-        $current = DateTime::createFromFormat('Y-m-d', $startDate);
-        $end = DateTime::createFromFormat('Y-m-d', $endDate);
-        if ($current && $end) {
-            while ($current <= $end) {
-                $this->reservationCache[$current->format('Y-m-d')] = [];
-                $current->modify('+1 day');
-            }
+        foreach (DateHelper::datesInRange($startDate, $endDate) as $date) {
+            $this->reservationCache[$date] = [];
         }
 
         foreach ($allReservations as $reservation) {
@@ -1272,21 +1329,17 @@ class AvailabilityService extends Component
         ?int $employeeId = null,
         ?int $locationId = null,
     ): array {
-        $start = DateTime::createFromFormat('Y-m-d', $startDate);
-        $end = DateTime::createFromFormat('Y-m-d', $endDate);
-
-        if (!$start || !$end) {
+        if (!DateHelper::isValidDate($startDate) || !DateHelper::isValidDate($endDate)) {
             Craft::warning("Invalid date format in getAvailabilitySummary: {$startDate} to {$endDate}", __METHOD__);
             return [];
         }
 
         // Cap the date range to 366 days to prevent DoS via excessively large ranges
         $maxDays = 366;
-        $daysDiff = (int) $start->diff($end)->days;
-        if ($daysDiff > $maxDays) {
-            Craft::warning("getAvailabilitySummary range of {$daysDiff} days exceeds maximum of {$maxDays}, clamping end date", __METHOD__);
-            $end = (clone $start)->modify("+{$maxDays} days");
-            $endDate = $end->format('Y-m-d');
+        $dates = DateHelper::datesInRange($startDate, $endDate, $maxDays + 1);
+        if ($dates !== [] && end($dates) !== $endDate) {
+            Craft::warning("getAvailabilitySummary range exceeds maximum of {$maxDays} days, clamping end date", __METHOD__);
+            $endDate = end($dates);
         }
 
         $this->preloadReservationsForDateRange($startDate, $endDate);
@@ -1298,23 +1351,18 @@ class AvailabilityService extends Component
 
         try {
             $summary = [];
-            $current = clone $start;
-            $today = (new DateTime())->setTime(0, 0, 0);
+            $today = DateHelper::today();
 
-            while ($current <= $end) {
-                $dateStr = $current->format('Y-m-d');
-
-                if ($current < $today) {
+            foreach ($dates as $dateStr) {
+                if ($dateStr < $today) {
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => false, 'slotCount' => 0, 'isPast' => true];
-                } elseif (!empty($workingDays) && !isset($workingDays[(int) $current->format('N')])) {
+                } elseif (!empty($workingDays) && !isset($workingDays[DateHelper::dayOfWeek($dateStr)])) {
                     // No schedule has working hours for this day of week — skip slot calculation
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => false, 'slotCount' => 0, 'isPast' => false];
                 } else {
                     $slotCount = count($this->getAvailableSlots($dateStr, $employeeId, $locationId, $serviceId));
                     $summary[$dateStr] = ['date' => $dateStr, 'available' => $slotCount > 0, 'slotCount' => $slotCount, 'isPast' => false];
                 }
-
-                $current->modify('+1 day');
             }
 
             return $summary;

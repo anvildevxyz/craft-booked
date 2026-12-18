@@ -27,6 +27,65 @@ class DateHelper
         return $dt ? self::applyTimezone($dt, $timezone) : null;
     }
 
+    /**
+     * Every Y-m-d date from $startDate to $endDate, both included (#204).
+     *
+     * It counts in UTC at midnight. A loop with the local time of day loses
+     * the last date when it crosses the spring DST change in the hour that
+     * the change skips.
+     *
+     * The dates are read as before (any form DateTime reads, such as
+     * 2026-3-5); use isValidDate() to accept only real Y-m-d dates.
+     *
+     * @param int|null $maxDays Stop after this many dates
+     * @return string[] Empty when a date cannot be read or the end is before the start
+     */
+    public static function datesInRange(string $startDate, string $endDate, ?int $maxDays = null): array
+    {
+        $current = self::utcMidnight($startDate);
+        $end = self::utcMidnight($endDate);
+        if (!$current || !$end) {
+            return [];
+        }
+
+        $dates = [];
+        while ($current <= $end && ($maxDays === null || count($dates) < $maxDays)) {
+            $dates[] = $current->format('Y-m-d');
+            $current = $current->modify('+1 day');
+        }
+
+        return $dates;
+    }
+
+    /** Whether $date is a real date written as Y-m-d (2031-02-30 is not). */
+    public static function isValidDate(string $date): bool
+    {
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
+    }
+
+    /** The calendar day of $date, at midnight UTC; null when DateTime cannot read it. */
+    private static function utcMidnight(string $date): ?\DateTimeImmutable
+    {
+        if (trim($date) === '') {
+            return null;
+        }
+        try {
+            $day = (new \DateTimeImmutable($date))->format('Y-m-d');
+        } catch (\Exception) {
+            return null;
+        }
+
+        return new \DateTimeImmutable($day, new \DateTimeZone('UTC'));
+    }
+
+    /** ISO day of the week (1 = Monday ... 7 = Sunday) of a Y-m-d date. */
+    public static function dayOfWeek(string $date): int
+    {
+        return (int)(new \DateTimeImmutable($date . ' 12:00:00', new \DateTimeZone('UTC')))->format('N');
+    }
+
     public static function parseDateTime(string $date, string $time, ?string $timezone = null): ?\DateTime
     {
         if (empty($date) || empty($time)) {

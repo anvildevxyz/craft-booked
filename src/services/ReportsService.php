@@ -86,15 +86,15 @@ class ReportsService extends Component
 
         $query = (new Query())
             ->from('{{%booked_reservations}} r')
-            ->leftJoin('{{%booked_services}} s', 'r.serviceId = s.id')
-            ->leftJoin('{{%booked_event_dates}} ed', 'r.eventDateId = ed.id')
+            ->leftJoin('{{%booked_services}} s', '[[r.serviceId]] = [[s.id]]')
+            ->leftJoin('{{%booked_event_dates}} ed', '[[r.eventDateId]] = [[ed.id]]')
             ->leftJoin(
                 ['re_sum' => (new Query())
                     ->select(['reservationId', 'extras_total' => 'SUM(se.price * re.quantity)'])
                     ->from('{{%booked_reservation_extras}} re')
-                    ->leftJoin('{{%booked_service_extras}} se', 're.serviceExtraId = se.id')
+                    ->leftJoin('{{%booked_service_extras}} se', '[[re.serviceExtraId]] = [[se.id]]')
                     ->groupBy('re.reservationId'), ],
-                'r.id = re_sum.reservationId'
+                '[[r.id]] = [[re_sum.reservationId]]'
             )
             ->where(['r.status' => 'confirmed'])
             ->andWhere(['between', 'r.bookingDate', $startDate, $endDate]);
@@ -117,7 +117,7 @@ class ReportsService extends Component
 
         $query = (new Query())
             ->from('{{%booked_payments}} p')
-            ->innerJoin('{{%booked_reservations}} r', 'p.reservationId = r.id')
+            ->innerJoin('{{%booked_reservations}} r', '[[p.reservationId]] = [[r.id]]')
             ->where(['r.status' => 'confirmed'])
             ->andWhere(['between', 'r.bookingDate', $startDate, $endDate])
             ->andWhere(['p.currency' => $currency])
@@ -132,7 +132,7 @@ class ReportsService extends Component
             $query->andWhere(['r.employeeId' => $staffIds]);
         }
 
-        $minorUnits = (int) $query->sum('p.amount - COALESCE(p.refundedAmount, 0)');
+        $minorUnits = (int) $query->sum('[[p.amount]] - COALESCE([[p.refundedAmount]], 0)');
 
         return PaymentService::fromMinorUnits($minorUnits, $currency);
     }
@@ -374,11 +374,8 @@ class ReportsService extends Component
 
         $days = [];
         $totalCapacity = $totalBooked = 0;
-        $current = new \DateTime($startDate);
-        $end = new \DateTime($endDate);
-
-        while ($current <= $end) {
-            $dateStr = $current->format('Y-m-d');
+        // At most a year: each day runs capacity queries.
+        foreach (\anvildev\booked\helpers\DateHelper::datesInRange($startDate, $endDate, 366) as $dateStr) {
             $capacity = $availability->getCapacitySlotCount($dateStr, $serviceId, $employeeId, $locationId);
             $booked = $bookedPerDay[$dateStr] ?? 0;
 
@@ -391,13 +388,28 @@ class ReportsService extends Component
 
             $totalCapacity += $capacity;
             $totalBooked += $booked;
-            $current->modify('+1 day');
         }
 
         return [
             'days' => $days,
             'summaryPct' => round($totalCapacity > 0 ? min(100.0, max(0.0, ($totalBooked / $totalCapacity) * 100)) : 0.0, 2),
         ];
+    }
+
+    /**
+     * Utilisation per resource. Employee-scoped staff need "Manage resources",
+     * because the figures cover the bookings of every employee.
+     */
+    public function getResourceUtilizationData(string $startDate, string $endDate): array
+    {
+        if (Booked::getInstance()->getPermission()->getStaffEmployeeIds() !== null
+            && !Craft::$app->getUser()->checkPermission('booked-manageResources')
+        ) {
+            return [];
+        }
+
+        // Not cachedReport(): its key does not include this permission.
+        return Booked::getInstance()->getResources()->getUtilization($startDate, $endDate);
     }
 
     public function getWaitlistConversionData(?string $startDate = null, ?string $endDate = null): array

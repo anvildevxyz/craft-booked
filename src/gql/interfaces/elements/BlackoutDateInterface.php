@@ -63,13 +63,25 @@ class BlackoutDateInterface extends Element
                     'name' => 'locationIds',
                     'type' => Type::listOf(Type::int()),
                     'description' => 'The associated location IDs.',
-                    'resolve' => fn($source) => $source->locationIds,
+                    'resolve' => fn($source) => $source->getLocationIds(),
                 ],
                 'employeeIds' => [
                     'name' => 'employeeIds',
                     'type' => Type::listOf(Type::int()),
                     'description' => 'The associated employee IDs.',
-                    'resolve' => fn($source) => $source->employeeIds,
+                    'resolve' => fn($source) => $source->getEmployeeIds(),
+                ],
+                'locationsDeleted' => [
+                    'name' => 'locationsDeleted',
+                    'type' => Type::boolean(),
+                    'description' => 'Whether all its locations were deleted for good. Then an empty locationIds means none, not all.',
+                    'resolve' => fn($source) => $source->isScopeLost('locationIds'),
+                ],
+                'employeesDeleted' => [
+                    'name' => 'employeesDeleted',
+                    'type' => Type::boolean(),
+                    'description' => 'Whether all its employees were deleted for good. Then an empty employeeIds means none, not all.',
+                    'resolve' => fn($source) => $source->isScopeLost('employeeIds'),
                 ],
             ]
         ), self::getName());

@@ -139,7 +139,7 @@ class WaitlistController extends Controller
     {
         $this->requirePostRequest();
 
-        $entry = WaitlistRecord::findOne(Craft::$app->getRequest()->getRequiredBodyParam('entryId'))
+        $entry = WaitlistRecord::findOne((int)Craft::$app->getRequest()->getRequiredBodyParam('entryId'))
             ?? throw new NotFoundHttpException('Waitlist entry not found');
 
         if ($entry->delete()) {

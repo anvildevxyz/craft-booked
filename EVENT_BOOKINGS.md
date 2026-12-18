@@ -173,6 +173,8 @@ Event-based bookings share infrastructure with the regular booking system:
 - **Same Calendar Sync**: Event bookings sync to employee calendars only if an employee is explicitly assigned to the reservation
 - **Same Commerce Integration**: Event bookings can be paid through Craft Commerce
 
+Event dates do not reserve [rooms or equipment](RESOURCES.md#limits). To keep a room free for an event, add a blackout date for that room.
+
 ## API Usage
 
 ### Getting Events

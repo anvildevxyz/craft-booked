@@ -252,6 +252,7 @@ Staff access is configured per-employee, not via settings:
 |------|-----------|------|
 | Staff | `booked-viewBookings` + linked Employee | Own + managed employees' bookings |
 | Supervisor | `booked-manageBookings` | All bookings |
+| Resource manager | `booked-manageResources` | Also the bookings that hold a resource, including bookings without staff |
 | Admin | Admin account | Everything |
 
 ---

@@ -138,10 +138,7 @@ try {
         : $bad('re-enabling the add-on did not restore the flag');
 
     // Pin the reason the original query could never work.
-    $columns = array_map(
-        fn($c) => is_array($c) ? ($c['Field'] ?? '') : $c,
-        $db->createCommand('SHOW COLUMNS FROM {{%booked_service_extras}}')->queryAll(),
-    );
+    $columns = $db->getTableSchema('{{%booked_service_extras}}', true)?->getColumnNames() ?? [];
     !in_array('enabled', $columns, true)
         ? $ok('booked_service_extras still has no `enabled` column, so status must come from the element')
         : $bad('booked_service_extras now HAS an `enabled` column — revisit how status is read');

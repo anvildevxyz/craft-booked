@@ -363,7 +363,8 @@ class BookingDataController extends Controller
             $service = ElementQueryHelper::forAllSites(
                 Service::find()->id((int)$serviceId)->status(null)
             )->one();
-            $serviceHasSchedule = $service?->hasAvailabilitySchedule() ?? false;
+            $serviceHasSchedule = ($service?->hasAvailabilitySchedule() ?? false)
+                || Booked::getInstance()->getResources()->isResourceOnlyService((int)$serviceId);
         }
 
         $query = Employee::find()->siteId('*')->enabled(true);
@@ -406,10 +407,12 @@ class BookingDataController extends Controller
         if (!$hasSchedules && !empty($employees)) {
             $hasSchedules = !empty(
                 (new \craft\db\Query())
-                    ->select(['employeeId'])
+                    ->select(['a.employeeId'])
                     ->distinct()
-                    ->from('{{%booked_employee_schedule_assignments}}')
-                    ->where(['employeeId' => array_map(fn($e) => $e->id, $employees)])
+                    ->from(['a' => '{{%booked_employee_schedule_assignments}}'])
+                    // A trashed schedule keeps its assignments for a restore (#197).
+                    ->innerJoin(['e' => '{{%elements}}'], '[[e.id]] = [[a.scheduleId]] AND [[e.dateDeleted]] IS NULL')
+                    ->where(['a.employeeId' => array_map(fn($e) => $e->id, $employees)])
                     ->column()
             );
         }

@@ -92,7 +92,10 @@ Best for n8n, Make, custom integrations:
       "id": 3,
       "name": "Downtown Salon",
       "timezone": "America/New_York"
-    }
+    },
+    "resources": [
+      { "id": 4, "title": "Treatment room", "quantity": 1 }
+    ]
   },
   "meta": {
     "siteId": 1,
@@ -131,6 +134,8 @@ Best for Zapier (easier field mapping). Same data, flattened with underscores:
   "location_id": 3,
   "location_name": "Downtown Salon",
   "location_timezone": "America/New_York",
+  "resource_ids": "4",
+  "resource_names": "Treatment room",
   "site_id": 1,
   "site_name": "My Site",
   "site_url": "https://example.com"

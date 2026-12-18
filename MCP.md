@@ -105,6 +105,7 @@ exist.
 | `booked_create_employee` | Create an employee (links services/location/user/working hours). | ⚠️ |
 | `booked_update_employee` | Update an employee; `enabled:false` retires them. | ⚠️ |
 | `booked_list_locations` | List locations with address and timezone. | |
+| `booked_list_resources` | List rooms and equipment with units, filterable by location. | |
 | `booked_get_location` | Get a single location by id. | |
 | `booked_create_location` | Create a location. | ⚠️ |
 | `booked_update_location` | Update a location; `enabled:false` retires it. | ⚠️ |

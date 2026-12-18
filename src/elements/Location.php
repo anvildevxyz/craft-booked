@@ -17,6 +17,7 @@ use CraftCms\RulesetValidation\Attributes\Ruleset;
 #[Ruleset(LegacyElementRules::class)]
 class Location extends Element
 {
+    use \anvildev\booked\elements\traits\ScopesBlackoutDates;
     use HasEnabledStatus;
     use HasElementPermissions;
 
@@ -161,9 +162,24 @@ class Location extends Element
         parent::afterSave($isNew);
     }
 
+    public function beforeDelete(): bool
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+        $this->rememberScopedBlackouts();
+
+        return true;
+    }
+
     public function afterDelete(): void
     {
-        LocationRecord::findOne($this->id)?->delete();
+        // Only a hard delete removes the data. A soft delete keeps it for a
+        // restore; Craft's garbage collection cascades it later (#197).
+        if ($this->hardDelete) {
+            LocationRecord::findOne($this->id)?->delete();
+        }
+        $this->deactivateLostBlackouts();
         parent::afterDelete();
     }
 

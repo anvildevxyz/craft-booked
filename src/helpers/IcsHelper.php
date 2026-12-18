@@ -2,6 +2,7 @@
 
 namespace anvildev\booked\helpers;
 
+use anvildev\booked\Booked;
 use anvildev\booked\contracts\ReservationInterface;
 use Craft;
 use DateTime;
@@ -51,6 +52,11 @@ class IcsHelper
             $descParts[] = Craft::t('booked', 'ics.location', ['address' => $locationAddress]);
         }
 
+        $resourceNames = Booked::getInstance()?->getResources()->getReservedResourceNames($reservation->getId()) ?? '';
+        if ($resourceNames !== '') {
+            $descParts[] = Craft::t('booked', 'ics.resources', ['names' => $resourceNames]);
+        }
+
         if ($reservation->getVirtualMeetingUrl()) {
             $descParts[] = Craft::t('booked', 'ics.meetingLink', ['url' => $reservation->getVirtualMeetingUrl()]);
         }
@@ -88,6 +94,8 @@ class IcsHelper
             }
         } elseif ($reservation->getVirtualMeetingUrl()) {
             $ics[] = 'LOCATION:' . self::escape($reservation->getVirtualMeetingUrl());
+        } elseif ($resourceNames !== '') {
+            $ics[] = 'LOCATION:' . self::escape($resourceNames);
         }
 
         // ORGANIZER

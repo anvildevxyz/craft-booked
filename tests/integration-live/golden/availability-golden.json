@@ -1,0 +1,1481 @@
+{
+    "slots": {
+        "A any q1": [
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 2,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "10:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 2,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "11:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "12:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "14:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "15:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "A any q2": [
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "12:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "14:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "15:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "A any q3": [
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "12:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "14:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "15:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "A next day": [
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "10:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "11:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "12:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "14:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "15:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "16:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "endTime": "17:00",
+                "isServiceSchedule": true,
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:A",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "B any": [
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "09:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "09:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "10:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "10:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "11:15",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1
+                },
+                "serviceId": "service:B",
+                "time": "10:45",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "11:45",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1
+                },
+                "serviceId": "service:B",
+                "time": "11:15",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "13:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "13:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "14:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "15:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "14:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "15:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "15:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "16:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:B2",
+                    "employee:B1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "seatsByEmployee": {
+                    "employee:B1": 1,
+                    "employee:B2": 1
+                },
+                "serviceId": "service:B",
+                "time": "16:30",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "B B1": [
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "09:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "09:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "11:15",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "10:45",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "11:45",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "11:15",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "13:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "13:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "14:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "15:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "14:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "15:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "15:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "16:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B1",
+                "employeeName": "GOLDEN147 Employee B1",
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "16:30",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "B B2": [
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "09:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "09:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "10:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "10:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "13:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "13:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "14:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "15:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "14:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "15:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "15:30",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "16:30",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 0,
+                "capacity": 1,
+                "duration": 30,
+                "employeeId": "employee:B2",
+                "employeeName": "GOLDEN147 Employee B2",
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 1,
+                "serviceId": "service:B",
+                "time": "16:30",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "C any q1": [
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "12:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "13:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "12:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "availableEmployeeIds": [
+                    "employee:C2"
+                ],
+                "bookedQuantity": 2,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "15:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C2": 1
+                },
+                "serviceId": "service:C",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "C any q3": [
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "12:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "13:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "12:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "availableEmployeeIds": [
+                    "employee:C2",
+                    "employee:C1"
+                ],
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": null,
+                "employeeName": null,
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "seatsByEmployee": {
+                    "employee:C1": 3,
+                    "employee:C2": 3
+                },
+                "serviceId": "service:C",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "C C1": [
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "12:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "13:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "12:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C1",
+                "employeeName": "GOLDEN147 Employee C1",
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            }
+        ],
+        "C C2": [
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "10:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "09:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "11:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "10:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "12:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "11:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "13:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "12:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "14:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "13:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 1,
+                "bookedQuantity": 2,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "15:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "14:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "16:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "15:00",
+                "timezone": "America/Toronto"
+            },
+            {
+                "availableCapacity": 3,
+                "bookedQuantity": 0,
+                "capacity": 3,
+                "duration": 60,
+                "employeeId": "employee:C2",
+                "employeeName": "GOLDEN147 Employee C2",
+                "endTime": "17:00",
+                "locationId": null,
+                "maxCapacity": 3,
+                "serviceId": "service:C",
+                "time": "16:00",
+                "timezone": "America/Toronto"
+            }
+        ]
+    },
+    "isSlotAvailable": {
+        "A 09:00 q1": true,
+        "A 09:00 q2": false,
+        "A 10:00 q1": true,
+        "A 15:30 q1": false,
+        "A 12:00 break": false,
+        "B B1 10:00": false,
+        "B B1 10:30 buffer": false,
+        "B B2 11:00 cross-service": false,
+        "B any 11:00": false,
+        "C C1 14:00": false,
+        "C C2 14:00 q1": true,
+        "C C2 14:00 q2": false,
+        "C any 14:00 q1": true
+    },
+    "multiDayStartDates": {
+        "D q1": [
+            "2031-03-03",
+            "2031-03-04",
+            "2031-03-10",
+            "2031-03-11",
+            "2031-03-12"
+        ],
+        "D q2": [
+            "2031-03-10",
+            "2031-03-11",
+            "2031-03-12"
+        ]
+    }
+}

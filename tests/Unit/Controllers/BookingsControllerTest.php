@@ -53,4 +53,22 @@ class BookingsControllerTest extends TestCase
             'Both actionSave and actionUpdateStatus must validate status against ReservationRecord::getStatuses()'
         );
     }
+
+    public function testRefusedSaveRendersTheSameFormAsTheEditPage(): void
+    {
+        // A refused save (for example a room that is already booked) must show
+        // the form with its message. With only the form options the template
+        // misses `currency` and fails with a Twig error (#147).
+        $this->assertSame(
+            1,
+            substr_count($this->controllerSource, "renderTemplate('booked/bookings/edit'"),
+            'Only renderEditForm() may render booked/bookings/edit'
+        );
+        $this->assertStringNotContainsString(
+            "['reservation' => \$reservation],\n",
+            $this->controllerSource,
+            'Do not render the booking form with the reservation alone; call renderEditForm()'
+        );
+        $this->assertGreaterThanOrEqual(5, substr_count($this->controllerSource, 'renderEditForm($reservation)'));
+    }
 }

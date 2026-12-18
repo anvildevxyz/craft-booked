@@ -208,6 +208,7 @@ class ControllerSourceTest extends TestCase
             'SchedulesController' => ['SchedulesController.php', 'booked-manageEmployees'],
             'CalendarController' => ['CalendarController.php', 'booked-manageEmployees'],
             'LocationsController' => ['LocationsController.php', 'booked-manageLocations'],
+            'ResourcesController' => ['ResourcesController.php', 'booked-manageResources'],
             'BlackoutDatesController' => ['BlackoutDatesController.php', 'booked-manageBlackoutDates'],
             'EventDatesController' => ['EventDatesController.php', 'booked-manageEvents'],
             'WaitlistController' => ['WaitlistController.php', 'booked-manageWaitlist'],
