@@ -19,6 +19,7 @@ use craft\helpers\FileHelper;
 use craft\web\Controller;
 use craft\web\Response;
 use craft\web\UploadedFile;
+use CraftCms\Cms\Asset\Conditions\FileTypeConditionRule;
 
 /**
  * AJAX endpoints for booking-related reference data (services, extras, employees, Commerce settings).
@@ -289,9 +290,10 @@ class BookingDataController extends Controller
             return $this->jsonError(Craft::t('booked', 'booking.uploadTooLarge'));
         }
 
-        if ($field->restrictFiles && !empty($field->allowedKinds)) {
+        $allowedKinds = $this->_allowedFileKinds($field);
+        if ($allowedKinds !== []) {
             $kind = AssetsHelper::getFileKindByExtension($uploadedFile->name);
-            if (!in_array($kind, $field->allowedKinds, true)) {
+            if (!in_array($kind, $allowedKinds, true)) {
                 return $this->jsonError(Craft::t('booked', 'booking.uploadKindNotAllowed'));
             }
         }
@@ -321,7 +323,11 @@ class BookingDataController extends Controller
                 return $this->jsonError(Craft::t('booked', 'booking.uploadFailed'));
             }
 
-            $tempPath = $uploadedFile->saveAsTempFile();
+            // Copy, do not move: on Craft 6 the Laravel middleware reads the
+            // request's uploaded files again after the action, and a moved
+            // PHP temp file makes that throw. PHP deletes the original at the
+            // end of the request.
+            $tempPath = $uploadedFile->saveAsTempFile(false);
             if ($tempPath === false) {
                 return $this->jsonError(Craft::t('booked', 'booking.uploadFailed'));
             }
@@ -445,5 +451,34 @@ class BookingDataController extends Controller
             'cartUrl' => \craft\helpers\UrlHelper::siteUrl($settings->commerceCartUrl),
             'checkoutUrl' => \craft\helpers\UrlHelper::siteUrl($settings->commerceCheckoutUrl),
         ]);
+    }
+
+    /**
+     * Returns the file kinds that an Assets field accepts, or an empty array
+     * if it accepts all kinds.
+     *
+     * Craft 6 has no `restrictFiles`/`allowedKinds` settings on the field. The
+     * kinds are file type rules in the field's selection condition, which is
+     * also what the field itself validates against.
+     *
+     * @return string[]
+     */
+    private function _allowedFileKinds(AssetsField $field): array
+    {
+        $condition = $field->getSelectionCondition();
+        if ($condition === null) {
+            return [];
+        }
+
+        $kinds = [];
+        $rules = $condition->getConditionRules()->findRules(fn($rule) => $rule instanceof FileTypeConditionRule);
+        foreach ($rules as $rule) {
+            /** @var FileTypeConditionRule $rule */
+            foreach ($rule->getValues() as $kind) {
+                $kinds[$kind] = true;
+            }
+        }
+
+        return array_keys($kinds);
     }
 }
