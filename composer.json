@@ -39,7 +39,7 @@
         "craftcms/phpstan": "dev-main",
         "phpstan/phpstan": "^2.0",
         "craftcms/ecs": "dev-main",
-        "phpunit/phpunit": "^12.0",
+        "phpunit/phpunit": "^13.5",
         "mockery/mockery": "^1.5"
     },
     "suggest": {
